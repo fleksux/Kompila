@@ -453,6 +453,43 @@ body.com-barra main{padding-bottom:0}   /* o respiro agora fica no rodapé, que 
   .aba{padding:0 7px;font-size:13px;letter-spacing:0}
   .aba.on::after{left:7px;right:7px}
 }
+
+/* 28/11/2026 (Alex: "não pensou em colocar uma busca? filtros?"): busca e filtros no topo */
+:root{--busca:56px}
+html{scroll-padding-top:calc(var(--hdr) + var(--busca) + var(--tags) + 16px)}
+.busca{border-top:1px solid var(--linha)}
+.busca-in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center}
+.busca-campo{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:0 14px;height:40px}
+.busca-campo:focus-within{border-color:var(--ouro)}
+.busca-campo svg{width:18px;height:18px;color:var(--cinza);flex:0 0 auto}
+.busca-campo input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 15px var(--sans);color:var(--tinta)}
+.busca-campo input::-webkit-search-cancel-button{display:none}
+.busca-limpa{border:0;background:none;color:var(--cinza);font:500 13px var(--sans);cursor:pointer;padding:4px}
+.btn-filtros{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:#fff;font:600 14px var(--sans);color:var(--tinta);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-filtros b{background:var(--ouro);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;display:none;align-items:center;justify-content:center;padding:0 5px}
+.btn-filtros.on{border-color:var(--ouro)}
+.btn-filtros.on b{display:inline-flex}
+.filtros{max-width:1080px;margin:0 auto;padding:4px 16px 12px;display:grid;gap:10px}
+.filtros[hidden]{display:none}
+.f-grupo{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.f-grupo::-webkit-scrollbar{display:none}
+.chip-f{white-space:nowrap;flex:0 0 auto}
+.buscando .tags{display:none}
+.f-grupo>span{flex:0 0 auto}
+.f-grupo>span{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--cinza);margin-right:4px;min-width:62px}
+.chip-f{border:1px solid var(--linha);background:#fff;border-radius:999px;padding:6px 12px;font:500 13px var(--sans);color:var(--tinta);cursor:pointer}
+.chip-f.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.resultado{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.resultado[hidden]{display:none}
+.res-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.res-cab h2{font-size:28px}
+.res-cab button{border:0;background:none;color:var(--ouro-escuro);font:600 14px var(--sans);cursor:pointer;text-decoration:underline}
+.res-onde{display:inline-block;font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ouro-escuro);margin-bottom:4px}
+.res-lista{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.res-lista .pac{grid-column:1/-1}
+.res-vazio{color:var(--cinza);padding:30px 0;text-align:center}
+.res-vazio a{color:var(--ouro-escuro);font-weight:600}
+@media (max-width:520px){.btn-filtros .t-f{display:none}.btn-filtros{padding:0 12px}.res-lista{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -469,10 +506,21 @@ body.com-barra main{padding-bottom:0}   /* o respiro agora fica no rodapé, que 
     </nav>
     <button class="btn-ped" data-abre-pedido aria-label="Meu pedido"><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg><span class="btn-ped-t">Meu pedido</span><b data-conta>0</b></button>
   </div>
+  <div class="busca">
+    <div class="busca-in">
+      <label class="busca-campo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar: bacalhau, brie, massa, sobremesa…" aria-label="Buscar no cardápio" autocomplete="off"><button class="busca-limpa" id="q-limpa" type="button" hidden>Limpar</button></label>
+      <button class="btn-filtros" id="btn-filtros" type="button" aria-expanded="false" aria-controls="filtros"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="t-f">Filtros</span><b id="n-filtros">0</b></button>
+    </div>
+    <div class="filtros" id="filtros" hidden></div>
+  </div>
   <nav class="tags" id="tags" aria-label="Seções do cardápio"><div class="tags-in" id="tags-in"></div></nav>
 </header>
 
 <main>
+  <section class="resultado" id="resultado" hidden aria-live="polite">
+    <div class="res-cab"><h2 id="res-tit">Resultados</h2><button type="button" id="res-limpa">Limpar busca e filtros</button></div>
+    <div class="res-lista" id="res-lista"></div>
+  </section>
   <!-- NATAL -->
   <div id="natal" data-v="natal">
     <p class="aviso-natal" id="aviso-natal" role="note"></p>
@@ -833,6 +881,56 @@ function ondeEstou() {
 }
 addEventListener('scroll', () => { if (!ondeRaf) ondeRaf = requestAnimationFrame(ondeEstou) }, { passive: true })
 addEventListener('load', () => { pontas(); ondeEstou() })
+
+
+// ---------- busca e filtros (28/11/2026, Alex: "uma forma de achar as coisas mais fácil? tipo uma busca? filtros?") ----------
+// Índice montado dos cards já desenhados: Kits de ceia, Avulsos de Natal e as seções da Rotisserie (uma vez só; a cópia "nr-" do Natal fica de fora).
+// Busca no nome e na descrição, sem acento e com erro pequeno de digitação. Os filtros combinam com a busca.
+// O resultado mostra cópias dos cards; os botões funcionam igual (os cliques são tratados no document).
+const nrmB = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const precosDe = el => [...el.querySelectorAll('.preco')].map(x => +x.textContent.replace(/[^\d,]/g, '').replace(',', '.')).filter(v => v > 0)
+const pessoasDe = t => { const a = nrmB(t); let m = a.match(/(\d+)\s*(?:a|ate)\s*(\d+)\s*pessoas?/); if (m) return [+m[1], +m[2]]; m = a.match(/(\d+)\s*pessoas?/); return m ? [+m[1], +m[1]] : null }
+const BUSCA = []
+const indexa = (el, tipo, onde) => { const txt = el.textContent; BUSCA.push({ el, tipo, onde, txt: nrmB(txt), pal: nrmB(txt).split(' '), precos: precosDe(el), pessoas: pessoasDe(txt) }) }
+$$('#pacs .pac').forEach(el => indexa(el, 'Kits de ceia', 'Natal'))
+$$('#lista-avulsos .prato').forEach(el => indexa(el, 'Avulsos de Natal', 'Natal'))
+$$('#lista-rot section.bloco').forEach(sec => { const t = (sec.querySelector('h2') || {}).textContent || ''; $$('.prato', sec).forEach(el => indexa(el, t, 'Rotisserie')) })
+const TIPOS_B = [...new Set(BUSCA.map(x => x.tipo))]
+const FAIXAS_P = [{ n: 'Até R$ 100', ok: v => v <= 100 }, { n: 'R$ 100 a 300', ok: v => v > 100 && v <= 300 }, { n: 'Acima de R$ 300', ok: v => v > 300 }]
+const FAIXAS_G = [{ n: '2 a 4', a: 2, b: 4 }, { n: '6 a 10', a: 6, b: 10 }, { n: '10 a 20', a: 10, b: 20 }, { n: 'Mais de 20', a: 21, b: 999 }]
+const filt = { tipo: new Set(), preco: new Set(), gente: new Set() }
+const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++ } } return d + (a.length - i) + (b.length - j) <= 1 }
+const casaTermo = (it, t) => it.txt.includes(t) || (t.length >= 5 && it.pal.some(w => w.length >= 4 && (lev1(w, t) || (w.length > t.length && lev1(w.slice(0, t.length), t)))))
+$('#filtros').innerHTML = [['tipo', 'Tipo', TIPOS_B.map(n => ({ n }))], ['gente', 'Pessoas', FAIXAS_G], ['preco', 'Preço', FAIXAS_P]]
+  .map(([g, rot, ops]) => `<div class="f-grupo"><span>${rot}</span>${ops.map((o, i) => `<button type="button" class="chip-f" data-f="${g}" data-i="${i}">${esc(o.n)}</button>`).join('')}</div>`).join('')
+function busca() {
+  const q = nrmB($('#q').value), termos = q ? q.split(' ').filter(t => t.length > 1 && !['de', 'da', 'do', 'com', 'e', 'para', 'pra'].includes(t)) : []
+  const nF = filt.tipo.size + filt.preco.size + filt.gente.size
+  $('#q-limpa').hidden = !q; $('#n-filtros').textContent = nF; $('#btn-filtros').classList.toggle('on', nF > 0)
+  const ativo = termos.length > 0 || nF > 0
+  $('#resultado').hidden = !ativo; document.body.classList.toggle('buscando', ativo)
+  $$('[data-v]').forEach(el => { if (ativo) { el.dataset.oculto = el.hidden ? '1' : ''; el.hidden = true } })
+  if (!ativo) { $('#res-lista').innerHTML = ''; aba(); return }
+  const achou = BUSCA.filter(it => termos.every(t => casaTermo(it, t))
+    && (!filt.tipo.size || filt.tipo.has(TIPOS_B.indexOf(it.tipo)))
+    && (!filt.preco.size || [...filt.preco].some(i => it.precos.some(FAIXAS_P[i].ok)))
+    && (!filt.gente.size || (it.pessoas && [...filt.gente].some(i => it.pessoas[1] >= FAIXAS_G[i].a && it.pessoas[0] <= FAIXAS_G[i].b))))
+  $('#res-tit').textContent = achou.length ? `${achou.length} ${achou.length === 1 ? 'opção' : 'opções'}` : 'Nada encontrado'
+  const lista = $('#res-lista'); lista.innerHTML = ''
+  if (!achou.length) { lista.innerHTML = `<p class="res-vazio">Não achamos "${esc($('#q').value)}" no cardápio. <a href="${zap('Olá, Maeda! Procurei no cardápio e não achei: ' + $('#q').value)}" target="_blank" rel="noopener">Pergunte pra gente no WhatsApp</a></p>`; return }
+  achou.forEach(it => { const c = it.el.cloneNode(true); c.removeAttribute('id'); c.classList.remove('alvo', 'surge'); c.classList.add('vis'); const tag = document.createElement('span'); tag.className = 'res-onde'; tag.textContent = `${it.onde} · ${it.tipo}`; c.prepend(tag); lista.appendChild(c) })
+  marca(); window.scrollTo(0, 0)
+}
+let tB = 0
+$('#q').addEventListener('input', () => { clearTimeout(tB); tB = setTimeout(busca, 180) })
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tB); busca(); $('#q').blur() } })
+const limpaBusca = () => { $('#q').value = ''; filt.tipo.clear(); filt.preco.clear(); filt.gente.clear(); $$('.chip-f.on').forEach(b => b.classList.remove('on')); busca() }
+$('#q-limpa').addEventListener('click', () => { $('#q').value = ''; busca(); $('#q').focus() })
+$('#res-limpa').addEventListener('click', limpaBusca)
+$('#btn-filtros').addEventListener('click', () => { const f = $('#filtros'); f.hidden = !f.hidden; $('#btn-filtros').setAttribute('aria-expanded', String(!f.hidden)) })
+$('#filtros').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const set = filt[b.dataset.f], i = +b.dataset.i; set.has(i) ? set.delete(i) : set.add(i); b.classList.toggle('on'); busca() })
+// trocar de aba ou tocar numa tag sai da busca
+window.addEventListener('hashchange', () => { if (!$('#resultado').hidden) { $('#q').value = ''; filt.tipo.clear(); filt.preco.clear(); filt.gente.clear(); $$('.chip-f.on').forEach(b => b.classList.remove('on')); $('#resultado').hidden = true; document.body.classList.remove('buscando'); $('#res-lista').innerHTML = ''; $('#q-limpa').hidden = true; $('#n-filtros').textContent = '0'; $('#btn-filtros').classList.remove('on') } })
 
 // ---------- abas (mesma página) ----------
 function aba() {
