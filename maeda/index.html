@@ -591,7 +591,12 @@ const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-const zap = t => `https://wa.me/${M.contato.whatsapp}?text=${encodeURIComponent(t)}`
+// 30/11 (Alex: "o CRM está registrando de onde vêm os clientes?"): o WhatsApp sai com o código da visita (cód. xxxxxx), como os botões do site;
+// o CRM liga a conversa ao clique (gclid/fbclid/utm) e a origem certa vai para o lead e para a Meta/Google
+const codVisita = () => { try { const c = window.kompilaAcessos && window.kompilaAcessos.codigo; return /^[a-f0-9]{6}$/.test(c || '') ? ` (cód. ${c})` : '' } catch (e) { return '' } }
+const zap = t => `https://wa.me/${M.contato.whatsapp}?text=${encodeURIComponent(t + (/c[óo]d\. [a-f0-9]{6}/i.test(t) ? '' : codVisita()))}`
+// 30/11: os mesmos eventos do Pixel também no Google Analytics (antes o GA só via a visita)
+function ga() { try { if (window.dataLayer) window.dataLayer.push(arguments) } catch (e) {} }
 // o pedido entra no CRM da Maeda (tela Pedidos) e depois abre o WhatsApp dela com o número do pedido
 const PEDIDO_URL = 'https://fmbxnfebumfhrviumkbu.supabase.co/functions/v1/pedido'
 
@@ -1079,6 +1084,7 @@ function add(k) {
   pedido[k] = (pedido[k] || 0) + (pedido[k] ? 1 : (it.min || 1))
   salva(); marca()
   if (window.fbq) fbq('track', 'AddToCart', { value: it.p, currency: 'BRL' })
+  ga('event', 'add_to_cart', { currency: 'BRL', value: it.p, items: [{ item_name: it.n || it.nome || '', price: it.p, quantity: 1 }] })
   // 10/11 (Alex): toda escolha pergunta na tela. Natal oferece a Rotisserie; Rotisserie oferece a ceia de Natal.
   if (origem && origem.closest('#oferta')) return
   oferta(k)
@@ -1211,6 +1217,7 @@ function acaoEditor(t) {
     // põe o pacote no pedido JÁ com as alterações (mods[k] do rascunho vira o da linha)
     pedido[k] = (pedido[k] || 0) + 1; rasc = null; salva(); marca()
     if (window.fbq) fbq('track', 'AddToCart', { value: unitP(k), currency: 'BRL' })
+    ga('event', 'add_to_cart', { currency: 'BRL', value: unitP(k) })
     fecha(); oferta(k); return true
   }
   if (t.matches('[data-ed-ou]')) { editando = trocaOu(k, +t.dataset.edOu, t.dataset.o); aberto = null; salva(); marca(); desenha(); return true }
@@ -1336,6 +1343,7 @@ async function enviar() {
   enviando = false; if (bt) bt.textContent = 'Fazer pedido pelo WhatsApp'
   // pedido ainda não pago: é Lead, não Purchase. O eventID serve para juntar com a API de Conversões depois.
   if (numero && window.fbq) fbq('track', 'Lead', { value: total(), currency: 'BRL' }, { eventID: `pedido_${numero}` })
+  if (numero) ga('event', 'generate_lead', { currency: 'BRL', value: total(), pedido: String(numero) })
   if (numero) { pedido = {}; mods = {}; salva(); marca(); fecha(); toast(`Pedido nº ${numero} registrado. Agora é só tocar em enviar no WhatsApp.`) }
 }
 function abre() { $('#toast').classList.remove('on'); desenha(); $('#pedido').classList.add('on'); $('#pedido').setAttribute('aria-hidden', 'false'); $('#veu').classList.add('on'); document.body.style.overflow = 'hidden' }
@@ -1371,7 +1379,7 @@ document.addEventListener('click', e => {
   if (t.matches('[data-luz]')) { const l = $('#luz'); $('img', l).src = t.dataset.luz; $('p', l).textContent = t.dataset.leg; return l.classList.add('on') }
   if (t.matches('[data-fecha-luz]')) return $('#luz').classList.remove('on')
   if (t.id === 'enviar') return enviar()
-  if (t.matches('[data-zap]')) { e.preventDefault(); if (window.fbq) fbq('track', 'Contact'); window.open(zap('Olá, Maeda! Vim pelo cardápio.'), '_blank', 'noopener') }
+  if (t.matches('[data-zap]')) { e.preventDefault(); if (window.fbq) fbq('track', 'Contact'); ga('event', 'contact', { metodo: 'whatsapp' }); window.open(zap('Olá, Maeda! Vim pelo cardápio.'), '_blank', 'noopener') }
 })
 document.addEventListener('change', e => { if (e.target.name === 'modo') { $('#c-end').hidden = e.target.value !== 'Entrega'; lerForm() } })
 document.addEventListener('input', e => e.target.classList && e.target.classList.remove('erro'))
