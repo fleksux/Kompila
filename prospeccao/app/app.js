@@ -659,7 +659,8 @@ function fimCarregando(tipo) { if (tipo && LOAD.tipo !== tipo) return; clearTime
 $('loadO').querySelector('.ld-x').onclick = () => fimCarregando()
 
 /* ======================= enriquecer: dentro do card de cada empresa ======================= */
-const enrBotao = (e) => e?.id ? `<button class="btn line sm" data-enr="${e.id}" aria-haspopup="dialog">Enriquecer</button>` : ''
+// 01/12/2026 (Alex): enriquecimento só nas contas fleks.ux e regesux
+const enrBotao = (e) => e?.id && podeEnriquecer() ? `<button class="btn line sm" data-enr="${e.id}" aria-haspopup="dialog">Enriquecer</button>` : ''
 // no Google muita empresa põe o Instagram no lugar do site: vira Instagram, não conta como site
 const empNorm = e => {
   if (!e) return e
@@ -1036,7 +1037,7 @@ async function abrirFichaMaps(d, empilhar = true) {
   const hoje = (new Date().getDay() + 6) % 7
   const sec = (t, c) => c ? `<section class="fi-s"><h3>${t}</h3>${c}</section>` : ''
   const etiquetas = l => (l || []).length ? `<div class="fi-tags">${l.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''
-  const falta = t => `<button type="button" class="fi-c fi-falta" data-enr-add><b>${t}</b><span>Adicionar</span></button>`
+  const falta = t => podeEnriquecer() ? `<button type="button" class="fi-c fi-falta" data-enr-add><b>${t}</b><span>Adicionar</span></button>` : ''
   const contato = [
     e.whatsapp ? `<button class="fi-c wa" data-zap="${w}"><b>WhatsApp</b><span>${esc(tfmt(e.whatsapp))}</span></button>` : ehCelular(e) ? `<button class="fi-c wa" data-zap="${w}"><b>Celular</b><span>${esc(e.telefone)}</span></button>` : '',
     tel && !ehCelular(e) ? `<a class="fi-c" href="tel:${esc(tel)}"><b>Telefone</b><span>${esc(e.telefone)}</span></a>` : '',
@@ -1053,7 +1054,7 @@ async function abrirFichaMaps(d, empilhar = true) {
     <header class="fi-t"><div><h2>${esc(e.nome || 'Empresa')}</h2><p>${esc([e.categoria, PRECO_G[e.faixa_preco]].filter(Boolean).join(' · ') || 'Empresa')}</p></div>${e.nota ? `<div class="fi-n"><b>${String(e.nota).replace('.', ',')}</b>${estrelas(e.nota)}<small>${e.total_avaliacoes || 0} avaliações</small></div>` : ''}</header>
     ${e.status_google && e.status_google !== 'OPERATIONAL' ? `<div class="lc-fec">${e.status_google === 'CLOSED_PERMANENTLY' ? 'Fechada definitivamente no Google' : 'Fechada temporariamente no Google'}</div>` : ''}
     <div class="fi-ac">${d.decisao === 'aprovada' ? '<span class="lc-ok">No pipeline</span>' : '<button class="btn ok" id="fiAdd">Adicionar ao pipeline</button>'}${e.google_maps_url ? `<a class="btn line" href="${esc(e.google_maps_url)}" target="_blank" rel="noopener">Abrir no Google Maps</a>` : ''}${enrBotao(e)}</div>
-    ${semFicha ? `<div class="fi-av"><span>Essa empresa veio de uma busca antiga, sem a ficha completa do Google.</span><button class="btn go sm" id="fiBaixar">Trazer do Google</button></div>` : ''}
+    ${semFicha && podeEnriquecer() ? `<div class="fi-av"><span>Essa empresa veio de uma busca antiga, sem a ficha completa do Google.</span><button class="btn go sm" id="fiBaixar">Trazer do Google</button></div>` : ''}
     ${sec('Contato', `<div class="fi-cs">${contato}</div>`)}
     ${sec('Informações e fotos', `${e.info ? `<p class="fi-info">${esc(e.info)}</p>` : ''}${fotosE.length ? `<div class="enr-j-gr fi-fotos">${fotosE.map(f => `<a class="enr-j-th" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Abrir foto"><img src="${esc(f.url)}" alt="Foto da empresa" referrerpolicy="no-referrer"></a>`).join('')}</div>` : ''}${e.info || fotosE.length ? '' : `<button type="button" class="fi-c fi-falta fi-falta-l" data-enr-add><b>Quem decide, melhor horário, fotos da empresa</b><span>Adicionar</span></button>`}`)}
     ${sec('Endereço', e.endereco ? `<p>${esc(e.endereco)}</p>` : '')}
