@@ -244,7 +244,9 @@ let itens, porId
 // item esgotado some da página (Esgotou no Kompila Pedidos)
 function montar() { itens = D.categorias.flatMap(c => c.itens.filter(i => !i.esgotado).map(i => ({ ...i, adicionais: i.adicionais || [], desc: i.desc || '', cat: c.id, catNome: c.nome }))); porId = Object.fromEntries(itens.map(i => [i.id, i])) }
 montar()
-const ingredientes = i => i.desc && i.adicionais.length ? i.desc.replace(/\(.*?\)/g, '').split(/,| e /).map(s => s.replace(/\.$/, '').trim()).filter(s => s && s.length < 30) : []
+// 01/12 (Tainara, pedido 22: "sem Espaguete" num espaguete na chapa): o ingrediente que dá nome ao prato não aparece pra tirar
+const semAcento = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+const ingredientes = i => i.desc && i.adicionais.length ? i.desc.replace(/\(.*?\)/g, '').split(/,| e /).map(s => s.replace(/\.$/, '').trim()).filter(s => s && s.length < 30 && !semAcento(i.nome).split(/[^a-z0-9]+/).includes(semAcento(s))) : []
 let sacola = []; try { sacola = JSON.parse(sessionStorage.getItem('lucius_sacola') || '[]').filter(x => porId[x.id]) } catch (e) {}
 const guardar = () => { try { sessionStorage.setItem('lucius_sacola', JSON.stringify(sacola)) } catch (e) {} ; pintarSacola() }
 
