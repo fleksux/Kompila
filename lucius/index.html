@@ -383,7 +383,7 @@ function sugestoes() {
   if (!tem('batata-frita')) s.push(...itens.filter(i => i.cat === 'batata-frita'))
   return s.slice(0, 5)
 }
-let tipo = 'entrega', pag = 'Pix'
+let tipo = 'entrega', pag = ''   // 01/12 (Ana Luisa, pedido 63: vinha 'Pix' marcado por baixo sem o botão de Pix na tela; quem não tocava em nada saía 'Pix na entrega'): começa sem escolha e o cliente escolhe
 // 19/10 (Alex): o pagamento é na entrega OU na retirada; o que vai pra loja diz qual
 const pagTxt = () => `${pag} na ${tipo === 'entrega' ? 'entrega' : 'retirada'}`
 // taxa por bairro (cardapio.loja.taxas_bairro). 19/10: tabela SIMULADA até o Jorge passar a real; Centro e Jardins R$ 5,50 vieram do atendimento.
@@ -495,7 +495,9 @@ const ate = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))])   
 async function enviar() {
   const v = k => $('#' + k).value.trim(), tel = v('tel').replace(/\D/g, '')
   const falta = !v('nome') ? 'Coloca seu nome.' : tel.length < 10 ? 'Coloca seu WhatsApp com DDD.' : tipo === 'entrega' && (!v('rua') || !v('bairro')) ? 'Coloca a rua, o número e o bairro.' : tipo === 'entrega' && !/\d/.test(v('rua')) ? 'Coloca o número da casa junto com a rua.' :   /* 19/11 (Alex): número da casa obrigatório */ pag === 'Dinheiro' && !v('troco') && !$('#sem-troco').checked ? 'Troco pra quanto? Coloca o valor ou marca que não precisa.' : ''   /* 07/11 (Alex): dinheiro sempre pergunta o troco */
-  $('#erro').textContent = falta; if (falta) return
+  if (!falta && !(D.loja.pagamentos || []).includes(pag)) pag = ''
+  const faltaPag = !falta && !pag ? 'Escolhe a forma de pagamento.' : ''
+  $('#erro').textContent = falta || faltaPag; if (falta || faltaPag) return
   try { localStorage.setItem('lucius_dados', JSON.stringify({ nome: v('nome'), tel: v('tel'), rua: v('rua'), bairro: v('bairro'), ref: v('ref') })) } catch (e) {}
   const ts = sacola.reduce((a, x) => a + linha(x).total, 0)
   const linhas = sacola.map(x => { const l = linha(x); return `• ${x.qtd}x ${l.i.nome} (${R(l.total)})` + (l.ads.length ? `\n   + ${l.ads.join(', ')}` : '') + (l.tira.length ? `\n   sem ${l.tira.join(', ')}` : '') + (x.obs ? `\n   obs: ${x.obs}` : '') })
