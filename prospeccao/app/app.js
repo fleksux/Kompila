@@ -148,12 +148,14 @@ function pergunta(passo) {
   const nic = ['Clínica odontológica', 'Padaria', 'Pet shop', 'Academia', 'Imobiliária', 'Pizzaria']
   const q = passo === 1
     ? { stp: '1 de 2', h: `${hora()}${nome ? ', ' + esc(nome) : ''}.<br>Em que <em>cidade</em> a gente prospecta hoje?`, ph: 'Digite a cidade', sg: cid, bt: 'Continuar' }
-    : { stp: '2 de 2', h: `E qual <em>nicho</em> eu procuro em ${esc(esc_.cidade.split(',')[0])}?`, ph: 'Ex: clínica de estética', sg: nic, bt: 'Começar a busca' }
+    : { stp: '2 de 2', h: `E qual <em>nicho</em> eu procuro em ${esc(esc_.cidade.split(',')[0])}?`, ph: 'Ex: clínica de estética', sg: nic, bt: podeEnriquecer() ? (esc_.dono ? 'Buscar e enriquecer' : 'Buscar sem enriquecer') : 'Começar a busca' }
   $('askc').innerHTML = `${passo === 2 ? `<div class="pick">${PIN}${esc(esc_.cidade)}</div>` : ''}<div class="stp">${q.stp}</div><h2>${q.h}</h2>
     <div class="fld"><input type="text" id="aq" placeholder="${q.ph}" autocomplete="off"><button class="btn go lg" id="ab">${q.bt}</button></div>
     <div class="err" id="ae"></div><div class="sg">${q.sg.map(x => `<button>${x}</button>`).join('')}</div>
     ${passo === 2 ? `<div class="mds-s" id="mdS">${saldoDepois()}</div>` : ''}
-    ${passo === 2 && DONO_LIBERADO.includes(String(usuario?.email).toLowerCase()) ? `<label class="dono-ch"><input type="checkbox" id="aDono"${esc_.dono ? ' checked' : ''}><span><b>Achar o dono de cada empresa</b><small>Sócios e celular de cada uma, cerca de R$ 0,30 por empresa. Desligado, você escolhe na ficha qual pesquisar.</small></span></label>` : ''}
+    ${passo === 2 && podeEnriquecer() ? `<div class="enr-op" role="radiogroup" aria-label="Enriquecer a busca?">
+      <label class="${esc_.dono ? '' : 'on'}"><input type="radio" name="aEnr" value="0"${esc_.dono ? '' : ' checked'}><span><b>Sem enriquecer</b><small>Só o que vem do Google Maps: nome, telefone, nota e avaliações. Não gasta nada a mais. Você enriquece na ficha só as que escolher.</small></span></label>
+      <label class="${esc_.dono ? 'on' : ''}"><input type="radio" name="aEnr" value="1"${esc_.dono ? ' checked' : ''}><span><b>Enriquecer todas</b><small>Além do Google Maps, acho sozinho o dono, os sócios, o CNPJ, o celular e qual número tem WhatsApp de cada empresa. Cerca de R$ 0,30 por empresa (60 = R$ 18). Leva alguns minutos depois da lista pronta.</small></span></label></div>` : ''}
     ${passo === 1 ? `<div class="ou">ou</div><div class="drop" id="drop"><div class="di">${IC.arq}</div><div><b>Sobe uma lista</b><small>Excel ou CSV com empresa, site ou cidade. Conta pessoal eu descarto.</small></div></div>
       <div class="drop" id="lkB"><div class="di">${IC.mala}</div><div><b>Buscar no LinkedIn</b><small>Escreve o que procura, do seu jeito. Cidade, estado e tamanho da empresa são opcionais.</small></div></div>` : ''}`
   const aq = $('aq'); if (!mob()) aq.focus()
@@ -161,10 +163,14 @@ function pergunta(passo) {
     v = (v || '').trim()
     if (!v) { $('ae').textContent = passo === 1 ? 'Me fala uma cidade pra eu começar.' : 'Me fala um nicho pra eu começar.'; aq.focus(); return }
     if (passo === 1) { esc_.cidade = cid.find(c => c.toLowerCase().startsWith(v.toLowerCase())) || v; pergunta(2) }
-    else { esc_.nicho = v.charAt(0).toUpperCase() + v.slice(1); fecharPergunta(); rodarBusca(esc_.cidade, esc_.nicho, 'lista') }
+    else { esc_.nicho = v.charAt(0).toUpperCase() + v.slice(1); fecharPergunta(); rodarBusca(esc_.cidade, esc_.nicho, 'lista', 60, false, podeEnriquecer() && !!esc_.dono) }
   }
   $('ab').onclick = () => vai(aq.value)
-  if ($('aDono')) $('aDono').onchange = e => { esc_.dono = e.target.checked }
+  $('askc').querySelectorAll('input[name=aEnr]').forEach(r => r.onchange = () => {
+    esc_.dono = r.value === '1'
+    $('askc').querySelectorAll('.enr-op label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked))
+    $('ab').textContent = esc_.dono ? 'Buscar e enriquecer' : 'Buscar sem enriquecer'
+  })
   aq.onkeydown = e => { if (e.key === 'Enter') vai(aq.value) }
   $('askc').querySelectorAll('.sg button').forEach(b => b.onclick = () => vai(b.textContent))
   if (false) $('askc').querySelectorAll('.md').forEach(b => b.onclick = () => { esc_.modo = b.dataset.m; $('askc').querySelectorAll('.md').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b) }); $('mdS').innerHTML = saldoDepois() })
@@ -285,7 +291,9 @@ function distancia(a, b) {
 }
 const parecida = (a, b) => { a = chave(a); b = chave(b); return a === b || (Math.min(a.length, b.length) >= 5 && distancia(a, b) <= 2) }
 
-async function rodarBusca(cidade, nicho, modo = 'lista', quero = 60, novaMesmo = false) {
+// enriquecer: true só quando a pessoa escolheu "Enriquecer todas" (ou a lista já é enriquecida, no Encontrar mais)
+async function rodarBusca(cidade, nicho, modo = 'lista', quero = 60, novaMesmo = false, enriquecer = false) {
+  enriquecer = enriquecer === true && podeEnriquecer()
   if (modo === true) modo = 'todas'; if (!modo) modo = 'lista'
   // já pesquisou essa cidade e esse nicho (mesmo escrito diferente)? abre o que já tem e não gasta nada
   if (!novaMesmo) {
@@ -297,12 +305,12 @@ async function rodarBusca(cidade, nicho, modo = 'lista', quero = 60, novaMesmo =
       return
     }
   }
-  consultaAbre({ tipo: 'busca', t: `Procurando ${nicho} em ${cidade.split(',')[0]}`, s: 'Olhando o Google Maps. Leva menos de um minuto.' })
+  consultaAbre({ tipo: 'busca', t: `Procurando ${nicho} em ${cidade.split(',')[0]}`, s: enriquecer ? 'Olhando o Google Maps. Depois eu enriqueço cada uma sozinho.' : 'Olhando o Google Maps. Sem enriquecer.' })
   montarCanvas({ cidade, nicho, status: 'buscando', olhadas: 0, novas: 0, com_dor: 0 }, true)
   vivo(true, 'Liz procurando')
   try {
-    const b = await chamar('buscar', { cidade, nicho, quero, achar_dono: !!esc_.dono })
-    busca = { id: b.busca_id, cidade, nicho, status: 'peneirando', olhadas: b.olhadas, novas: b.novas, com_dor: 0 }
+    const b = await chamar('buscar', { cidade, nicho, quero, achar_dono: enriquecer })
+    busca = { id: b.busca_id, cidade, nicho, status: 'peneirando', olhadas: b.olhadas, novas: b.novas, com_dor: 0, achar_dono: enriquecer }
     atualizarFunil(); dizer(`Olhei ${b.olhadas} empresas. ${b.ja_tinha ? b.ja_tinha + ' você já tinha, então ' : ''}${b.novas} são novas${b.novas < quero ? (b.teto ? ` (você pediu ${quero}; parei aqui pra não gastar à toa, é só buscar de novo pra trazer mais)` : ` (você pediu ${quero}, mas a cidade não tem mais que isso nesse nicho)`) : ''}. Lendo as avaliações agora.`)
     if (!b.novas) return fim('Nenhuma empresa nova nessa busca. Tenta outro nicho ou outra cidade.')
     carregarSaldo()
@@ -429,9 +437,9 @@ function atualizarFunil() {
 }
 document.addEventListener('click', e => {
   const n = e.target.dataset?.mais; if (!/^\d+$/.test(n || '') || !busca) return
-  const { cidade, nicho } = busca; clearInterval(poll); fecharCapivara(); vistos.clear()
-  liz(`Bora: mais ${n} ${esc(nicho)} em ${esc(cidade.split(',')[0])}, só as que você ainda não tem.`)
-  rodarBusca(cidade, nicho, false, +n, true)
+  const { cidade, nicho } = busca, enr = !!busca.achar_dono; clearInterval(poll); fecharCapivara(); vistos.clear()
+  liz(`Bora: mais ${n} ${esc(nicho)} em ${esc(cidade.split(',')[0])}, só as que você ainda não tem. ${enr ? '<b>Enriquecendo</b>, igual ao resto da lista.' : '<b>Sem enriquecer</b>, igual ao resto da lista.'}`)
+  rodarBusca(cidade, nicho, false, +n, true, enr)
 })
 document.addEventListener('click', async e => {
   if (e.target.id !== 'bResto' || !busca?.id) return
@@ -845,14 +853,14 @@ async function abrirListaHome() {
   const qualLista = busca.cidade === 'Lista' ? busca.id : `${chave(busca.cidade)}|${chave(busca.nicho)}`
   if (LV.buscaId !== qualLista) { LV.f = new Set(); LV.q = ''; LV.ord = 'potencial'; LV.sel = new Set(); LV.buscaId = qualLista }
   const idsLista = await buscasDaLista(busca)
-  const { data, error } = await sb.from('diagnosticos').select('id, status, angulo, nota_dor, motivo, decisao, capivara, empresa:empresas(id, nome, endereco, bairro, cidade, telefone, site, google_maps_url, nota, total_avaliacoes, instagram, email, whatsapp, cnpj, cnpj_status, receita, cnpj_opcoes, categoria, status_google, horarios, faixa_preco, google_extra, place_id, contatos_lidos_em)').in('busca_id', idsLista).order('nota_dor', { ascending: false })
+  const { data, error } = await sb.from('diagnosticos').select('id, status, angulo, nota_dor, motivo, decisao, capivara, empresa:empresas(id, nome, endereco, bairro, cidade, telefone, site, google_maps_url, nota, total_avaliacoes, instagram, email, whatsapp, cnpj, cnpj_status, receita, cnpj_opcoes, categoria, status_google, horarios, faixa_preco, google_extra, place_id, contatos_lidos_em, dono_status)').in('busca_id', idsLista).order('nota_dor', { ascending: false })
   if (error) return liz('Não consegui carregar a lista. Tenta de novo.')
   LV.todos = data || []; LV.todos.forEach(d => empNorm(d.empresa))
   $('ask').hidden = true; document.body.classList.remove('fora')
   const faltam = LV.todos.filter(d => !d.empresa?.contatos_lidos_em).length
   const titulo = busca.cidade === 'Lista' ? busca.nicho : `${busca.nicho} em ${(busca.cidade || '').split(',')[0]}`
   $('lv').innerHTML = `<div class="lv-in">
-    <div class="lv-top"><div><h1>${esc(titulo)}</h1><p>${LV.todos.length} empresa${LV.todos.length === 1 ? '' : 's'} nesta lista</p></div><div class="lv-ac"><button class="btn line sm" id="lvCsv">Baixar planilha</button>${busca.cidade === 'Lista' ? '' : '<button class="btn line sm" data-mais="60">Encontrar mais 60</button>'}</div></div>
+    <div class="lv-top"><div><h1>${esc(titulo)}</h1><p>${LV.todos.length} empresa${LV.todos.length === 1 ? '' : 's'} nesta lista</p>${enrSelo()}</div><div class="lv-ac"><button class="btn line sm" id="lvCsv">Baixar planilha</button>${busca.cidade === 'Lista' ? '' : '<button class="btn line sm" data-mais="60">Encontrar mais 60</button>'}</div></div>
     <div class="lv-en" id="lvProg" hidden></div>
     <div class="lv-fil"><div class="lv-lin"><label class="pf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lvQ" type="search" placeholder="Buscar nome, bairro, telefone ou @" aria-label="Buscar na lista" autocomplete="off" value="${esc(LV.q)}"></label>
       <label class="lv-ord">Ordenar<select id="lvOrd" aria-label="Ordenar">${[['potencial', 'Potencial'], ['nota', 'Nota no Google'], ['avaliacoes', 'Mais avaliações'], ['nome', 'Nome']].map(([k, t]) => `<option value="${k}"${LV.ord === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -963,6 +971,14 @@ function lkLigar(root, e, depois) {
 /* ======================= Achar o dono (25/11) ======================= */
 // 25/11 Alex: só nas contas dele; o restante continua no básico
 const DONO_LIBERADO = ['fleks.ux@gmail.com', 'regesux@gmail.com']
+function podeEnriquecer() { return DONO_LIBERADO.includes(String(usuario?.email).toLowerCase()) }
+// 01/12/2026 (Alex): "preciso que seja claro quando a busca vai ser enriquecida e quando eu não quiser"
+function enrSelo() {
+  if (!podeEnriquecer() || !busca || busca.cidade === 'Lista') return ''
+  if (!busca.achar_dono) return '<span class="enr-selo">Sem enriquecer · enriqueça na ficha só as que escolher</span>'
+  const faltam = LV.todos.filter(d => ['pendente', 'buscando'].includes(d.empresa?.dono_status)).length
+  return faltam ? `<span class="enr-selo on">Enriquecendo · faltam ${faltam} de ${LV.todos.length}</span>` : '<span class="enr-selo on">Enriquecida · dono, CNPJ e WhatsApp de cada uma</span>'
+}
 // quem decide e o telefone dele: Receita (sem o do contador), empresa/MEI no nome dele, web com fonte; confere WhatsApp
 function donoSecao(e) {
   const o = e.dono_info
@@ -2456,7 +2472,7 @@ async function esperarCapivara(id) {
 
 /* ======================= histórico ======================= */
 async function carregarHist() {
-  const { data: todas } = await sb.from('buscas').select('id, cidade, nicho, status, olhadas, novas, com_dor, criada_em, de_quem').order('criada_em', { ascending: false }).limit(400)
+  const { data: todas } = await sb.from('buscas').select('id, cidade, nicho, status, olhadas, novas, com_dor, criada_em, de_quem, achar_dono').order('criada_em', { ascending: false }).limit(400)
   // um item por lista, com o total de empresas somando cada "Encontrar mais"; pesquisa com erro fica separada
   const data = []
   for (const b of todas || []) {
@@ -2464,7 +2480,7 @@ async function carregarHist() {
     if (g) g.total += b.novas || 0; else data.push({ ...b, total: b.novas || 0 })
   }
   data.splice(100)
-  $('hist').innerHTML = data.length ? data.map(b => `<div class="hi" data-id="${b.id}"><b>${esc(b.cidade === 'Lista' ? 'Lista · ' + b.nicho : b.nicho + ' · ' + b.cidade.split(',')[0])}</b><small>${new Date(b.criada_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${b.total} empresa${b.total === 1 ? '' : 's'} · ${{ pronta: 'pronta', erro: 'deu erro' }[b.status] || 'em andamento'}${b.de_quem ? ' · de ' + esc(b.de_quem) : ''}</small></div>`).join('') : '<div class="vazio">Nenhuma busca ainda.</div>'
+  $('hist').innerHTML = data.length ? data.map(b => `<div class="hi" data-id="${b.id}"><b>${esc(b.cidade === 'Lista' ? 'Lista · ' + b.nicho : b.nicho + ' · ' + b.cidade.split(',')[0])}</b><small>${new Date(b.criada_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${b.total} empresa${b.total === 1 ? '' : 's'} · ${{ pronta: 'pronta', erro: 'deu erro' }[b.status] || 'em andamento'}${podeEnriquecer() && b.cidade !== 'Lista' ? (b.achar_dono ? ' · enriquecida' : ' · sem enriquecer') : ''}${b.de_quem ? ' · de ' + esc(b.de_quem) : ''}</small></div>`).join('') : '<div class="vazio">Nenhuma busca ainda.</div>'
   $('hist').insertAdjacentHTML('beforeend', `<button class="sair so-cel" id="bSair2">Sair da conta (${esc(usuario?.email || '')})</button>`)
   $('bSair2').onclick = async () => { await sb.auth.signOut(); location.reload() }
   $('hist').querySelectorAll('.hi').forEach(el => el.onclick = () => abrirBusca(data.find(b => b.id === el.dataset.id)))
@@ -2511,7 +2527,7 @@ async function abrirBusca(b) {
 function comando(t) {
   const s = t.trim(); if (!s) return
   const m = s.match(/^(?:quero\s+|procura\s+|busca\s+)?(?:mais\s+(\d+)\s+)?(.+?)\s+(?:em|no|na)\s+(.+)$/i)
-  if (m) { clearInterval(poll); fecharCapivara(); vistos.clear(); const q = m[1] ? Math.min(120, +m[1]) : 60; esc_ = { cidade: m[3].replace(/[?.!]$/, ''), nicho: m[2].charAt(0).toUpperCase() + m[2].slice(1) }; liz(`Bora: ${m[1] ? 'mais ' + q + ' ' : ''}${esc(esc_.nicho)} em ${esc(esc_.cidade)}.`); rodarBusca(esc_.cidade, esc_.nicho, false, q, !!m[1]); return }
+  if (m) { clearInterval(poll); fecharCapivara(); vistos.clear(); const q = m[1] ? Math.min(120, +m[1]) : 60; esc_ = { cidade: m[3].replace(/[?.!]$/, ''), nicho: m[2].charAt(0).toUpperCase() + m[2].slice(1) }; liz(`Bora: ${m[1] ? 'mais ' + q + ' ' : ''}${esc(esc_.nicho)} em ${esc(esc_.cidade)}${podeEnriquecer() ? ', <b>sem enriquecer</b>' : ''}.`); rodarBusca(esc_.cidade, esc_.nicho, false, q, !!m[1], false); return }
   if (/lista|planilha|excel|csv/i.test(s)) { pergunta(1); setTimeout(() => $('arq').click(), 300); return }
   liz('Por enquanto eu entendo pedido assim: <b>padaria em Santos</b>, <b>mais 12 padaria em Santos</b>, ou "sobe uma lista". O resto eu aprendo em breve.')
 }
