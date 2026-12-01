@@ -154,8 +154,8 @@ function pergunta(passo) {
     <div class="err" id="ae"></div><div class="sg">${q.sg.map(x => `<button>${x}</button>`).join('')}</div>
     ${passo === 2 ? `<div class="mds-s" id="mdS">${saldoDepois()}</div>` : ''}
     ${passo === 2 && podeEnriquecer() ? `<div class="enr-op" role="radiogroup" aria-label="Enriquecer a busca?">
-      <label class="${esc_.dono ? '' : 'on'}"><input type="radio" name="aEnr" value="0"${esc_.dono ? '' : ' checked'}><span><b>Sem enriquecer</b><small>Só o que vem do Google Maps: nome, telefone, nota e avaliações. Não gasta nada a mais. Você enriquece na ficha só as que escolher.</small></span></label>
-      <label class="${esc_.dono ? 'on' : ''}"><input type="radio" name="aEnr" value="1"${esc_.dono ? ' checked' : ''}><span><b>Enriquecer todas</b><small>Além do Google Maps, acho sozinho o dono, os sócios, o CNPJ, o celular e qual número tem WhatsApp de cada empresa. Cerca de R$ 0,30 por empresa (60 = R$ 18). Leva alguns minutos depois da lista pronta.</small></span></label></div>` : ''}
+      <label class="${esc_.dono ? '' : 'on'}"><input type="radio" name="aEnr" value="0"${esc_.dono ? '' : ' checked'}><span><b>Sem enriquecer</b><small>Só o Google Maps: nome, telefone e nota. Sem custo a mais. Você enriquece na ficha as que escolher.</small></span></label>
+      <label class="${esc_.dono ? 'on' : ''}"><input type="radio" name="aEnr" value="1"${esc_.dono ? ' checked' : ''}><span><b>Enriquecer todas</b><small>Acho sozinho dono, sócios, CNPJ e WhatsApp de cada empresa. Cerca de R$ 0,30 cada (60 = R$ 18).</small></span></label></div>` : ''}
     ${passo === 1 ? `<div class="ou">ou</div><div class="drop" id="drop"><div class="di">${IC.arq}</div><div><b>Sobe uma lista</b><small>Excel ou CSV com empresa, site ou cidade. Conta pessoal eu descarto.</small></div></div>
       <div class="drop" id="lkB"><div class="di">${IC.mala}</div><div><b>Buscar no LinkedIn</b><small>Escreve o que procura, do seu jeito. Cidade, estado e tamanho da empresa são opcionais.</small></div></div>` : ''}`
   const aq = $('aq'); if (!mob()) aq.focus()
