@@ -14,6 +14,15 @@ const ICO = {
   reun: '<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  feed: '<circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M10 6h10M10 12h10M10 18h7"/>',
+  tarefa: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
+  dia: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  envio: '<path d="m4 12 16-8-6 16-2-6z"/><path d="m12 14 8-10"/>',
+  onb: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  transf: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  prop: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  mkt: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
+  conv: '<path d="M4 5h16v11H9l-5 4z"/>',
   mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -28,6 +37,32 @@ export const MENU_CLIENTE = [
   { id: 'videos', nome: 'Vídeos de boas-vindas', href: 'onboarding/cliente.html', ico: 'video' }
 ];
 
+// equipe: grupos (o primeiro sem título). marketing (analista) só vê o que é dele
+export function menuEquipe(p) {
+  const mk = p?.area === 'marketing' && !['admin', 'gestor'].includes(p?.papel);
+  const G = [
+    { itens: [
+      { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
+      { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
+      { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
+      { id: 'meudia', nome: 'Meu dia', href: 'tarefas/meu-dia/', ico: 'dia' },
+      { id: 'reunioes', nome: 'Reuniões', href: 'tarefas/reunioes/', ico: 'reun' }] },
+    mk ? null : { titulo: 'Clientes', itens: [
+      { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc', curto: 'Clientes' },
+      { id: 'pedidos', nome: 'Pedidos', href: 'pedidos/', ico: 'pedido' },
+      { id: 'paralegal', nome: 'Paralegal', href: 'paralegal/', ico: 'docs' },
+      { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
+      { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
+      { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
+      { id: 'transferencias', nome: 'Transferências', href: 'clientes/transferencias/', ico: 'transf' }] },
+    { titulo: mk ? 'Time' : 'Comercial e time', itens: [
+      mk ? null : { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' },
+      { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: mk ? 'Marketing' : null },
+      { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv', curto: 'Conversas' }].filter(Boolean) }
+  ].filter(Boolean);
+  return G;
+}
+
 const atual = () => {
   const aqui = location.pathname.replace(/index\.html$/, '');
   const base = new URL(BASE).pathname;
@@ -35,18 +70,22 @@ const atual = () => {
   return MENU_CLIENTE.find(i => i.href && rel.startsWith(i.href))?.id || (rel === '' || rel.startsWith('feed') ? 'painel' : null);
 };
 
-export function montarMoldura({ empresa } = {}) {
+export function montarMoldura({ empresa, equipe = null } = {}) {
   if (document.querySelector('.md')) return;
-  const ativo = atual();
+  if (!document.querySelector('link[href*="moldura.css"]'))
+    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=2">`);
+  const grupos = equipe ? menuEquipe(equipe) : [{ itens: MENU_CLIENTE.slice(0, 4) }, { titulo: 'Acompanhar', itens: MENU_CLIENTE.slice(4) }];
+  const todos = grupos.flatMap(g => g.itens);
+  const ativo = equipe ? ativoEquipe(todos) : atual();
   const link = i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}<span>${i.nome}</span></a>`;
   const aside = document.createElement('aside');
   aside.className = 'md';
-  aside.setAttribute('aria-label', 'Menu da Área do cliente');
+  aside.setAttribute('aria-label', equipe ? 'Menu da Área interna' : 'Menu da Área do cliente');
+  if (equipe) aside.classList.add('md--equipe');
   aside.innerHTML = `
     <a class="md__marca" href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
-    <div class="md__emp"><small>Área do cliente</small><b id="md-emp">${empresa || '…'}</b></div>
-    <nav class="md__nav">${MENU_CLIENTE.slice(0, 4).map(link).join('')}
-      <p class="md__grupo">Acompanhar</p>${MENU_CLIENTE.slice(4).map(link).join('')}</nav>
+    ${equipe ? '' : `<div class="md__emp"><small>Área do cliente</small><b id="md-emp">${empresa || '…'}</b></div>`}
+    <nav class="md__nav">${grupos.map(g => (g.titulo ? `<p class="md__grupo">${g.titulo}</p>` : '') + g.itens.map(link).join('')).join('')}</nav>
     <div class="md__eu"></div>`;
   // nome, avatar e Sair da página vêm junto (mesmos elementos, mesmos ids)
   const eu = aside.querySelector('.md__eu');
@@ -55,7 +94,8 @@ export function montarMoldura({ empresa } = {}) {
   const quem = document.createElement('div');
   if (av) eu.append(av); else eu.insertAdjacentHTML('beforeend', '<span class="avatar" id="avatar">·</span>');
   if (nome) quem.append(nome); else quem.insertAdjacentHTML('beforeend', '<b id="nome">…</b>');
-  quem.insertAdjacentHTML('beforeend', '<small>Cliente</small>');
+  const papel = document.getElementById('papel');
+  if (equipe && papel) quem.append(papel); else quem.insertAdjacentHTML('beforeend', `<small>${equipe ? 'Equipe' : 'Cliente'}</small>`);
   eu.append(quem);
   if (sair) eu.append(sair); else eu.insertAdjacentHTML('beforeend', '<button class="sair" id="sair" type="button">Sair</button>');
   if (!sair) eu.querySelector('#sair').addEventListener('click', async () => {
@@ -66,12 +106,13 @@ export function montarMoldura({ empresa } = {}) {
   const topo = document.createElement('div');
   topo.className = 'md-topo';
   topo.innerHTML = `<button type="button" aria-label="Abrir o menu" data-abre>${svg('menu')}</button>
-    <a href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve" width="900" height="270"></a><span id="md-emp-m">${empresa || ''}</span>`;
+    <a href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve" width="900" height="270"></a><span id="md-emp-m">${equipe ? 'Área interna' : empresa || ''}</span>`;
   const baixo = document.createElement('nav');
   baixo.className = 'md-baixo';
   baixo.setAttribute('aria-label', 'Atalhos');
-  baixo.innerHTML = MENU_CLIENTE.slice(0, 4).map(i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}${i.curto}</a>`).join('')
-    + `<button type="button" data-abre${['processos', 'reunioes', 'videos'].includes(ativo) ? ' aria-current="page"' : ''}>${svg('mais')}Mais</button>`;
+  const curtos = todos.filter(i => i.curto).slice(0, 4);
+  baixo.innerHTML = curtos.map(i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}${i.curto}</a>`).join('')
+    + `<button type="button" data-abre${ativo && !curtos.some(i => i.id === ativo) ? ' aria-current="page"' : ''}>${svg('mais')}Mais</button>`;
   const veu = document.createElement('div');
   veu.className = 'md-veu';
   document.body.prepend(aside, topo, veu);
@@ -81,10 +122,18 @@ export function montarMoldura({ empresa } = {}) {
   document.querySelectorAll('[data-abre]').forEach(b => b.addEventListener('click', () => abre(true)));
   veu.addEventListener('click', () => abre(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
-  if (!empresa) import('./conexao.js?v=2').then(async ({ banco }) => {
+  if (!empresa && !equipe) import('./conexao.js?v=2').then(async ({ banco }) => {
     const { data } = await banco.from('empresa').select('nome_fantasia,razao_social').order('criado_em').limit(1);
     if (data?.[0] && document.getElementById('md-emp')?.textContent === '…') nomeEmpresa(data[0].nome_fantasia || data[0].razao_social);
   });
+}
+
+// equipe: o item cujo endereço casa com mais letras da página atual
+function ativoEquipe(itens) {
+  const base = new URL(BASE).pathname, aqui = location.pathname.replace(/index\.html$/, '');
+  const rel = aqui.startsWith(base) ? aqui.slice(base.length) : '';
+  if (rel === '') return 'painel';
+  return itens.filter(i => i.href && rel.startsWith(i.href)).sort((a, b) => b.href.length - a.href.length)[0]?.id || null;
 }
 
 // número ao lado do item (ex.: documentos novos)

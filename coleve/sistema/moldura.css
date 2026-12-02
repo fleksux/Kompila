@@ -53,3 +53,8 @@ body.md-on .pd-volta{display:none}
     padding:0 4px;border-radius:8px;background:var(--ui-azul);color:#fff;display:grid;place-items:center}
 }
 @media (prefers-reduced-motion:reduce){.md{transition:none}}
+
+/* equipe: telas de altura cheia (Tarefas, Regularidade) sem a barra de cima */
+@media (min-width:861px){body.md-on :is(.tf,.rg){height:100vh;height:100dvh}}
+/* botão do chat acima do menu de baixo */
+@media (max-width:860px){body.md-on .cc-bot{bottom:calc(74px + env(safe-area-inset-bottom))}}
