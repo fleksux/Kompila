@@ -59,7 +59,7 @@
 import { banco, quemSou } from '../conexao.js?v=2';
 import { montarMoldura, marcarMenu, nomeEmpresa } from '../moldura.js?v=4';
 import { baixar, TIPOS, reais, enviarPendencia, mesNome } from '../documentos.js?v=3';
-import { barraPartes } from '../graficos.js?v=2';
+import { barraPartes } from '../graficos.js?v=3';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); throw 0; }

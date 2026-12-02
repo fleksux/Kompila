@@ -170,12 +170,12 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor
   // Área interna: painel com números e gráficos (02/12/2026); os módulos ficam no menu de cima e nos atalhos do painel
   document.getElementById('nav').hidden = false;
   document.querySelector('main > .nota')?.remove();
-  const { painelEquipe } = await import('./painel-equipe.js?v=1');
+  const { painelEquipe } = await import('./painel-equipe.js?v=2');
   await painelEquipe(document.querySelector('main.miolo'), p);
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
   const { montarMoldura } = await import('./moldura.js?v=4');
-  const { painelCliente } = await import('./painel-cliente.js?v=2');
+  const { painelCliente } = await import('./painel-cliente.js?v=3');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();
   await painelCliente(document.querySelector('main.miolo'));

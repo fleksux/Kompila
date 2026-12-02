@@ -3,6 +3,7 @@
 // de publicar ao cliente, pendência vira tarefa no Fiscal (gatilho no banco), fila de trabalho e filtros.
 // Banco: migração 0038_regularidade.sql (coleve-sistema).
 import { banco, quemSou } from '../conexao.js?v=2';
+import { barrasDeitadas, barraPartes, legenda } from '../graficos.js?v=3';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace(eu?.pessoa ? 'cliente.html' : '../../entrar/'); throw 0; }
@@ -75,6 +76,7 @@ $('c-orgao').innerHTML = '<option value="">Escolha o órgão</option>' + orgaos.
 
 // ===== visões =====
 const VISOES = [
+  ['painel', 'Painel', '<svg viewBox="0 0 16 16"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>'],
   ['fila', 'Fila de trabalho', '<svg viewBox="0 0 16 16"><path d="M5 4h8M5 8h8M5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>'],
   ['empresas', 'Empresas monitoradas', '<svg viewBox="0 0 16 16"><rect x="3" y="2.5" width="10" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 6h4M6 9h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'],
   ['certidoes', 'Certidões', '<svg viewBox="0 0 16 16"><path d="M4 2.5h8v11l-4-2.5-4 2.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'],
@@ -82,7 +84,7 @@ const VISOES = [
 ];
 const guarda = (k, v) => { try { localStorage.setItem('coleve_rg_' + k, JSON.stringify(v)); } catch {} };
 const lembra = (k, d) => { try { return JSON.parse(localStorage.getItem('coleve_rg_' + k)) ?? d; } catch { return d; } };
-let vista = lembra('vista', 'fila');
+let vista = lembra('vista', 'painel');
 if (!VISOES.some(v => v[0] === vista)) vista = 'fila';
 $('vista-cel').innerHTML = VISOES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 $('vista-cel').onchange = () => troca($('vista-cel').value);
@@ -142,18 +144,45 @@ $('kpis').addEventListener('click', e => {
 
 function desenha() {
   $('visoes').innerHTML = VISOES.map(([k, n, ico]) => {
-    const q = k === 'fila' ? fila.length : k === 'empresas' ? painel.length : k === 'certidoes' ? certs.filter(c => c.validade !== 'valida').length : conectores.length;
+    const q = k === 'painel' ? '' : k === 'fila' ? fila.length : k === 'empresas' ? painel.length : k === 'certidoes' ? certs.filter(c => c.validade !== 'valida').length : conectores.length;
     return `<li><button type="button" data-v="${k}" class="${k === vista ? 'is-on' : ''}">${ico}${n}<b>${q || ''}</b></button></li>`;
   }).join('');
   $('vista-cel').value = vista;
   $('t-nome').textContent = VISOES.find(v => v[0] === vista)[1];
   kpis();
-  ({ fila: desenhaFila, empresas: desenhaEmpresas, certidoes: desenhaCertidoes, conectores: desenhaConectores })[vista]();
+  $('filtros').style.display = vista === 'painel' ? 'none' : '';
+  ({ painel: desenhaPainel, fila: desenhaFila, empresas: desenhaEmpresas, certidoes: desenhaCertidoes, conectores: desenhaConectores })[vista]();
 }
 $('visoes').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) troca(b.dataset.v); });
 
 const celEmp = x => `<td class="rg-emp"><b>${esc(x.empresa_nome)}${x.empresa_teste ? '<span class="rg-teste">teste</span>' : ''}</b><small>${esc(x.cnpj || 'sem CNPJ')}${x.municipio ? ' · ' + esc(x.municipio) + '/' + esc(x.uf || '') : ''}</small></td>`;
 const celResp = id => { const n = equipe.find(p => p.id === id)?.nome; return n ? `<span class="ui-mini" title="${esc(n)}">${iniciais(n)}</span>` : '<span class="ui-mini ui-mini--vazio" title="Sem responsável">?</span>'; };
+
+// ===== painel (02/12/2026): a carteira em gráfico, cor só de status =====
+const COR = { ok: '#2F9E66', pend: '#E8A33D', erro: '#E5484D', cinza: '#C5CAD3' };
+function desenhaPainel() {
+  $('total').textContent = '';
+  const grupo = s => ({ regular: 'ok', pendencia: 'pend', irregular: 'erro' })[s] || 'cinza';
+  const S = [{ nome: 'Regular', cor: COR.ok }, { nome: 'Pendência', cor: COR.pend }, { nome: 'Irregular', cor: COR.erro }, { nome: 'Sem consulta', cor: COR.cinza }];
+  const ordem = ['ok', 'pend', 'erro', 'cinza'];
+  const porOrgao = orgaos.map(o => { const l = orgEmp.filter(x => x.orgao_id === o.id); return { rotulo: o.sigla, valores: ordem.map(g => l.filter(x => grupo(x.situacao) === g).length) }; }).filter(d => d.valores.some(Boolean));
+  const geral = ordem.map(g => painel.filter(e => grupo(e.situacao_geral === 'irregular' ? 'irregular' : e.situacao_geral) === g).length);
+  const cv = { valida: 0, vence_15: 0, vencida: 0 }; certs.forEach(c => { if (c.validade in cv) cv[c.validade]++; });
+  const tipos = [['consultar', 'Consultar'], ['validar', 'Validar consulta'], ['pendencia', 'Pendência aberta'], ['certidao', 'Certidão']];
+  const porTipo = tipos.map(([k, n]) => ({ rotulo: n, valores: [fila.filter(f => f.item === k).length] })).filter(d => d.valores[0]);
+  const nada = '<p class="rg-nada">Sem dados ainda: aparece depois da primeira consulta.</p>';
+  $('corpo').innerHTML = `<div class="rg-painel">
+    <section class="rg-pc"><h3>Situação das empresas <small>${painel.length} monitoradas</small></h3>
+      ${painel.length ? barraPartes(S.map((s, i) => ({ nome: s.nome, valor: geral[i], cor: s.cor })), { alto: 12 }) + legenda(S.map((s, i) => ({ nome: `${s.nome} ${geral[i]}`, cor: s.cor }))) : nada}</section>
+    <section class="rg-pc"><h3>Certidões vigentes <small>${certs.length}</small></h3>
+      ${certs.length ? barraPartes([{ nome: 'Válida', valor: cv.valida, cor: COR.ok }, { nome: 'Vence em 15 dias', valor: cv.vence_15, cor: COR.pend }, { nome: 'Vencida', valor: cv.vencida, cor: COR.erro }], { alto: 12 })
+        + legenda([{ nome: `Válida ${cv.valida}`, cor: COR.ok }, { nome: `Vence em 15 dias ${cv.vence_15}`, cor: COR.pend }, { nome: `Vencida ${cv.vencida}`, cor: COR.erro }]) : nada}</section>
+    <section class="rg-pc rg-pc--larga"><h3>Situação por órgão <small>empresas em cada situação</small></h3>
+      ${porOrgao.length ? legenda(S) + barrasDeitadas(porOrgao, S, { rotulo2: '' }) : nada}</section>
+    <section class="rg-pc rg-pc--larga"><h3>Fila de trabalho <small>${fila.length} itens</small></h3>
+      ${porTipo.length ? barrasDeitadas(porTipo, [{ nome: 'Itens', cor: '#1A71FF' }], { rotulo2: '' }) : '<p class="rg-nada">Fila vazia.</p>'}</section>
+  </div>`;
+}
 
 function desenhaFila() {
   const l = fila.filter(passa).sort((a, b) => a.urgencia - b.urgencia || (Number(b.valor) || 0) - (Number(a.valor) || 0));

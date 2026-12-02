@@ -248,3 +248,11 @@ body.modo-doc .cc-bot,body.modo-doc .cc-painel{display:none!important}
   body > :not(.doc),.doc__barra{display:none!important}
   html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* painel (02/12/2026) */
+.rg-painel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 24px}
+.rg-pc{background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px;padding:14px 16px}
+.rg-pc h3{font-size:13.5px;font-weight:600;margin:0 0 12px;display:flex;gap:8px;align-items:baseline}
+.rg-pc h3 small{font-size:12px;font-weight:400;color:var(--ui-txt-3)}
+.rg-pc .gf-leg{margin-top:10px}
+.rg-pc--larga .gf-leg{margin:0 0 10px}
+@media (max-width:860px){.rg-painel{grid-template-columns:1fr}}

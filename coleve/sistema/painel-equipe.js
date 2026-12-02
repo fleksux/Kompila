@@ -1,7 +1,7 @@
 // Sistema Coleve · Painel da equipe (Área interna, 02/12/2026)
 // Uma chamada (painel_equipe) traz tudo; a tela só desenha. Gestor e admin veem o time; o resto vê o próprio.
 import { banco } from './conexao.js?v=2';
-import { colunas, barrasDeitadas, barraPartes, legenda } from './graficos.js?v=2';
+import { colunas, barrasDeitadas, barraPartes, legenda } from './graficos.js?v=3';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

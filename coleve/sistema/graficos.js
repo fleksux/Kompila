@@ -128,7 +128,7 @@ export function barraPartes(partes, { alto = 8 } = {}) {
 
 /* Barras deitadas empilhadas, em HTML (nome à esquerda, total à direita).
    dados: [{ rotulo, valores: [n, ...], href? }]   series: [{ nome, cor }] */
-export function barrasDeitadas(dados, series, { max = null } = {}) {
+export function barrasDeitadas(dados, series, { max = null, rotulo2 = 'atr.' } = {}) {
   const tot = d => d.valores.reduce((a, b) => a + (b || 0), 0);
   const M = max || Math.max(1, ...dados.map(tot));
   return `<ul class="gf-bd">${dados.map(d => {
@@ -136,6 +136,6 @@ export function barrasDeitadas(dados, series, { max = null } = {}) {
     const partes = d.valores.map((v, k) => v ? `<i style="width:${v / M * 100}%;background:${series[k].cor}" title="${esc(series[k].nome)}: ${v}"></i>` : '').join('');
     const nome = series.map((s, k) => `${s.nome}: ${d.valores[k] || 0}`).join(', ');
     const rot = d.href ? `<a href="${esc(d.href)}">${esc(d.rotulo)}</a>` : esc(d.rotulo);
-    return `<li><span class="gf-bd__r">${rot}</span><span class="gf-bd__b" role="img" aria-label="${esc(d.rotulo)}: ${esc(nome)}">${partes}</span><span class="gf-bd__v">${t}${d.valores[1] ? ` <small>${d.valores[1]} atr.</small>` : ''}</span></li>`;
+    return `<li><span class="gf-bd__r">${rot}</span><span class="gf-bd__b" role="img" aria-label="${esc(d.rotulo)}: ${esc(nome)}">${partes}</span><span class="gf-bd__v">${t}${d.valores[1] && rotulo2 ? ` <small>${d.valores[1]} ${rotulo2}</small>` : ''}</span></li>`;
   }).join('')}</ul>`;
 }
