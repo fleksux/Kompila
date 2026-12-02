@@ -113,7 +113,7 @@ async function carrega() {
 
 // ===== lateral =====
 const naLista = (t, l) => l === 'todas' ? true : l === 'minhas' ? (t.responsavel_id === P.id || (acompanha.get(t.id)?.has(P.id))) : l === 'atrasadas' ? t.atrasada : t.area === l;
-const abertasDe = l => tarefas.filter(t => !FECHADO(t.status) && naLista(t, l)).length;
+const abertasDe = l => tarefas.filter(t => !t.pai_id && !FECHADO(t.status) && naLista(t, l)).length;   // só principal, igual ao Painel (subtarefa aparece dentro do pai)
 const ICO_V = {
   todas: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
   minhas: '<svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.5c.8-2.6 2.8-4 5.2-4s4.4 1.4 5.2 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -231,7 +231,7 @@ function desenha() {
   $('t-ponto').hidden = !AREA[lista];
   document.querySelectorAll('.tf-vistas button').forEach(b => b.classList.toggle('is-on', b.dataset.v === vista));
   const ts = filtradas();
-  const abertasN = ts.filter(t => !FECHADO(t.status)).length;
+  const abertasN = ts.filter(t => !t.pai_id && !FECHADO(t.status)).length;
   $('total').textContent = `${abertasN} em aberto`;
   vista === 'quadro' ? desenhaQuadro(ts) : vista === 'tempo' ? desenhaTempo($('corpo'), ts, { eu: P.id, nomeDe, esc, hoje: hojeISO(), nomeSt: NOME_ST }) : desenhaLista(ts);
 }

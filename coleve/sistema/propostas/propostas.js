@@ -2,6 +2,7 @@
 // Funil: reunião comercial -> proposta -> aceite -> contrato (Autentique) -> cliente + onboarding.
 // A tela só pergunta e mostra: plano, motivo, desconto e preço saem do banco (gatilho proposta_calcula).
 import { banco, quemSou, raiz } from '../conexao.js?v=2';
+import { barrasDeitadas } from '../graficos.js?v=4';
 import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=2';
 
 const eu = await quemSou().catch(() => null);
@@ -71,6 +72,15 @@ async function carrega() {
     [fechadas.length, 'contratos assinados no mês'],
     [decididas.length ? Math.round(lista.filter(p => ['aceita', 'assinada'].includes(p.status)).length / decididas.length * 100) + '%' : '-', 'das decididas foram aceitas']
   ].map(([n, t]) => `<div class="num"><strong>${n}</strong><span>${t}</span></div>`).join('');
+  // funil (02/12/2026): quantas chegaram em cada etapa (quem assinou também passou por enviada, vista e aceita) e o valor mensal parado em cada uma
+  const ORD = ['rascunho', 'enviada', 'vista', 'aceita', 'assinada'];
+  const chegou = i => lista.filter(p => p.status !== 'perdida' ? ORD.indexOf(p.status) >= i : (i <= 1 && p.enviada_em) || i === 0).length;
+  const base = chegou(1) || 1;
+  const valor = st => lista.filter(p => p.status === st).reduce((s, p) => s + Number(p.preco_final || 0) * (p.qtd_cnpj || 1), 0);
+  $('graf').innerHTML = lista.length ? `<section class="pn-c"><header><h2>Funil</h2><p>quantas chegaram em cada etapa</p></header>
+      ${barrasDeitadas(ORD.map((st, i) => ({ rotulo: ETAPAS.find(e => e[0] === st)[1] + (i > 1 ? ` · ${Math.round(chegou(i) / base * 100)}%` : ''), valores: [chegou(i)] })), [{ nome: 'Propostas', cor: '#1A71FF' }], { rotulo2: '' })}</section>
+    <section class="pn-c"><header><h2>Valor por mês em cada etapa</h2><p>preço final x CNPJs</p></header>
+      <ul class="gf-bd">${ORD.map(st => { const v = valor(st), M = Math.max(1, ...ORD.map(valor)); return `<li><span class="gf-bd__r">${ETAPAS.find(e => e[0] === st)[1]}</span><span class="gf-bd__b">${v ? `<i style="width:${v / M * 100}%;background:${st === 'assinada' ? '#2F9E66' : '#1A71FF'}"></i>` : ''}</span><span class="gf-bd__v">${reais(v)}</span></li>`; }).join('')}</ul></section>` : '';
   $('funil').innerHTML = ETAPAS.map(([st, nome, dica]) => {
     const itens = lista.filter(p => p.status === st);
     return `<div class="pp-col pp-col--${st}">

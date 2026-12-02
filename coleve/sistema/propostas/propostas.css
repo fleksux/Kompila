@@ -105,3 +105,8 @@ body.modo-doc .cc-bot,body.modo-doc .cc-painel,body:has(.gaveta:not([hidden])) .
 }
 @media print{body.modo-doc{padding:0;background:#fff}}
 .pp-alerta{display:block;margin-top:4px;color:#a35a00;font-weight:700}
+/* gráficos do funil (02/12/2026) */
+.pp-graf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.pp-graf .gf-bd li{grid-template-columns:minmax(120px,170px) 1fr 90px}
+@media (max-width:860px){.pp-graf{grid-template-columns:1fr}}
+.pp-graf .pn-c{grid-column:auto}
