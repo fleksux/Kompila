@@ -19,7 +19,7 @@ let avisoT; const avisa = t => { $('aviso').textContent = t; clearTimeout(avisoT
 const STATUS = [['pendente', 'Pendente'], ['enviando', 'Enviando'], ['enviado', 'Enviado'], ['entregue', 'Entregue'], ['lido', 'Lido'], ['falhou', 'Falhou'], ['cancelado', 'Cancelado']];
 const NOME_ST = Object.fromEntries(STATUS);
 const CANAL = { whatsapp: 'WhatsApp', email: 'E-mail' };
-const PROV = { meta: 'API oficial', umbler: 'Umbler Talk', resend: 'Resend', smtp: 'SMTP' };
+const PROV = { waha: 'WhatsApp da Coleve (servidor Kompila)', meta: 'API oficial', umbler: 'Umbler Talk', resend: 'Resend', smtp: 'SMTP' };
 const ORIGEM = { entrega: 'Entrega', cobranca: 'Cobrança', vencimento: 'Vencimento', manual: 'Manual', lote: 'Lote', reuniao: 'Reunião', pedido: 'Pedido', boas_vindas: 'Boas-vindas' };
 const AUTO = ['nome', 'empresa', 'link'];   // o banco preenche sozinho
 const ROTULO = { competencia: 'Competência (ex.: novembro de 2026)', documentos: 'Documentos', valor: 'Valor', vencimento: 'Vencimento', dia_semana: 'Dia da semana',
@@ -207,7 +207,7 @@ function desenhaModelos() {
   $('total').textContent = `${MODS.length} texto(s)`;
   const ro = GESTOR ? '' : 'readonly';
   $('corpo-mod').innerHTML = MODS.map(m => `<form class="ev-mod" data-mod="${m.codigo}">
-      <h3>${esc(m.nome)} <small>${GRUPO[m.grupo] || m.grupo}${m.meta_template ? ' · modelo da Meta: ' + esc(m.meta_template) : ' · sem modelo aprovado na Meta'}</small></h3>
+      <h3>${esc(m.nome)} <small>${GRUPO[m.grupo] || m.grupo}</small></h3>
       <div class="ev-mod__g">
         <label>WhatsApp<textarea class="ui-txt" name="texto_whatsapp" ${ro}>${esc(m.texto_whatsapp || '')}</textarea></label>
         <label>E-mail<input class="ui-in" name="assunto" value="${esc(m.assunto || '')}" ${ro} aria-label="Assunto"><textarea class="ui-txt" name="texto_email" ${ro}>${esc(m.texto_email || '')}</textarea></label>
