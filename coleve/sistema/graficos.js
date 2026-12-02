@@ -60,7 +60,7 @@ export function colunas(el, { dados, series, formato = compacto, destaque = null
     el.querySelector('svg')?.remove();
     const W = Math.max(el.clientWidth, 240), H = altura;
     const totais = dados.map(d => d.valores.reduce((a, b) => a + (b || 0), 0));
-    const st = passo(Math.max(...totais, 1)), topo = Math.ceil(Math.max(...totais, 1) / st) * st;
+    const st = Math.max(1, passo(Math.max(...totais, 1))), topo = Math.ceil(Math.max(...totais, 1) / st) * st;
     const ticks = []; for (let v = 0; v <= topo + 1e-9; v += st) ticks.push(v);
     const eixoW = Math.max(...ticks.map(t => formato(t).length)) * 6.4 + 8;
     const m = { t: destaque != null ? 22 : 10, r: 4, b: 26, l: eixoW };

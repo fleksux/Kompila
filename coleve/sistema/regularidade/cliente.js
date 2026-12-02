@@ -60,11 +60,13 @@ if (!empresas.length) {
   $('painel').innerHTML = '<div class="rc-bloco"><p class="rc-vazio">Nenhuma empresa vinculada a este acesso.</p></div>';
   $('pdf').hidden = true; document.body.classList.remove('carregando'); throw 0;
 }
-let empId = empresas.some(e => e.id === qs.get('empresa')) ? qs.get('empresa') : empresas[0].id;
+const guardada = (() => { try { return localStorage.getItem('coleve_empresa'); } catch { return null; } })();
+let empId = [qs.get('empresa'), guardada].find(id => empresas.some(e => e.id === id)) || empresas[0].id;
 if (empresas.length > 1) {
   $('e-sel').hidden = false;
   $('e-sel').innerHTML = empresas.map(e => `<option value="${e.id}">${esc(e.nome_fantasia || e.razao_social)}</option>`).join('');
-  $('e-sel').onchange = () => { empId = $('e-sel').value; history.replaceState(null, '', '?empresa=' + empId); mostra(); };
+  $('e-sel').value = empId;
+  $('e-sel').onchange = () => { empId = $('e-sel').value; if (!qs.get('empresa')) try { localStorage.setItem('coleve_empresa', empId); } catch {} history.replaceState(null, '', '?empresa=' + empId); mostra(); };
 }
 
 // ===== dados (sempre só o publicado) =====

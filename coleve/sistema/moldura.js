@@ -123,7 +123,8 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   veu.addEventListener('click', () => abre(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
   if (!empresa && !equipe) import('./conexao.js?v=2').then(async ({ banco }) => {
-    const { data } = await banco.from('empresa').select('nome_fantasia,razao_social').order('criado_em').limit(1);
+    const { data: todas } = await banco.from('empresa').select('id,nome_fantasia,razao_social').order('criado_em');
+    const data = [(todas || []).find(e => e.id === empresaAtiva()) || todas?.[0]].filter(Boolean);
     if (data?.[0] && document.getElementById('mold-emp')?.textContent === '…') nomeEmpresa(data[0].nome_fantasia || data[0].razao_social);
   });
 }
@@ -143,6 +144,10 @@ export function marcarMenu(id, n) {
     if (n) a.insertAdjacentHTML('beforeend', `<em>${n > 99 ? '99+' : n}</em>`);
   });
 }
+
+// empresa escolhida pelo cliente com mais de uma empresa: vale em todas as telas (02/12/2026)
+export const empresaAtiva = () => { try { return localStorage.getItem('coleve_empresa'); } catch { return null; } };
+export const guardaEmpresa = id => { try { id ? localStorage.setItem('coleve_empresa', id) : localStorage.removeItem('coleve_empresa'); } catch {} };
 
 export function nomeEmpresa(nome) {
   for (const id of ['mold-emp', 'mold-emp-m']) { const el = document.getElementById(id); if (el) el.textContent = nome || ''; }

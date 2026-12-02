@@ -57,9 +57,9 @@
 </main>
 <script type="module">
 import { banco, quemSou } from '../conexao.js?v=2';
-import { montarMoldura, marcarMenu, nomeEmpresa } from '../moldura.js?v=4';
+import { montarMoldura, marcarMenu, nomeEmpresa } from '../moldura.js?v=5';
 import { baixar, TIPOS, reais, enviarPendencia, mesNome } from '../documentos.js?v=3';
-import { barraPartes } from '../graficos.js?v=3';
+import { barraPartes } from '../graficos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); throw 0; }
@@ -75,7 +75,7 @@ const dBR = d => d ? d.slice(0, 10).split('-').reverse().join('/') : '';
 const hojeISO = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 const { data: emps } = await banco.from('empresa').select('id,nome_fantasia,razao_social,segmento');
 const nomes = (emps || []).map(e => e.nome_fantasia || e.razao_social);
-nomeEmpresa(nomes[0]); document.getElementById('dc-emp').textContent = nomes.join(', ');
+nomeEmpresa(((emps || []).find(e => e.id === localStorage.getItem('coleve_empresa')) || {}).nome_fantasia || nomes[0]); document.getElementById('dc-emp').textContent = nomes.join(', ');
 
 // abas pelo endereço (#mandar / #recebidos)
 const abre = () => {

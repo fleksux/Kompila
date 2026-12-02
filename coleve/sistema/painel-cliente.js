@@ -1,8 +1,8 @@
 // Sistema Coleve · Painel do cliente (02/12/2026)
 // Uma chamada (painel_cliente) traz tudo; a tela só desenha. Regras de acesso valem no banco.
 import { banco } from './conexao.js?v=2';
-import { colunas, legenda, barraPartes } from './graficos.js?v=3';
-import { marcarMenu, nomeEmpresa } from './moldura.js?v=4';
+import { colunas, legenda, barraPartes } from './graficos.js?v=4';
+import { marcarMenu, nomeEmpresa, empresaAtiva, guardaEmpresa } from './moldura.js?v=5';
 import { baixar, reais, TIPOS } from './documentos.js?v=3';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,7 +19,9 @@ const BASE = new URL('./', import.meta.url).href;
 export async function painelCliente(main, empresaId = null) {
   main.className = 'pn';
   main.innerHTML = '<p class="pn-vazio">Carregando o painel…</p>';
-  const { data: P, error } = await banco.rpc('painel_cliente', { p_empresa: empresaId });
+  empresaId = empresaId || empresaAtiva();
+  let { data: P, error } = await banco.rpc('painel_cliente', { p_empresa: empresaId });
+  if (empresaId && (error || !P)) { guardaEmpresa(null); ({ data: P, error } = await banco.rpc('painel_cliente', { p_empresa: null })); }
   if (error || !P) {
     main.innerHTML = `<div class="pn-cab"><div><small>Painel</small><h1>Sua empresa ainda está sendo cadastrada</h1>
       <p>Assim que a Coleve terminar o cadastro, os números aparecem aqui.</p></div></div>`;
@@ -164,7 +166,7 @@ export async function painelCliente(main, empresaId = null) {
     try { await baixar(d); b.querySelector('.pn-novo')?.remove(); t.textContent = velho; }
     catch { t.textContent = 'não deu pra baixar, tente de novo'; }
   }));
-  document.getElementById('pn-emp')?.addEventListener('change', e => painelCliente(main, e.target.value));
+  document.getElementById('pn-emp')?.addEventListener('change', e => { guardaEmpresa(e.target.value); painelCliente(main, e.target.value); });
 }
 
 // "DAS 11-2026.pdf" -> "DAS 11-2026"

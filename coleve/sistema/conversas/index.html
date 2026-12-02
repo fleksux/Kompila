@@ -118,7 +118,7 @@
   </form>
 </dialog>
 
-<script type="module">if (!new URLSearchParams(location.search).has('mini')) { const { quemSou } = await import('../conexao.js?v=2'); const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'equipe') (await import('../moldura.js?v=4')).montarMoldura({ equipe: eu.pessoa }); }</script>
+<script type="module">if (!new URLSearchParams(location.search).has('mini')) { const { quemSou } = await import('../conexao.js?v=2'); const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'equipe') (await import('../moldura.js?v=5')).montarMoldura({ equipe: eu.pessoa }); }</script>
 <script type="module" src="conversas.js?v=14"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

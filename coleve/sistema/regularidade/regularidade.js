@@ -3,7 +3,7 @@
 // de publicar ao cliente, pendência vira tarefa no Fiscal (gatilho no banco), fila de trabalho e filtros.
 // Banco: migração 0038_regularidade.sql (coleve-sistema).
 import { banco, quemSou } from '../conexao.js?v=2';
-import { barrasDeitadas, barraPartes, legenda } from '../graficos.js?v=3';
+import { barrasDeitadas, barraPartes, legenda } from '../graficos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace(eu?.pessoa ? 'cliente.html' : '../../entrar/'); throw 0; }
