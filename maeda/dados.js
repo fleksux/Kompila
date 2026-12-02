@@ -45,6 +45,7 @@ window.MAEDA = {
         { t: 'Para completar', itens: [
           { n: 'Lâminas de alho frito', d: '100 g', p: 55.00 },
           { n: 'Torradinhas', d: '90 g', p: 20.00 },
+          { n: 'Pãozinho (unidade)', d: 'Pão artesanal. Cada unidade.', p: 8.00 },
           { n: 'Nachos coloridos', d: '150 g', p: 25.00 }
         ] }
       ]
@@ -351,6 +352,7 @@ window.MAEDA = {
         { n: 'Pernil inteiro, marinado por 72 horas', d: '6 kg. Assado em baixa temperatura na manteiga e glaceado com abacaxi. Acompanha batatas rústicas assadas com sálvia, cenouras caramelizadas no mel, mini cebolas glaceadas, aspargos, cogumelos, farofinha molhadinha de Natal e molho de maracujá com toque de mostarda e alecrim.', p: 592.00 }
       ] },
       { t: 'Pães', itens: [
+        { n: 'Pãozinho (unidade)', d: 'Pão artesanal. Cada unidade.', p: 8.00 },
         { n: 'Pãezinhos (2 unidades) e torradinhas (90 g)', p: 36.00 },
         { n: 'Pãezinhos (4 unidades) e torradinhas (180 g)', p: 72.00 },
         { n: 'Pãezinhos (8 unidades) e torradinhas (180 g)', p: 104.00 }
