@@ -79,3 +79,16 @@
   .ev-comp .c-opc{display:none!important}
   .ev-mod__g{grid-template-columns:1fr}
 }
+/* celular da Coleve no WAHA (02/12/2026) */
+.ev-cel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px}
+.ev-cel__t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
+.ev-cel__t b{font-size:13px;font-weight:600}
+.ev-cel__t span{font-size:12.5px;color:var(--ui-txt-2)}
+.ev-cel[data-st=WORKING] .ev-cel__t span{color:#1E7A4C;font-weight:500}
+.ev-cel[data-st=FAILED] .ev-cel__t span{color:#B4262C}
+.ev-cel__qr{display:flex;gap:14px;align-items:center;flex-basis:100%}
+.ev-cel__qr img{width:200px;height:200px;border-radius:var(--ui-r);outline:1px solid var(--ui-linha);background:#fff}
+.ev-cel__qr p{font-size:12.5px;color:var(--ui-txt-2);max-width:360px;margin:0;line-height:1.5}
+@media (max-width:600px){.ev-cel__qr{flex-direction:column;align-items:flex-start}}
+.tf-main > .ev-cel{flex:none;margin:0 20px 12px;justify-content:flex-start;align-content:flex-start;height:auto;min-height:0}
+.ev-cel__qr{justify-content:flex-start}

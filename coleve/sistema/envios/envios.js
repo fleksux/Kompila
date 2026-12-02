@@ -293,3 +293,24 @@ banco.channel('envios').on('postgres_changes', { event: '*', schema: 'public', t
 await carregaConfig();
 mostra('fila');
 document.body.classList.remove('carregando');
+
+// ===== celular da Coleve no WAHA (02/12/2026): só admin/gestor; a chave fica na função enviar =====
+if (['admin', 'gestor'].includes(P.papel)) {
+  const cel = $('cel'); cel.hidden = false;
+  const NOME = { WORKING: 'Conectado', SCAN_QR_CODE: 'Esperando ler o QR code', STARTING: 'Ligando...', NAO_CRIADA: 'Ainda não conectado', STOPPED: 'Desligado', FAILED: 'Caiu, precisa conectar de novo' };
+  let timer = null;
+  const fala = async (acao) => {
+    const { data, error } = await banco.functions.invoke('enviar/celular', { body: { acao } });
+    if (error || !data || data.erro) { $('cel-st').textContent = 'Não deu para falar com o servidor do WhatsApp.'; return null; }
+    const st = data.status;
+    $('cel-st').textContent = (NOME[st] || st) + (st === 'WORKING' && data.numero ? ' · ' + data.numero + (data.nome ? ' (' + data.nome + ')' : '') : '');
+    cel.dataset.st = st;
+    $('cel-qr').hidden = !data.qr; if (data.qr) $('cel-img').src = data.qr;
+    $('cel-bt').hidden = st === 'WORKING' || st === 'SCAN_QR_CODE';
+    clearTimeout(timer);
+    if (st === 'SCAN_QR_CODE' || st === 'STARTING') timer = setTimeout(() => fala('ver'), 8000);
+    return st;
+  };
+  $('cel-bt').onclick = async () => { $('cel-bt').disabled = true; $('cel-st').textContent = 'Ligando...'; await fala('conectar'); $('cel-bt').disabled = false; };
+  fala('ver');
+}

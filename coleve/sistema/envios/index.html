@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
-<link rel="stylesheet" href="envios.css?v=1">
+<link rel="stylesheet" href="envios.css?v=3">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -43,6 +43,11 @@
       <div><b>Envio desligado: falta conectar o celular da Coleve.</b> <span>O WhatsApp sai pelo servidor da Kompila assim que o celular for conectado. Até lá nada sai por WhatsApp nem por e-mail. O que for gerado fica guardado na fila como pendente.</span></div>
     </div>
 
+    <section class="ev-cel" id="cel" hidden aria-label="Celular da Coleve">
+      <div class="ev-cel__t"><b>Celular da Coleve no WhatsApp</b><span id="cel-st">Conferindo...</span></div>
+      <div class="ev-cel__qr" id="cel-qr" hidden><img id="cel-img" alt="QR code para conectar o WhatsApp da Coleve"><p>No celular da Coleve: WhatsApp, <b>Configurações</b>, <b>Dispositivos conectados</b>, <b>Conectar um dispositivo</b> e aponte para o código. Ele troca a cada 20 segundos, a tela atualiza sozinha.</p></div>
+      <button type="button" class="ui-btn ui-btn--pri" id="cel-bt">Conectar celular</button>
+    </section>
     <header class="tf-topo">
       <div class="tf-titulo"><span class="ui-ponto" id="t-ponto" style="--cor:#1A71FF"></span><h1 id="t-nome">Fila de envio</h1><span class="tf-conta" id="total"></span></div>
       <select class="ui-in tf-lista-cel" id="visao-cel" aria-label="Vista">
@@ -124,7 +129,7 @@
 </dialog>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="envios.js?v=2"></script>
+<script type="module" src="envios.js?v=3"></script>
 <script type="module" src="../chat-canto.js?v=8"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
