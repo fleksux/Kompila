@@ -1,7 +1,7 @@
 // Sistema Coleve · Painel do cliente (02/12/2026)
 // Uma chamada (painel_cliente) traz tudo; a tela só desenha. Regras de acesso valem no banco.
 import { banco } from './conexao.js?v=2';
-import { colunas, legenda, barraPartes } from './graficos.js?v=1';
+import { colunas, legenda, barraPartes } from './graficos.js?v=2';
 import { marcarMenu, nomeEmpresa } from './moldura.js?v=1';
 import { baixar, reais, TIPOS } from './documentos.js?v=3';
 

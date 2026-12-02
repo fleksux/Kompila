@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="sistema.css?v=30">
 <link rel="stylesheet" href="ui.css?v=5">
 <link rel="stylesheet" href="moldura.css?v=1">
-<link rel="stylesheet" href="painel.css?v=1">
+<link rel="stylesheet" href="painel.css?v=2">
 </head>
 <body class="ui carregando">
 
@@ -132,7 +132,7 @@ if (equipe && modoFeed) {
       tarefas.length > 5 ? `<a class="fmais" href="tarefas/">Ver todas (${tarefas.length})</a>` : '') +
     bloco('Atividade do time', null, ativ.map(({ m, e }) => `<div class="fa"><span class="ico ico--leve">${e[0]}</span><p>${e[1]}</p><time datetime="${m.criado_em}">${quando(m.criado_em)}</time></div>`).join('') || '<p class="fv">Quando alguém pedir, enviar ou aprovar, aparece aqui.</p>');
 } else 
-if (equipe && ['marketing', 'tecnologia'].includes(p.area)) {
+if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor'].includes(p.papel)) {
   // mesma linguagem do início: 3 números + 6 cards iguais (grade de 3)
   document.getElementById('nav').hidden = false;
   const doSistema = p.area === 'tecnologia' || p.papel === 'admin';   // o card do Sistema Coleve é de quem constrói o sistema
@@ -167,34 +167,15 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area)) {
     card('Aprovações', `${esperando} esperando o Manu · ${aprovados} aprovad${aprovados === 1 ? 'a' : 'as'} para publicar${ajustes ? ` · ${ajustes} ajuste${ajustes > 1 ? 's' : ''}` : ''}.`, I.check, 'marketing/', String(esperando)) +
     (doSistema ? card('Sistema Coleve', `${noAr} de ${T.length} etapas no ar.`, I.raio, 'tarefas/', pctS + '%', `<span class="mod__barra" aria-hidden="true"><i style="width:${pctS}%"></i></span>`) : '');
 } else if (equipe) {
+  // Área interna: painel com números e gráficos (02/12/2026); os módulos ficam no menu de cima e nos atalhos do painel
   document.getElementById('nav').hidden = false;
-  document.getElementById('sub').textContent = 'Tarefas, clientes, documentos e ligações da Coleve em um lugar só.';
-  const [emp, tar, obr] = await Promise.all([
-    banco.from('empresa').select('id', { count: 'exact', head: true }),
-    banco.from('tarefa').select('id', { count: 'exact', head: true }).neq('status', 'enviado'),
-    banco.from('obrigacao_tipo').select('codigo', { count: 'exact', head: true })
-  ]);
-  const nb = document.getElementById('numeros');
-  nb.innerHTML = num(emp.count ?? 0, 'empresas no sistema') + num(tar.count ?? 0, 'tarefas abertas') + num(obr.count ?? 0, 'obrigações no calendário');
-  nb.hidden = false;
-  document.getElementById('modulos').innerHTML =
-    mod('Tarefas', 'Quadro por área, com responsável, prazo e conferência.', I.tarefa, 'tarefas/') +
-    mod('Calendário de obrigações', 'Guias e declarações do mês geradas pelo regime de cada empresa. Roda sozinho todo dia 1º.', I.cal, 'tarefas/') +
-    mod('Clientes', 'Ficha da empresa, regime, responsáveis, obrigações e documentos enviados.', I.empresa, 'clientes/') +
-    mod('Propostas', 'Quatro perguntas, um plano recomendado e o link pro cliente aceitar. Contrato assinado vira cliente.', I.check, 'propostas/') +
-    mod('Documentos', 'Guias, apurações e o que o cliente mandou, com protocolo de envio.', I.doc) +
-    mod('Pedidos', 'Segunda via, certidão e alteração pedidas pelo cliente. Cada pedido já vira tarefa.', I.pedido, 'pedidos/') +
-    mod('Paralegal', 'Abertura, alteração, baixa e licenças em quadro por etapa, com exigência virando tarefa.', I.empresa, 'paralegal/') +
-    mod('Regularidade fiscal', 'Consulta por órgão, pendências com valores separados, certidões e o que o cliente vê.', I.check, 'regularidade/') +
-    mod('Envios', 'Fila de WhatsApp e e-mail com protocolo, cobranças e lembretes de vencimento.', I.doc, 'envios/') +
-    mod('Onboarding', 'Passos de cada cliente novo e a trilha de vídeos de boas-vindas.', I.raio, 'onboarding/') +
-    mod('Ligações', 'Discar para o cliente e registrar cada chamada na ficha.', I.fone);
-  document.getElementById('modulos').insertAdjacentHTML('afterbegin', mod('Marketing', 'Peça um post com referência, receba a versão na cara do Instagram e aprove.', I.doc, 'marketing/'));
-  document.getElementById('modulos').insertAdjacentHTML('afterbegin', mod('Conversas', 'Canais por área e conversa direta, com troca de arquivos. O cliente nunca vê.', I.pedido, 'conversas/'));
+  document.querySelector('main > .nota')?.remove();
+  const { painelEquipe } = await import('./painel-equipe.js?v=1');
+  await painelEquipe(document.querySelector('main.miolo'), p);
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
   const { montarMoldura } = await import('./moldura.js?v=1');
-  const { painelCliente } = await import('./painel-cliente.js?v=1');
+  const { painelCliente } = await import('./painel-cliente.js?v=2');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();
   await painelCliente(document.querySelector('main.miolo'));
