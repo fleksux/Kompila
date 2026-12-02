@@ -13,7 +13,8 @@
 <link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
-<link rel="stylesheet" href="tf.css?v=3">
+<link rel="stylesheet" href="../painel.css?v=3">
+<link rel="stylesheet" href="tf.css?v=4">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -58,6 +59,7 @@
       <div class="tf-vistas" role="tablist" aria-label="Vista">
         <button role="tab" data-v="lista" class="is-on"><svg viewBox="0 0 16 16"><path d="M5 4h8M5 8h8M5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>Lista</button>
         <button role="tab" data-v="quadro"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="7" y="2.5" width="3.5" height="7" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="12" y="2.5" width="2.5" height="9" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>Quadro</button>
+        <button role="tab" data-v="tempo"><svg viewBox="0 0 16 16"><path d="M2.5 4h6M5 8h8M3.5 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Linha do tempo</button>
       </div>
       <button class="ui-btn ui-btn--pri" id="nova-t" type="button"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Tarefa</button>
     </header>
@@ -152,7 +154,7 @@
   </aside>
 </div>
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="tarefas.js?v=21"></script>
+<script type="module" src="tarefas.js?v=22"></script>
 <script type="module" src="../chat-canto.js?v=8"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

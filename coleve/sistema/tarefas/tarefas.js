@@ -81,6 +81,7 @@ const lembra = (k, d) => { try { return JSON.parse(localStorage.getItem('coleve_
 const empDaFicha = new URLSearchParams(location.search).get('emp');
 let lista = empDaFicha ? 'todas' : lembra('lista', ['tecnologia', 'marketing'].includes(P.area) ? 'minhas' : (P.area && AREA[P.area] ? P.area : 'todas'));
 let vista = lembra('vista', 'lista');
+const { desenhaTempo } = await import('./linha-tempo.js?v=1');
 const fechados = new Set(lembra('fechados', ['pronto', 'enviado']));
 const abertas = new Set();
 if (empDaFicha) $('f-emp').value = empDaFicha;
@@ -232,7 +233,7 @@ function desenha() {
   const ts = filtradas();
   const abertasN = ts.filter(t => !FECHADO(t.status)).length;
   $('total').textContent = `${abertasN} em aberto`;
-  vista === 'quadro' ? desenhaQuadro(ts) : desenhaLista(ts);
+  vista === 'quadro' ? desenhaQuadro(ts) : vista === 'tempo' ? desenhaTempo($('corpo'), ts, { eu: P.id, nomeDe, esc, hoje: hojeISO(), nomeSt: NOME_ST }) : desenhaLista(ts);
 }
 ['f-busca', 'f-resp', 'f-emp', 'f-pr', 'f-atraso', 'f-fechadas'].forEach(id => $(id).addEventListener('input', () => {
   if (id === 'f-fechadas') { ['pronto', 'enviado'].forEach(s => $('f-fechadas').checked ? fechados.delete(s) : fechados.add(s)); guarda('fechados', [...fechados]); }
