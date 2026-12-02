@@ -1,0 +1,55 @@
+/* Sistema Coleve · moldura (02/12/2026)
+   Menu lateral fixo + topo e menu de baixo no celular. Toda tela da Área do cliente abre dentro dela.
+   Régua de ui.css: Inter 13px, cinza neutro, azul só na ação e no item atual. */
+
+body.md-on{padding-left:232px}
+body.md-on > header.barra{display:none!important}
+body.md-on .pd-volta{display:none}
+
+.md{position:fixed;inset:0 auto 0 0;width:232px;z-index:45;display:flex;flex-direction:column;gap:4px;
+  background:var(--ui-sup);border-right:1px solid var(--ui-linha);padding:14px 10px 12px;font-family:var(--ui-fonte)}
+.md__marca{display:block;width:104px;margin:2px 8px 14px}
+.md__marca img{width:100%;height:auto;display:block}
+.md__emp{margin:0 4px 12px;padding:8px 10px;border-radius:var(--ui-r2);background:var(--ui-sup-2);outline:1px solid var(--ui-linha);outline-offset:-1px}
+.md__emp small{display:block;font-size:11px;color:var(--ui-txt-3);font-weight:500}
+.md__emp b{display:block;font-size:13px;font-weight:600;color:var(--ui-txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md__nav{display:flex;flex-direction:column;gap:1px;flex:1;overflow-y:auto}
+.md__grupo{font-size:11px;font-weight:500;color:var(--ui-txt-3);padding:12px 10px 4px}
+.md__nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:var(--ui-r);
+  font-size:13px;font-weight:500;color:var(--ui-txt-2);text-decoration:none}
+.md__nav a:hover{background:var(--ui-hover);color:var(--ui-txt)}
+.md__nav a[aria-current]{background:var(--ui-sel);color:var(--ui-azul)}
+.md__nav svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.md__nav em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  display:inline-grid;place-items:center;background:var(--ui-azul);color:#fff}
+.md__eu{display:flex;align-items:center;gap:8px;padding:10px 6px 0;border-top:1px solid var(--ui-linha);margin-top:6px}
+.md__eu .avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--ui-sel);color:var(--ui-azul);flex:none}
+.md__eu div{min-width:0;flex:1}
+.md__eu b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md__eu small{display:block;font-size:11px;color:var(--ui-txt-3)}
+.md__eu .sair{height:28px;padding:0 9px;border-radius:var(--ui-r);border:1px solid var(--ui-linha);background:var(--ui-sup);font:500 12px var(--ui-fonte);color:var(--ui-txt-2);cursor:pointer}
+.md__eu .sair:hover{background:var(--ui-hover)}
+
+.md-topo,.md-baixo,.md-veu{display:none}
+
+@media (max-width:860px){
+  body.md-on{padding-left:0;padding-top:52px;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .md{transform:translateX(-100%);transition:transform .2s ease;width:264px;box-shadow:var(--ui-sombra-2)}
+  body.md-aberto .md{transform:none}
+  .md-veu{position:fixed;inset:0;z-index:44;background:rgb(16 24 40 / .32)}
+  body.md-aberto .md-veu{display:block}
+  .md-topo{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:40;height:52px;padding:0 12px;
+    background:var(--ui-sup);border-bottom:1px solid var(--ui-linha)}
+  .md-topo img{width:92px;height:auto;display:block}
+  .md-topo span{margin-left:auto;font-size:12px;font-weight:500;color:var(--ui-txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  .md-topo button{width:36px;height:36px;border:0;background:none;border-radius:var(--ui-r);display:grid;place-items:center;color:var(--ui-txt);cursor:pointer}
+  .md-topo button svg,.md-baixo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .md-baixo{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--ui-sup);border-top:1px solid var(--ui-linha)}
+  body .md-baixo a,body .md-baixo button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;background:none;
+    font:500 10.5px var(--ui-fonte);color:var(--ui-txt-3);text-decoration:none;cursor:pointer;position:relative}
+  .md-baixo [aria-current]{color:var(--ui-azul)}
+  .md-baixo em{position:absolute;top:2px;left:calc(50% + 6px);font-style:normal;font-size:10px;font-weight:600;min-width:16px;height:16px;
+    padding:0 4px;border-radius:8px;background:var(--ui-azul);color:#fff;display:grid;place-items:center}
+}
+@media (prefers-reduced-motion:reduce){.md{transition:none}}

@@ -9,6 +9,7 @@
 <link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=1">
 <style>
   body.ui{background:var(--ui-fundo)}
   body.carregando .plc{opacity:0}
@@ -66,6 +67,7 @@
   <div id="lista" aria-live="polite"></div>
 </main>
 
+<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=1'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
 <script type="module">
 import { banco, quemSou } from '../conexao.js?v=2';
 const eu = await quemSou().catch(() => null);

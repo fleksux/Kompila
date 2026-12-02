@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentos · Área do cliente · Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coleve">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=1">
+<link rel="stylesheet" href="../painel.css?v=1">
+<style>
+  .dc-abas{display:flex;gap:16px;border-bottom:1px solid var(--ui-linha);margin:0 0 14px}
+  .dc-abas a{height:36px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ui-txt-2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .dc-abas a[aria-current]{color:var(--ui-txt);border-bottom-color:var(--ui-azul)}
+  .dc-abas em{font-style:normal;font-size:11px;font-weight:600;background:var(--ui-hover);color:var(--ui-txt-2);border-radius:9px;padding:0 6px;min-width:18px;text-align:center}
+  .dc-filtros{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .dc-tab{width:100%;border-collapse:collapse;font-size:13px}
+  .dc-tab th{font-size:11.5px;font-weight:500;color:var(--ui-txt-3);text-align:left;padding:0 10px 6px;border-bottom:1px solid var(--ui-linha)}
+  .dc-tab td{padding:0 10px;height:40px;border-bottom:1px solid var(--ui-linha-2);white-space:nowrap}
+  .dc-tab td:first-child{white-space:normal}
+  .dc-tab tr:hover td{background:var(--ui-sup-2)}
+  .dc-tab .n{text-align:right;font-variant-numeric:tabular-nums}
+  .dc-tab button{border:0;background:none;color:var(--ui-azul);font:500 12.5px var(--ui-fonte);cursor:pointer;padding:4px 0}
+  .dc-mes{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .dc-mes b{font-size:13.5px;font-weight:600}
+  .dc-mes .gf-partes{max-width:220px}
+  .dc-item{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 0;border-top:1px solid var(--ui-linha-2);cursor:pointer}
+  .dc-item:first-of-type{border-top:0}
+  .dc-item .t{flex:1;min-width:0}.dc-item .t b{display:block;font-size:13px;font-weight:500}
+  .dc-item .t small{display:block;font-size:11.5px;color:var(--ui-txt-3)}
+  .dc-item .ui-btn{pointer-events:none}
+  .dc-ok .t b{color:var(--ui-txt-2)}
+  .dc-sub{font-size:11px;font-weight:500;color:var(--ui-txt-3);margin:16px 0 4px}
+  @media (max-width:860px){.dc-tab .esc{display:none}.dc-tab td,.dc-tab th{padding:0 6px}}
+</style>
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <span class="avatar" id="avatar">·</span><b id="nome">…</b><button class="sair" id="sair" type="button">Sair</button>
+</header>
+<main class="pn" id="dc">
+  <div class="pn-cab"><div><small>Documentos</small><h1>Documentos da empresa</h1><p><span id="dc-emp"></span></p></div></div>
+  <nav class="dc-abas" aria-label="Documentos"><a href="#mandar" data-aba="mandar">O que mandar <em id="n-mandar"></em></a><a href="#recebidos" data-aba="recebidos">Recebidos da Coleve <em id="n-receb"></em></a></nav>
+  <section id="aba-mandar" class="pn-c pn-c--12"></section>
+  <section id="aba-recebidos" class="pn-c pn-c--12" hidden>
+    <div class="dc-filtros"><select class="ui-in" id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos</option></select>
+      <select class="ui-in" id="f-ano" aria-label="Ano"></select></div>
+    <div id="lista-receb"></div>
+  </section>
+</main>
+<script type="module">
+import { banco, quemSou } from '../conexao.js?v=2';
+import { montarMoldura, marcarMenu, nomeEmpresa } from '../moldura.js?v=1';
+import { baixar, TIPOS, reais, enviarPendencia, mesNome } from '../documentos.js?v=3';
+import { barraPartes } from '../graficos.js?v=1';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); throw 0; }
+if (eu.pessoa.tipo === 'equipe') { location.replace('../'); throw 0; }
+montarMoldura();
+const p = eu.pessoa;
+document.getElementById('nome').textContent = p.nome;
+document.getElementById('avatar').textContent = p.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+document.getElementById('sair').addEventListener('click', async () => { await banco.auth.signOut(); location.replace('../../entrar/'); });
+
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dBR = d => d ? d.slice(0, 10).split('-').reverse().join('/') : '';
+const hojeISO = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const { data: emps } = await banco.from('empresa').select('id,nome_fantasia,razao_social,segmento');
+const nomes = (emps || []).map(e => e.nome_fantasia || e.razao_social);
+nomeEmpresa(nomes[0]); document.getElementById('dc-emp').textContent = nomes.join(', ');
+
+// abas pelo endereço (#mandar / #recebidos)
+const abre = () => {
+  const a = location.hash === '#recebidos' ? 'recebidos' : 'mandar';
+  document.querySelectorAll('.dc-abas a').forEach(x => x.toggleAttribute('aria-current', x.dataset.aba === a));
+  document.getElementById('aba-mandar').hidden = a !== 'mandar';
+  document.getElementById('aba-recebidos').hidden = a !== 'recebidos';
+};
+addEventListener('hashchange', abre); abre();
+
+// ---------- O que mandar: checklist do mês (vai pro Drive da empresa) ----------
+const { data: tipos } = await banco.from('pendencia_tipo').select('*').eq('ativo', true).order('ordem');
+const mandar = document.getElementById('aba-mandar');
+const desenhaChecklist = async () => {
+  const { data: ps } = await banco.from('pendencia_cliente').select('empresa_id,tipo,competencia,prazo,recebido_em').order('competencia', { ascending: false });
+  let faltamTot = 0;
+  mandar.innerHTML = (emps || []).map(emp => {
+    const minhas = (ps || []).filter(x => x.empresa_id === emp.id && tipos.find(t => t.codigo === x.tipo)?.dia);
+    const ordem = x => tipos.find(t => t.codigo === x.tipo).ordem;
+    const comp = minhas[0]?.competencia;
+    const doMes = minhas.filter(x => x.competencia === comp).sort((a, b) => ordem(a) - ordem(b));
+    const faltam = doMes.filter(x => !x.recebido_em).length; faltamTot += faltam;
+    const linha = (t, x, mes) => {
+      const ok = !!x?.recebido_em, atraso = !ok && x?.prazo && x.prazo < hojeISO;
+      const st = ok ? `<span class="pn-st pn-st--ok">enviado ${dBR(x.recebido_em).slice(0, 5)}</span>`
+        : atraso ? `<span class="pn-st pn-st--ruim">atrasado</span>` : x?.prazo ? `<span class="pn-st pn-st--neutro">até ${dBR(x.prazo).slice(0, 5)}</span>` : '';
+      return `<label class="dc-item${ok ? ' dc-ok' : ''}"><span class="t"><b>${esc(t.nome)}</b><small>${esc((t.explica || '').replace(/\.$/, ''))}${t.formato ? ' · ' + esc(t.formato) : ''}</small></span>
+        ${st}<span class="ui-btn">${ok ? 'Enviar outro' : 'Enviar'}</span>
+        <input type="file" hidden data-emp="${emp.id}" data-tipo="${t.codigo}" data-comp="${mes}"></label>`;
+    };
+    const avulsos = tipos.filter(t => !t.dia && (!t.segmentos || t.segmentos.includes(emp.segmento)));
+    return `${emps.length > 1 ? `<p class="dc-sub">${esc(emp.nome_fantasia || emp.razao_social)}</p>` : ''}
+      ${comp ? `<div class="dc-mes"><b>Referente a ${mesNome(comp)}</b>${barraPartes([{ valor: doMes.length - faltam, cor: '#2F9E66', nome: 'Enviados' }, { valor: faltam, cor: '#C5CAD3', nome: 'Faltam' }])}
+        <span class="pn-st ${faltam ? 'pn-st--neutro' : 'pn-st--ok'}">${faltam ? `faltam ${faltam}` : 'tudo enviado'}</span></div>
+        ${doMes.map(x => linha(tipos.find(t => t.codigo === x.tipo), x, comp)).join('')}` : '<p class="pn-vazio">A lista do mês aparece aqui quando a Coleve abrir a competência.</p>'}
+      <p class="dc-sub">Quando acontecer</p>${avulsos.map(t => linha(t, null, hojeISO.slice(0, 8) + '01')).join('')}`;
+  }).join('');
+  document.getElementById('n-mandar').textContent = faltamTot || '';
+};
+mandar.addEventListener('change', async e => {
+  const inp = e.target.closest('input[type=file]'); const arq = inp?.files[0]; if (!arq) return;
+  const b = inp.closest('.dc-item').querySelector('.ui-btn'); b.textContent = 'Enviando';
+  try { await enviarPendencia(inp.dataset.emp, inp.dataset.tipo, inp.dataset.comp, arq, x => { b.textContent = Math.round(x * 100) + '%'; }); await desenhaChecklist(); }
+  catch { b.textContent = 'Tente de novo'; }
+});
+
+// ---------- Recebidos da Coleve ----------
+let D = [];
+const lista = document.getElementById('lista-receb'), fTipo = document.getElementById('f-tipo'), fAno = document.getElementById('f-ano');
+const desenhaDocs = () => {
+  const ano = fAno.value, tipo = fTipo.value;
+  const V = D.filter(d => (!tipo || d.tipo === tipo) && (!ano || (d.competencia || d.criado_em).startsWith(ano)));
+  const novos = D.filter(d => !d.protocolo?.some(x => x.lido_em)).length;
+  document.getElementById('n-receb').textContent = novos || '';
+  marcarMenu('documentos', novos);
+  lista.innerHTML = V.length ? `<table class="dc-tab"><thead><tr><th>Documento</th><th class="esc">Tipo</th><th>Ref.</th><th class="n">Valor</th><th class="esc">Vence</th><th></th></tr></thead><tbody>
+    ${V.map(d => { const novo = !d.protocolo?.some(x => x.lido_em); return `<tr><td>${esc(d.nome.replace(/\.(pdf|png|jpe?g|xml|txt)$/i, ''))} ${novo ? '<span class="pn-novo">novo</span>' : ''}</td>
+      <td class="esc">${esc(TIPOS[d.tipo] || 'Documento')}</td><td>${d.competencia ? d.competencia.slice(5, 7) + '/' + d.competencia.slice(2, 4) : ''}</td>
+      <td class="n">${d.valor != null ? reais(d.valor) : ''}</td><td class="esc">${dBR(d.vencimento)}</td>
+      <td class="n"><button type="button" data-id="${d.id}">Baixar</button></td></tr>`; }).join('')}</tbody></table>`
+    : '<p class="pn-vazio">Nenhum documento com esse filtro.</p>';
+};
+const carregaDocs = async () => {
+  const { data } = await banco.from('documento').select('id,nome,tipo,valor,vencimento,competencia,criado_em,arquivo,protocolo(lido_em)').eq('vindo_do_cliente', false).order('competencia', { ascending: false, nullsFirst: false }).order('criado_em', { ascending: false }).limit(300);
+  D = data || [];
+  const anos = [...new Set(D.map(d => (d.competencia || d.criado_em).slice(0, 4)))].sort().reverse();
+  const tiposUsados = [...new Set(D.map(d => d.tipo))];
+  fAno.innerHTML = '<option value="">Todos os anos</option>' + anos.map(a => `<option>${a}</option>`).join('');
+  fTipo.innerHTML = '<option value="">Todos os tipos</option>' + tiposUsados.map(t => `<option value="${t}">${esc(TIPOS[t] || t)}</option>`).join('');
+  desenhaDocs();
+};
+[fTipo, fAno].forEach(f => f.addEventListener('change', desenhaDocs));
+lista.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  b.textContent = 'Baixando';
+  try { await baixar(D.find(d => d.id === b.dataset.id)); b.textContent = 'Baixar'; await carregaDocs(); }
+  catch { b.textContent = 'Tente de novo'; }
+});
+
+await Promise.all([desenhaChecklist(), carregaDocs()]);
+banco.channel('coleve-pend-cliente').on('postgres_changes', { event: '*', schema: 'public', table: 'pendencia_cliente' }, desenhaChecklist).subscribe();
+banco.channel('coleve-docs-cliente').on('postgres_changes', { event: '*', schema: 'public', table: 'documento' }, carregaDocs).subscribe();
+document.body.classList.remove('carregando');
+</script>
+</body>
+</html>
