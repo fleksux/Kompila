@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importar do Domínio · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1A71FF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="clientes.css?v=6">
+<link rel="stylesheet" href="../ui.css?v=5">
+<style>
+  .dm-passo{background:var(--ui-sup);border:1px solid var(--ui-linha);border-radius:var(--ui-r2);padding:16px;margin-top:14px}
+  .dm-passo h2{margin:0 0 4px}
+  .dm-dica{color:var(--ui-txt-2);font-size:13px;margin:4px 0 10px}
+  .dm-mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px}
+  .dm-mapa label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ui-txt-2)}
+  .dm-resumo{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+  .dm-tab{width:100%;border-collapse:collapse;font-size:13px}
+  .dm-tab th,.dm-tab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ui-linha-2);vertical-align:top}
+  .dm-tab th{font-size:12px;color:var(--ui-txt-3);font-weight:600}
+  .dm-tab small{display:block;color:var(--ui-txt-3)}
+  .dm-sc{overflow:auto;max-height:60vh}
+  .dm-nova{background:#EAF1FF;color:var(--ui-azul-2)} .dm-completa{background:#E8F6EE;color:var(--ui-verde)}
+  .dm-erro{background:#FDECEC;color:var(--ui-verm)} .dm-div{color:#9A6A12}
+  .dm-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <nav class="barra__nav" aria-label="Sistema"><a href="../">Área interna</a><a href="../clientes/" aria-current="page">Clientes</a></nav>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo">
+  <p class="sec">Área interna · clientes</p>
+  <nav class="abas-cl" aria-label="Clientes"><a href="./">Empresas</a><a href="transferencias/">Transferências</a><a href="dominio.html" aria-current="page">Importar do Domínio</a></nav>
+  <h1 class="h1">Importar cadastro do Domínio</h1>
+  <p class="sub">O Domínio não tem integração aberta: exporte a relação de empresas e suba o arquivo aqui. O sistema só preenche campo vazio. O que já está preenchido e veio diferente aparece como divergência e não é trocado.</p>
+
+  <section class="dm-passo">
+    <h2>1. Arquivo</h2>
+    <p class="dm-dica">No Domínio: relação de empresas exportada em CSV ou TXT (separado por ponto e vírgula, vírgula ou tabulação). Planilha do Excel: salve como CSV antes.</p>
+    <input type="file" id="arq" accept=".csv,.txt,text/csv,text/plain">
+  </section>
+
+  <section class="dm-passo" id="p-mapa" hidden>
+    <h2>2. Colunas</h2>
+    <p class="dm-dica" id="mapa-info"></p>
+    <div class="dm-mapa" id="mapa"></div>
+    <div class="dm-acoes"><button class="ui-btn ui-btn--pri" id="ver" type="button">Ver prévia</button></div>
+  </section>
+
+  <section class="dm-passo" id="p-previa" hidden>
+    <h2>3. Prévia</h2>
+    <div class="dm-resumo" id="resumo"></div>
+    <div class="dm-sc"><table class="dm-tab"><thead><tr><th>Linha</th><th>Empresa</th><th>O que acontece</th><th>Preenche</th><th>Divergência (fica como está)</th></tr></thead><tbody id="linhas"></tbody></table></div>
+    <div class="dm-acoes">
+      <label class="dm-dica" style="margin:0"><input type="checkbox" id="onb"> Empresa nova abre as tarefas de onboarding</label>
+      <button class="ui-btn ui-btn--pri" id="gravar" type="button" disabled>Gravar</button>
+      <span class="dm-dica" id="gravar-info" style="margin:0"></span>
+    </div>
+  </section>
+</main>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="dominio.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=8"></script>
+</body>
+</html>
