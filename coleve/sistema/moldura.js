@@ -71,24 +71,24 @@ const atual = () => {
 };
 
 export function montarMoldura({ empresa, equipe = null } = {}) {
-  if (document.querySelector('.md')) return;
+  if (document.querySelector('.mold')) return;
   if (!document.querySelector('link[href*="moldura.css"]'))
-    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=2">`);
+    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=4">`);
   const grupos = equipe ? menuEquipe(equipe) : [{ itens: MENU_CLIENTE.slice(0, 4) }, { titulo: 'Acompanhar', itens: MENU_CLIENTE.slice(4) }];
   const todos = grupos.flatMap(g => g.itens);
   const ativo = equipe ? ativoEquipe(todos) : atual();
   const link = i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}<span>${i.nome}</span></a>`;
   const aside = document.createElement('aside');
-  aside.className = 'md';
+  aside.className = 'mold';
   aside.setAttribute('aria-label', equipe ? 'Menu da Área interna' : 'Menu da Área do cliente');
-  if (equipe) aside.classList.add('md--equipe');
+  if (equipe) aside.classList.add('mold--equipe');
   aside.innerHTML = `
-    <a class="md__marca" href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
-    ${equipe ? '' : `<div class="md__emp"><small>Área do cliente</small><b id="md-emp">${empresa || '…'}</b></div>`}
-    <nav class="md__nav">${grupos.map(g => (g.titulo ? `<p class="md__grupo">${g.titulo}</p>` : '') + g.itens.map(link).join('')).join('')}</nav>
-    <div class="md__eu"></div>`;
+    <a class="mold__marca" href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+    ${equipe ? '' : `<div class="mold__emp"><small>Área do cliente</small><b id="mold-emp">${empresa || '…'}</b></div>`}
+    <nav class="mold__nav">${grupos.map(g => (g.titulo ? `<p class="mold__grupo">${g.titulo}</p>` : '') + g.itens.map(link).join('')).join('')}</nav>
+    <div class="mold__eu"></div>`;
   // nome, avatar e Sair da página vêm junto (mesmos elementos, mesmos ids)
-  const eu = aside.querySelector('.md__eu');
+  const eu = aside.querySelector('.mold__eu');
   const velho = document.querySelector('header.barra');
   const av = document.getElementById('avatar'), nome = document.getElementById('nome'), sair = document.getElementById('sair');
   const quem = document.createElement('div');
@@ -104,27 +104,27 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   velho?.setAttribute('hidden', '');
 
   const topo = document.createElement('div');
-  topo.className = 'md-topo';
+  topo.className = 'mold-topo';
   topo.innerHTML = `<button type="button" aria-label="Abrir o menu" data-abre>${svg('menu')}</button>
-    <a href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve" width="900" height="270"></a><span id="md-emp-m">${equipe ? 'Área interna' : empresa || ''}</span>`;
+    <a href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve" width="900" height="270"></a><span id="mold-emp-m">${equipe ? 'Área interna' : empresa || ''}</span>`;
   const baixo = document.createElement('nav');
-  baixo.className = 'md-baixo';
+  baixo.className = 'mold-baixo';
   baixo.setAttribute('aria-label', 'Atalhos');
   const curtos = todos.filter(i => i.curto).slice(0, 4);
   baixo.innerHTML = curtos.map(i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}${i.curto}</a>`).join('')
     + `<button type="button" data-abre${ativo && !curtos.some(i => i.id === ativo) ? ' aria-current="page"' : ''}>${svg('mais')}Mais</button>`;
   const veu = document.createElement('div');
-  veu.className = 'md-veu';
+  veu.className = 'mold-veu';
   document.body.prepend(aside, topo, veu);
   document.body.append(baixo);
-  document.body.classList.add('md-on');
-  const abre = v => document.body.classList.toggle('md-aberto', v);
+  document.body.classList.add('mold-on');
+  const abre = v => document.body.classList.toggle('mold-aberto', v);
   document.querySelectorAll('[data-abre]').forEach(b => b.addEventListener('click', () => abre(true)));
   veu.addEventListener('click', () => abre(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
   if (!empresa && !equipe) import('./conexao.js?v=2').then(async ({ banco }) => {
     const { data } = await banco.from('empresa').select('nome_fantasia,razao_social').order('criado_em').limit(1);
-    if (data?.[0] && document.getElementById('md-emp')?.textContent === '…') nomeEmpresa(data[0].nome_fantasia || data[0].razao_social);
+    if (data?.[0] && document.getElementById('mold-emp')?.textContent === '…') nomeEmpresa(data[0].nome_fantasia || data[0].razao_social);
   });
 }
 
@@ -138,12 +138,12 @@ function ativoEquipe(itens) {
 
 // número ao lado do item (ex.: documentos novos)
 export function marcarMenu(id, n) {
-  document.querySelectorAll(`.md [data-id="${id}"], .md-baixo [data-id="${id}"]`).forEach(a => {
+  document.querySelectorAll(`.mold [data-id="${id}"], .mold-baixo [data-id="${id}"]`).forEach(a => {
     a.querySelector('em')?.remove();
     if (n) a.insertAdjacentHTML('beforeend', `<em>${n > 99 ? '99+' : n}</em>`);
   });
 }
 
 export function nomeEmpresa(nome) {
-  for (const id of ['md-emp', 'md-emp-m']) { const el = document.getElementById(id); if (el) el.textContent = nome || ''; }
+  for (const id of ['mold-emp', 'mold-emp-m']) { const el = document.getElementById(id); if (el) el.textContent = nome || ''; }
 }

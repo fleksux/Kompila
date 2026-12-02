@@ -14,7 +14,7 @@
 <link rel="icon" href="../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="sistema.css?v=30">
 <link rel="stylesheet" href="ui.css?v=5">
-<link rel="stylesheet" href="moldura.css?v=2">
+<link rel="stylesheet" href="moldura.css?v=4">
 <link rel="stylesheet" href="painel.css?v=2">
 </head>
 <body class="ui carregando">
@@ -174,7 +174,7 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor
   await painelEquipe(document.querySelector('main.miolo'), p);
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
-  const { montarMoldura } = await import('./moldura.js?v=2');
+  const { montarMoldura } = await import('./moldura.js?v=4');
   const { painelCliente } = await import('./painel-cliente.js?v=2');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();
@@ -187,7 +187,7 @@ document.getElementById('sair').addEventListener('click', async () => {
 });
 document.body.classList.remove('carregando');
 </script>
-<script type="module" src="chat-canto.js?v=6"></script>
+<script type="module" src="chat-canto.js?v=8"></script>
 <script type="module" src="avisos.js?v=1"></script>
 </body>
 </html>

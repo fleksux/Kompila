@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Coleve">
 <link rel="icon" href="../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="sistema.css?v=30">
-<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="ui.css?v=5">
 </head>
 <body class="ui carregando">
 
@@ -82,8 +82,9 @@ if (equipe && modoFeed) {
   document.getElementById('nav').hidden = false;
   document.querySelector('main > .nota')?.remove();
   document.getElementById('modulos').remove();
-  document.getElementById('sec').textContent = 'Feed';
-  document.getElementById('sub').textContent = 'O que está com você hoje.';
+  document.getElementById('sec').textContent = 'Área interna · feed';
+  document.querySelector('main > .h1').textContent = 'Feed';
+  document.getElementById('sub').textContent = 'O que está com você hoje e o que o time está fazendo.';
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dBR = d => d ? d.split('-').reverse().slice(0, 2).join('/') : '';
   const hoje = new Date().toISOString().slice(0, 10);
@@ -256,7 +257,7 @@ document.getElementById('sair').addEventListener('click', async () => {
 });
 document.body.classList.remove('carregando');
 </script>
-<script type="module" src="chat-canto.js?v=6"></script>
+<script type="module" src="chat-canto.js?v=8"></script>
 <script type="module" src="avisos.js?v=1"></script>
 </body>
 </html>
