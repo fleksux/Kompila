@@ -67,7 +67,7 @@
   <div id="lista" aria-live="polite"></div>
 </main>
 
-<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=5'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
+<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=6'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
 <script type="module">
 import { banco, quemSou } from '../conexao.js?v=2';
 const eu = await quemSou().catch(() => null);

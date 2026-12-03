@@ -19,6 +19,7 @@ const ICO = {
   dia: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
   envio: '<path d="m4 12 16-8-6 16-2-6z"/><path d="m12 14 8-10"/>',
   onb: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  importa: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   transf: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   prop: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   mkt: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
@@ -54,7 +55,8 @@ export function menuEquipe(p) {
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
       { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
-      { id: 'transferencias', nome: 'Transferências', href: 'clientes/transferencias/', ico: 'transf' }] },
+      { id: 'transferencias', nome: 'Transferências', href: 'clientes/transferencias/', ico: 'transf' },
+      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
     { titulo: mk ? 'Time' : 'Comercial e time', itens: [
       mk ? null : { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' },
       { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: mk ? 'Marketing' : null },

@@ -5,7 +5,7 @@ import { banco, quemSou } from './conexao.js?v=2';
 const eu = await quemSou().catch(() => null);
 if (eu?.pessoa?.tipo === 'equipe') {
   // moldura (menu lateral) em toda tela da equipe, 02/12/2026
-  const { montarMoldura } = await import('./moldura.js?v=5');
+  const { montarMoldura } = await import('./moldura.js?v=6');
   montarMoldura({ equipe: eu.pessoa });
   // marketing não vê dado de cliente: some o Clientes do menu (no celular, a barra fica com 5)
   if (eu.pessoa.area === 'marketing' && !['admin', 'gestor'].includes(eu.pessoa.papel)) {
