@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sistema Coleve · o que foi feito e o que falta · 02/12/2026</title>
+<style>
+:root{--azul:#1A71FF;--lima:#B9FC01;--txt:#111827;--txt2:#4B5563;--txt3:#9CA3AF;--linha:#E5E7EB;--fundo:#F6F7F9;--verde:#1E7A4C;--verdeF:#E7F6EE;--amb:#8A5A12;--ambF:#FDF3E3;--verm:#B4262C;--vermF:#FDECEC}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,sans-serif;color:var(--txt);background:var(--fundo)}
+.pg{max-width:1120px;margin:0 auto;padding:40px 28px 80px}
+.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.topo small{font-size:12px;color:var(--txt3);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+h1{font-size:30px;margin:4px 0 4px;letter-spacing:-.02em}h1 b{color:var(--azul)}
+.topo p{margin:0;color:var(--txt2)}
+.selo{background:var(--txt);color:#fff;border-radius:10px;padding:12px 16px;font-size:12px}
+.selo b{display:block;font-size:22px;color:var(--lima)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.k{background:#fff;border-radius:12px;outline:1px solid var(--linha);padding:16px 18px}
+.k small{color:var(--txt2);font-size:12px;font-weight:500}.k strong{display:block;font-size:28px;margin:4px 0 6px;letter-spacing:-.02em}
+.barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;display:flex;gap:2px}.barra i{display:block;height:100%}
+.k span{font-size:12px;color:var(--txt3)}
+h2{font-size:18px;margin:34px 0 4px;letter-spacing:-.01em}h2+p.s{margin:0 0 14px;color:var(--txt2);font-size:13px}
+.fases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.f{background:#fff;border-radius:12px;outline:1px solid var(--linha);padding:14px 16px}
+.f h3{margin:0 0 2px;font-size:14px}.f p{margin:0 0 8px;font-size:12px;color:var(--txt3)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{background:var(--verdeF);color:var(--verde)}.at{background:var(--ambF);color:var(--amb)}.no{background:#F1F2F4;color:var(--txt2)}.ur{background:var(--vermF);color:var(--verm)}
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.c{background:#fff;border-radius:12px;outline:1px solid var(--linha);padding:16px 18px}
+.c h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}.c h3 em{font-style:normal;margin-left:auto;font-size:11px;color:var(--txt3);font-weight:500}
+ul{margin:0;padding:0;list-style:none}li{padding:7px 0;border-top:1px solid #F0F1F3;font-size:13px;display:flex;gap:10px}li:first-child{border-top:0}
+li .ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.ic.v{background:var(--verdeF);color:var(--verde)}.ic.p{background:var(--ambF);color:var(--amb)}.ic.r{background:var(--vermF);color:var(--verm)}
+li small{display:block;color:var(--txt3);font-size:12px}
+.quem{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.q{background:#fff;border-radius:12px;outline:1px solid var(--linha);padding:16px 18px;border-top:4px solid var(--azul)}
+.q.manu{border-top-color:var(--azul)}.q.alex{border-top-color:#111827}.q.kmp{border-top-color:var(--lima)}.q.outros{border-top-color:#9CA3AF}
+.q header{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.q header b{font-size:16px}.q header span{font-size:12px;color:var(--txt3)}
+.urg{background:var(--txt);color:#fff;border-radius:12px;padding:18px 20px;display:flex;gap:16px;align-items:center;margin-top:28px}
+.urg b{color:var(--lima);font-size:15px}.urg p{margin:2px 0 0;font-size:13px;color:#D1D5DB}
+.rod{margin-top:40px;font-size:12px;color:var(--txt3)}
+@media (max-width:860px){.kpis,.fases{grid-template-columns:repeat(2,1fr)}.grade,.quem{grid-template-columns:1fr}}
+@media print{body{background:#fff}.pg{padding:20px}}
+</style></head><body><div class="pg">
+
+<div class="topo"><div><small>Sistema Coleve · Kompila</small><h1>O que foi feito e <b>o que falta</b></h1><p>Situação em 02/12/2026, conferida no banco e no ar.</p></div>
+<div class="selo">Telas do sistema<b>prontas</b>o que falta é ligar</div></div>
+
+<div class="urg"><div style="font-size:26px">⚠</div><div><b>Urgente: o domínio coleve.com.br vence sexta, 05/12.</b><p>A conta do registro.br é da Debora. Se vencer, site e e-mail @coleve.com.br param. Quem resolve: Manu com a Debora (ou o Luismar, sócio-administrador).</p></div></div>
+
+<h2>Números</h2><p class="s">Tarefas reais (sem empresas de teste).</p>
+<div class="kpis">
+ <div class="k"><small>Tarefas do sistema</small><strong>26 de 43</strong><div class="barra"><i style="width:60%;background:var(--azul)"></i></div><span>60% feito; as que faltam são quase todas integrações esperando chave</span></div>
+ <div class="k"><small>Telas no ar</small><strong>22</strong><div class="barra"><i style="width:100%;background:var(--verde)"></i></div><span>cliente e equipe, mesmo padrão, celular conferido</span></div>
+ <div class="k"><small>Integrações prontas</small><strong>7</strong><div class="barra"><i style="width:15%;background:var(--verde)"></i><i style="width:85%;background:#F2C46D"></i></div><span>1 ligada (Drive), 6 esperando chave ou contrato</span></div>
+ <div class="k"><small>Atrasadas de verdade</small><strong>6</strong><div class="barra"><i style="width:50%;background:#111827"></i><i style="width:50%;background:var(--azul)"></i></div><span>3 do Alex, 3 do Manu</span></div>
+</div>
+
+<h2>Fases do projeto</h2><p class="s">Plano do Emmanuel de 25/10 (substituir o G-Click).</p>
+<div class="fases">
+ <div class="f"><h3>0 a 3 · Base</h3><p>banco, acesso, motor de tarefas</p><span class="st ok">Pronto</span></div>
+ <div class="f"><h3>4 · Telas</h3><p>cliente e equipe, painéis e gráficos</p><span class="st ok">Pronto</span></div>
+ <div class="f"><h3>5 · Comunicação</h3><p>WhatsApp, e-mail, protocolo, ligação</p><span class="st at">Pronto, falta ligar</span></div>
+ <div class="f"><h3>6 · IA (Liz)</h3><p>guia, segunda via, agenda</p><span class="st at">Base pronta, falta o motor</span></div>
+ <div class="f"><h3>7 · Integrações</h3><p>Drive, Autentique, Qive, e-CAC, Omie, Domínio</p><span class="st at">Prontas, faltam chaves</span></div>
+ <div class="f"><h3>Veri e Onvio</h3><p>integrações da lista do Manu</p><span class="st no">Não começado</span></div>
+ <div class="f"><h3>8 · Piloto</h3><p>2 ou 3 clientes junto com o G-Click</p><span class="st no">Depois das chaves</span></div>
+ <div class="f"><h3>Domínio e e-mail</h3><p>coleve.com.br, Workspace</p><span class="st ur">Vence 05/12</span></div>
+</div>
+
+<h2>O que já fizemos</h2><p class="s">Tudo no ar em kompila.com.br/coleve/sistema.</p>
+<div class="grade">
+ <div class="c"><h3>Área do cliente <em>no ar</em></h3><ul>
+  <li><span class="ic v">✓</span><div>Painel com gráficos<small>impostos por mês, guias a vencer, envio de documentos, agenda, regularidade</small></div></li>
+  <li><span class="ic v">✓</span><div>Documentos<small>o que mandar no mês e o que a Coleve entregou, com download</small></div></li>
+  <li><span class="ic v">✓</span><div>Pedidos e andamento<small>catálogo de pedidos, acompanhamento</small></div></li>
+  <li><span class="ic v">✓</span><div>Regularidade fiscal, abertura e alterações, reuniões, vídeos de boas-vindas</div></li>
+  <li><span class="ic v">✓</span><div>Cliente com várias empresas escolhe qual ver</div></li></ul></div>
+ <div class="c"><h3>Área da equipe <em>no ar</em></h3><ul>
+  <li><span class="ic v">✓</span><div>Painel do gestor<small>atrasos por pessoa, obrigações do mês, carteira</small></div></li>
+  <li><span class="ic v">✓</span><div>Tarefas no nível do ClickUp<small>lista, quadro, linha do tempo por pessoa, subtarefas, Meu dia com cronômetro</small></div></li>
+  <li><span class="ic v">✓</span><div>Motor de tarefas<small>guias do mês por regime, pendências do cliente, feriados e dia útil</small></div></li>
+  <li><span class="ic v">✓</span><div>Clientes, Onboarding, Transferências, Reuniões, Feed, Conversas</div></li>
+  <li><span class="ic v">✓</span><div>Marketing com aprovação de peças</div></li></ul></div>
+ <div class="c"><h3>Comercial e jurídico <em>no ar</em></h3><ul>
+  <li><span class="ic v">✓</span><div>Propostas<small>funil com gráficos, aceite, contrato, onboarding automático</small></div></li>
+  <li><span class="ic v">✓</span><div>Paralegal<small>quadro, etapas, checklist de documentos (11 novos das skills)</small></div></li>
+  <li><span class="ic v">✓</span><div>Regularidade fiscal<small>consulta por órgão, pendências, certidões, validação antes do cliente ver</small></div></li></ul></div>
+ <div class="c"><h3>Comunicação e integrações <em>no ar, desligadas</em></h3><ul>
+  <li><span class="ic v">✓</span><div>Google Drive <small>ligado e testado hoje</small></div></li>
+  <li><span class="ic p">●</span><div>WhatsApp pelo nosso WAHA<small>mesmo número do CRM (92002-7321); falta ler o QR</small></div></li>
+  <li><span class="ic p">●</span><div>Autentique para o Drive · Qive para o Drive · Omie<small>prontos, faltam as chaves</small></div></li>
+  <li><span class="ic p">●</span><div>e-CAC pelo Integra Contador<small>pronto, falta contrato Serpro e certificado</small></div></li>
+  <li><span class="ic p">●</span><div>Importar do Domínio<small>tela no ar, falta um arquivo real para confirmar</small></div></li>
+  <li><span class="ic p">●</span><div>Consulta pelo WhatsApp e base da Liz<small>prontos, falta o motor da Liz e telefone dos clientes</small></div></li>
+  <li><span class="ic v">✓</span><div>20 textos de envio, 29 passos de onboarding</div></li></ul></div>
+</div>
+
+<h2>O que falta, por responsável</h2><p class="s">Em ordem de prioridade dentro de cada pessoa.</p>
+<div class="quem">
+ <div class="q manu"><header><b>Manu</b><span>Coleve · 7 itens</span></header><ul>
+  <li><span class="ic r">1</span><div>Renovar coleve.com.br no registro.br até 05/12<small>com a Debora ou o Luismar</small></div></li>
+  <li><span class="ic p">2</span><div>Ler o QR em Envios com o celular da Coleve<small>liga o WhatsApp do sistema</small></div></li>
+  <li><span class="ic p">3</span><div>Chave do Autentique e modelo do contrato</div></li>
+  <li><span class="ic p">4</span><div>Chave da Qive + CNPJs dos clientes cadastrados lá</div></li>
+  <li><span class="ic p">5</span><div>Contrato do Integra Contador (loja Serpro) + certificado A1 da Coleve</div></li>
+  <li><span class="ic p">6</span><div>Chaves da Omie · CSV de empresas do Domínio · login admin do G-Click</div></li>
+  <li><span class="ic p">7</span><div>Preencher a base da Liz<small>10 respostas em branco (preço, impostos) e conferir valores de 2026</small></div></li></ul></div>
+ <div class="q alex"><header><b>Alex</b><span>decisões · 6 itens</span></header><ul>
+  <li><span class="ic p">1</span><div>Ligar o envio quando o QR estiver lido</div></li>
+  <li><span class="ic p">2</span><div>E-mail da Coleve: Resend ou Google Workspace</div></li>
+  <li><span class="ic p">3</span><div>Consulta pelo WhatsApp só para quem autorizou (LGPD)</div></li>
+  <li><span class="ic p">4</span><div>Contrato e nota fiscal: escondidos até a equipe liberar ou direto ao cliente</div></li>
+  <li><span class="ic p">5</span><div>Nível de acesso dos sócios (Luismar, Renato, Alexandre, Willian)</div></li>
+  <li><span class="ic p">6</span><div>Discador de ligação (Vonix ou outro)</div></li></ul></div>
+ <div class="q kmp"><header><b>Kompila</b><span>nós · assim que chegar o que falta</span></header><ul>
+  <li><span class="ic p">1</span><div>Ligar cada integração no dia em que a chave chegar e testar de verdade</div></li>
+  <li><span class="ic p">2</span><div>Ligar a consulta pelo WhatsApp no motor comum da Liz<small>a outra sessão está construindo o motor</small></div></li>
+  <li><span class="ic p">3</span><div>Aviso de guia por tipo (DAS, FGTS, ISS...) na entrega automática</div></li>
+  <li><span class="ic p">4</span><div>Veri e Onvio</div></li>
+  <li><span class="ic p">5</span><div>Piloto com 2 ou 3 clientes junto com o G-Click</div></li>
+  <li><span class="ic p">6</span><div>Apontar coleve.com.br para o site novo (depende da HostGator)</div></li></ul></div>
+ <div class="q outros"><header><b>Outros</b><span>equipe Coleve</span></header><ul>
+  <li><span class="ic p">·</span><div>William: JSON do Trello do Paralegal e usuário no sistema</div></li>
+  <li><span class="ic p">·</span><div>Paula: links dos 6 vídeos de boas-vindas</div></li>
+  <li><span class="ic p">·</span><div>Manu confirmar: prazos internos das guias, checklist do eletroposto, ISS ou ICMS na recarga</div></li>
+  <li><span class="ic p">·</span><div>Telefone de cada cliente no cadastro (para o WhatsApp achar a empresa)</div></li></ul></div>
+</div>
+
+<p class="rod">Fonte: banco do Sistema Coleve (v_tarefa, sem empresas de teste), PEDIDOS.md e testes logado no ar em 02/12/2026. Kompila.</p>
+</div></body></html>
