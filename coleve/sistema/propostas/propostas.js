@@ -38,6 +38,8 @@ if (ver) {
   const { data: p } = await banco.from('v_proposta').select('*').eq('id', ver).maybeSingle();
   document.querySelector('.barra').hidden = true; document.querySelector('main').hidden = true;
   document.body.classList.add('modo-doc');
+  // folha widescreen sem margem: sem margem o navegador também não imprime data e endereço no PDF
+  document.head.insertAdjacentHTML('beforeend', '<style>@media print{@page{size:1280px 720px;margin:0}}</style>');
   $('doc').hidden = false;
   $('doc').innerHTML = p
     ? `<div class="pc-acoes"><button type="button" class="btn-a" onclick="print()">Salvar PDF</button></div>` + pdfHTML(deLinha(p, PLANOS), { raizImg: '../../img/' })

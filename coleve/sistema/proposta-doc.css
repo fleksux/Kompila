@@ -126,12 +126,20 @@
 .pdf-contato b{font-size:16px;color:var(--lima)}
 .pdf-contato p{margin:4px 0 0;font-size:14px;color:#E4ECFB}
 
+/* 05/12: o PDF saía girado, com o menu do sistema e cabeçalho do navegador (moldura de 02/12 + ui.css trocando o navy). Cores da marca travadas, menu fora. */
+.pdf-pg{--azul:#1A71FF;--azul-2:#1259D6;--lima:#B9FC01;--navy:#071A44;--grafite:#282828;--cinza:#5B6474;--linha:#DCE4F2;--nevoa:#F1F4F9}
+body.ui .pdf-pg,body.ui .pdf-pg *{font-family:Gabarito,sans-serif!important;font-feature-settings:normal}
+body.ui .pdf-pg.pdf-capa h1{font-size:46px!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.02em!important;margin:0 0 18px!important;color:#fff!important}
+body.ui .pdf-pg.pdf-capa h1 em{font-weight:800!important}
+body.ui .pdf-pg.pdf-prop h2{font-size:36px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--navy)!important;margin:0 0 10px!important}
+body.modo-doc :is(.mold,.mold-topo,.mold-baixo,.mold-veu,.cc-bot,.cc-painel,.cc-abrir){display:none!important}
+body.modo-doc,body.modo-doc.mold-on{padding:24px 0!important;display:block!important}
 body.modo-doc .pc-acoes{max-width:1280px;margin:0 auto 12px}
 @media screen and (max-width:1300px){body.modo-doc #doc{overflow-x:auto;padding:0 12px}}
 @media print{
-  @page deitada{size:1280px 720px;margin:0}
-  .pdf-pg{page:deitada}
-  body.modo-doc{padding:0!important}
+  /* o tamanho da folha (1280x720, sem margem) vem do propostas.js só na prévia, pra não brigar com o A4 do link do cliente */
+  html:has(body.modo-doc),body.modo-doc,body.modo-doc.mold-on{padding:0!important;margin:0!important;background:#fff!important;width:1280px}
+  body.modo-doc #doc{padding:0!important;overflow:visible!important}
   body.modo-doc .pc-acoes{display:none!important}
   .pdf-pg{margin:0;border-radius:0}
 }
