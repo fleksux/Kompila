@@ -37,7 +37,7 @@ export function textoWhats(d, link) {
   ].filter(Boolean).join('\n\n');
 }
 
-// PDF da proposta: 2 páginas em pé (A4) no visual da Coleve (05/12: era 16:9 deitado). Lição do Farol (8 páginas, 5 planos):
+// PDF da proposta: 2 páginas deitadas (16:9) no visual da Coleve. Lição do Farol (8 páginas, 5 planos):
 // dono de empresa não tem tempo. Página 1 já diz plano e preço; página 2 tem o porquê, o que inclui e como começa.
 export function pdfHTML(d, { raizImg = '../img/' } = {}) {
   const ev = d.segmento === 'ev';
@@ -89,22 +89,18 @@ export function pdfHTML(d, { raizImg = '../img/' } = {}) {
       <div class="pdf-vant">${vantagens.map(([t, x]) => `<div><b>${t}</b><p>${x}</p></div>`).join('')}</div>
       ${d.observacao ? `<p class="pdf-obs">${esc(d.observacao)}</p>` : ''}
       ${d.outros.length ? `<p class="pdf-outros">Outros planos: ${d.outros.map(o => `${esc(o.nome)} ${reais(o.preco)}`).join(' · ')}</p>` : ''}
+      ${pe(2)}
     </div>
     <div class="pdf-prop__dir">
-      <div>
-        <p class="pdf-sec">Investimento</p>
-        <div class="pdf-preco">${desconto ? `<s>${reais(d.preco_tabela)}</s>` : ''}<strong>${reais(d.preco_final)}</strong><span>por mês${mais}</span>${desconto ? `<em>${Number(d.desconto_pct).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% de desconto</em>` : ''}</div>
-      </div>
-      <div>
-        <p class="pdf-sec">Como começa</p>
-        <ol class="pdf-passos">${passos.map(([t, x], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${x}</p></div></li>`).join('')}</ol>
-      </div>
+      <p class="pdf-sec">Investimento</p>
+      <div class="pdf-preco">${desconto ? `<s>${reais(d.preco_tabela)}</s>` : ''}<strong>${reais(d.preco_final)}</strong><span>por mês${mais}</span>${desconto ? `<em>${Number(d.desconto_pct).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% de desconto</em>` : ''}</div>
+      <p class="pdf-sec">Como começa</p>
+      <ol class="pdf-passos">${passos.map(([t, x], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${x}</p></div></li>`).join('')}</ol>
       <div class="pdf-contato">
         <b>Fale com a Coleve</b>
         <p>WhatsApp (11) 92002-7321 · Telefone (11) 96378-1010</p>
         <p>Travessa Dona Paula, 13 · Higienópolis · São Paulo</p>
       </div>
-      ${pe(2)}
     </div>
   </section>`;
 }
