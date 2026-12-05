@@ -3,7 +3,7 @@
 // A tela só pergunta e mostra: plano, motivo, desconto e preço saem do banco (gatilho proposta_calcula).
 import { banco, quemSou, raiz } from '../conexao.js?v=2';
 import { barrasDeitadas } from '../graficos.js?v=4';
-import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=4';
+import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=5';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
