@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico">
+<title>O que fizemos · Centro Neurodiverso · Kompila</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{--carbono:#0A0B0E;--carbono2:#14161B;--linha:#262A31;--off:#E9EBEE;--mu:#9AA0A8;--verde:#2FD67B;--amar:#F5C04A;--verm:#FF6B6B;--f-txt:"Inter",system-ui,sans-serif;--f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carbono);color:var(--off);font-family:var(--f-txt);line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding-block:64px 96px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.marca{font-family:var(--f-num);font-weight:600;font-size:14px;color:var(--mu);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.marca b{color:var(--verde)} .marca a{color:var(--mu)}
+h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:48px 0 0;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.01em;margin:80px 0 8px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+.sub{color:var(--mu);font-size:18px;margin:16px 0 0;max-width:64ch}
+.intro{color:var(--mu);margin:0 0 24px;max-width:70ch}
+.bts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.bt{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px}
+.bt-p{background:var(--verde);color:#06210f} .bt-s{border:1px solid var(--linha);color:var(--off)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
+.card{background:var(--carbono2);border:1px solid var(--linha);border-radius:18px;padding:22px}
+.card .n{font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1;color:var(--verde);font-variant-numeric:tabular-nums}
+.card .a{font-family:var(--f-num);font-size:13px;color:var(--mu);margin-top:10px}
+.card .l{font-size:14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font-family:var(--f-num);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
+td:first-child{font-weight:700;width:22%}
+td.antes{color:var(--mu);width:32%}
+.ok{color:var(--verde);font-weight:700}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.box{background:var(--carbono2);border:1px solid var(--linha);border-radius:18px;padding:24px}
+.box p{margin:0;color:var(--mu);font-size:15px}
+.box ul{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:15px} .box li{margin:4px 0}
+.tag{font-family:var(--f-num);font-size:12px;color:var(--verde);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:10px}
+.falta{list-style:none;padding:0;margin:0;border-top:1px solid var(--linha)}
+.falta li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:18px 4px;border-bottom:1px solid var(--linha)}
+.falta .k{font-family:var(--f-num);color:var(--amar);font-weight:600}
+.falta b{display:block} .falta span{color:var(--mu);font-size:15px}
+.nota{border-left:3px solid var(--verde);background:var(--carbono2);padding:16px 20px;border-radius:10px;color:var(--mu);font-size:15px;margin-top:20px}
+footer{margin-top:80px;color:var(--mu);font-size:13px;border-top:1px solid var(--linha);padding-top:18px;font-family:var(--f-num)}
+@media (max-width:760px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card .n{font-size:34px}
+ .grade{grid-template-columns:1fr}
+ table,tbody,tr,td{display:block;width:100%!important} thead{display:none}
+ tr{border-bottom:1px solid var(--linha);padding:12px 0} td{border:0;padding:3px 4px}
+ td.antes::before{content:"Antes: ";font-weight:700} td.depois::before{content:"Agora: ";font-weight:700;color:var(--off)}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="marca"><span><b>[</b> kompila <b>]</b> · <a href="/relatorio/centroneurodiverso/">relatórios</a></span><span>Centro Neurodiverso · 06/12/2026</span></div>
+  <h1>O site novo do Centro Neurodiverso, do raio-x à aprovação.</h1>
+  <p class="sub">Começamos medindo o site que estava no ar. Depois refizemos o site inteiro para ele ser encontrado no Google, montamos a medição na conta da Kompila e deixamos o atendimento pronto no CRM.</p>
+  <div class="bts">
+    <a class="bt bt-p" href="/aprovacao/centroneurodiverso/">Ver o site novo →</a>
+    <a class="bt bt-s" href="/relatorio/centroneurodiverso/2026-12-06-raio-x/">Raio-x do site antigo</a>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="n">100</div><div class="a">antes 97</div><div class="l">Velocidade no celular</div></div>
+    <div class="card"><div class="n">100</div><div class="a">antes 88</div><div class="l">Acessibilidade</div></div>
+    <div class="card"><div class="n">13</div><div class="a">antes 2</div><div class="l">Páginas próprias para o Google</div></div>
+    <div class="card"><div class="n">9,4 mil</div><div class="a">antes 2,4 mil</div><div class="l">Palavras de conteúdo</div></div>
+  </div>
+  <p class="nota">Notas medidas hoje no Lighthouse, o mesmo motor do PageSpeed do Google, na home, na página de Terapia ABA e na história da Dra. Lidia. As três tiraram 100 em velocidade, acessibilidade e boas práticas, no celular e no computador. No celular o conteúdo principal aparece entre 1,4 s e 1,8 s, e a tela não pula (CLS 0). A cópia de aprovação fica escondida do Google de propósito; quando o site for para o endereço oficial, esse bloqueio sai.</p>
+
+  <h2>Antes e agora</h2>
+  <p class="intro">Cada ponto fraco do raio-x e o que o site novo faz.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Antes</th><th>Agora</th></tr></thead>
+    <tbody>
+      <tr><td>Páginas</td><td class="antes">Só a home e a de palestras. O Google guardava 1 página.</td><td class="depois">13 páginas, cada uma com endereço próprio: uma por terapia, a história da Dra. Lidia, palestras, Alto Tietê, atendimento online, perguntas frequentes e política de privacidade.</td></tr>
+      <tr><td>Leitura pelo Google e pelas IAs</td><td class="antes">O servidor entregava uma página vazia e o texto só aparecia depois do JavaScript.</td><td class="depois">Cada página já chega com o texto inteiro. Tem mapa do site certo, página de erro 404 de verdade e o arquivo /llms.txt para as IAs.</td></tr>
+      <tr><td>Busca por terapia</td><td class="antes">O site não aparecia em nenhuma das 7 buscas testadas em Mogi.</td><td class="depois">Uma página para cada busca: Terapia ABA, Avaliação Neuropsicológica, Fonoaudiologia, Musicoterapia, Psicologia TCC e Treino de Habilidades Sociais, com a cidade e as dúvidas das famílias.</td></tr>
+      <tr><td>Ficha para o Google</td><td class="antes">Coordenada 450 m fora do endereço e horário diferente do perfil. Sem perguntas frequentes marcadas.</td><td class="depois">Coordenada e horário iguais aos do perfil do Google, perguntas frequentes marcadas em 10 páginas, as 6 terapias, as cidades atendidas e a Dra. Lidia como fundadora.</td></tr>
+      <tr><td>Medição</td><td class="antes">Nenhuma. Não dava para saber quem entrava nem quem clicava no WhatsApp.</td><td class="depois">Google Tag Manager e Google Analytics instalados, e cada clique no WhatsApp é contado com o nome do botão. Tudo na conta da Kompila.</td></tr>
+      <tr><td>Avaliações</td><td class="antes">"84 avaliações" escrito à mão, e o link levava para uma busca.</td><td class="depois">5,0 com 95 avaliações, conferido hoje, com o link direto para o perfil da clínica.</td></tr>
+      <tr><td>Fotos</td><td class="antes">As fotos da Dra. Lidia tinham 914 KB e 874 KB.</td><td class="depois">Todas em WebP no tamanho de cada tela. A maior foto do site tem 145 KB.</td></tr>
+      <tr><td>Compartilhar no WhatsApp</td><td class="antes">O link chegava sem foto.</td><td class="depois">O link chega com imagem, título e descrição.</td></tr>
+      <tr><td>LGPD</td><td class="antes">O aviso de cookies citava uma política de privacidade que não existia.</td><td class="depois">Política de privacidade publicada e aviso de cookies com Aceitar e Recusar.</td></tr>
+      <tr><td>Instagram</td><td class="antes">Sem link.</td><td class="depois">Link para @centroneurodiversooficial.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>O que ficou pronto</h2>
+  <p class="intro">Além do site, a medição e o atendimento ficaram montados para o dia em que o site for para o ar.</p>
+  <div class="grade">
+    <div class="box"><span class="tag">Site</span><h3>A história da Dra. Lidia</h3><p>Uma página só para ela: autista, mãe atípica, musicoterapeuta e especialista em ABA, há 20 anos na área. É o que nenhuma clínica concorrente tem a um clique.</p></div>
+    <div class="box"><span class="tag">Site</span><h3>Acessível de verdade</h3><p>Ficaram os recursos que o site antigo já tinha (modo escuro, alto contraste, fonte para dislexia e letra maior) e foram corrigidos os pontos que reprovavam no Google.</p></div>
+    <div class="box"><span class="tag">Site</span><h3>WhatsApp com mensagem pronta</h3><p>Os botões continuam escrevendo a mensagem certa para cada terapia e cada dúvida, e agora cada clique é medido.</p></div>
+    <div class="box"><span class="tag">Google</span><h3>Medição na conta da Kompila</h3><ul><li>Tag Manager e Google Analytics criados e instalados.</li><li>Arquivo de verificação do Search Console já no site.</li><li>Os números de visita aparecem direto no painel do CRM.</li></ul></div>
+    <div class="box"><span class="tag">CRM</span><h3>A tela da clínica</h3><ul><li>Marca, logo e cores do Centro.</li><li>Etapas da família: Novo, Acolhimento, Avaliação agendada, Plano apresentado e Em atendimento.</li><li>Painel com conversas, avaliações agendadas, sessões iniciadas, tempo de resposta e visitas no site.</li></ul></div>
+    <div class="box"><span class="tag">CRM</span><h3>WhatsApp da clínica</h3><p>Em Gestão &gt; Celulares, a clínica lê um QR com o celular do número e todas as conversas passam a aparecer no CRM. O celular continua funcionando normalmente. A assistente com IA fica desligada: quem responde é a equipe.</p></div>
+  </div>
+
+  <h2>O que falta</h2>
+  <ul class="falta">
+    <li><span class="k">01</span><div><b>Aprovação do site</b><span>Ver o site novo e pedir os ajustes. A Dra. Lidia confirma a página da história dela.</span></div></li>
+    <li><span class="k">02</span><div><b>Confirmar o horário</b><span>O perfil do Google diz das 9h às 18h e o site antigo dizia das 8h às 19h. O site novo está com 9h às 18h.</span></div></li>
+    <li><span class="k">03</span><div><b>Publicar no endereço oficial</b><span>Trocar o site antigo pelo novo na hospedagem de centroneurodiverso.com.br.</span></div></li>
+    <li><span class="k">04</span><div><b>Search Console e conversão</b><span>Depois de publicar: verificar o site no Search Console, enviar o mapa do site e marcar o clique no WhatsApp como conversão no Google Analytics.</span></div></li>
+    <li><span class="k">05</span><div><b>Ligar o WhatsApp no CRM</b><span>Ler o QR em Gestão &gt; Celulares com o celular da clínica.</span></div></li>
+  </ul>
+
+  <footer>Kompila · 06/12/2026 · Lighthouse 12 (celular e computador) · perfil do Google conferido no mesmo dia (5,0, 95 avaliações)</footer>
+</main>
+</body>
+</html>
