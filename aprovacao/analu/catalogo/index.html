@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espaço AnaLu · Catálogo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--bg2:#f6f1ea;--bege:#edd8bd;--ink:#141414;--mut:#5f5a54;--line:#e8e2d9;--acc:#8a6a45;--wa:#1faa59}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.disp{font-family:Italiana,Georgia,serif;font-weight:400}
+.box{max-width:1320px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);font-weight:500}
+
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .box{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:80px;gap:24px}
+.menu{display:flex;gap:30px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.menu a{text-decoration:none;color:var(--mut);transition:color .2s}
+.menu a:hover{color:var(--ink)}
+.logo{display:block;justify-self:center}
+.logo img{height:46px;width:auto}
+.top .dir{justify-self:end}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 28px;border-radius:0;font:500 13px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background .25s,color .25s,border-color .25s}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#000}
+.btn-line{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:#178f4a}
+.top .btn{height:44px;padding:0 18px;font-size:12px}
+.ic{width:18px;height:18px;flex:none}
+
+/* hero */
+.hero{position:relative;background:var(--bg2)}
+.hero .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;height:min(82vh,760px)}
+.hero figure{margin:0;overflow:hidden;position:relative}
+.hero figure img{width:100%;height:100%;object-fit:cover;object-position:center 18%;transform:scale(1.06);animation:respira 1.8s cubic-bezier(.2,.7,.2,1) forwards}
+.hero figure:nth-child(2) img{animation-delay:.12s}.hero figure:nth-child(3) img{animation-delay:.24s}
+@keyframes respira{to{transform:scale(1)}}
+.hero .sobre{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.7));color:#fff;text-align:center}
+.hero .sobre>div{text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hero .sobre .eyebrow{color:#fff;opacity:.9}
+.hero h1{font-family:Italiana,serif;font-weight:400;font-size:clamp(48px,6.4vw,104px);line-height:.95;margin:16px 0 18px;letter-spacing:.01em}
+.hero p{margin:0 auto 30px;max-width:520px;font-size:16px;line-height:1.7;font-weight:300}
+.hero .ctas{justify-content:center}
+.hero .btn-ink{background:#fff;color:var(--ink)}
+.hero .btn-ink:hover{background:var(--bege)}
+.hero .btn-line{border-color:#fff;color:#fff}
+.hero .btn-line:hover{background:#fff;color:var(--ink)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+
+.faixa{background:var(--bege);overflow:hidden;white-space:nowrap;padding:15px 0}
+.faixa .trilho{display:inline-flex;gap:56px;animation:corre 40s linear infinite;font-size:12px;letter-spacing:.26em;text-transform:uppercase;font-weight:500}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+section.blk{padding:96px 0}
+.tit{text-align:center;margin:0 auto 44px;max-width:640px}
+.tit h2{font-family:Italiana,serif;font-weight:400;font-size:clamp(40px,4.4vw,64px);line-height:1;margin:14px 0 14px}
+.tit p{margin:0;color:var(--mut);line-height:1.7;font-weight:300}
+
+/* lançamentos */
+.lanc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.lc{position:relative;overflow:hidden;cursor:pointer;background:var(--bg2);border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.lc img{width:100%;aspect-ratio:3/4.3;object-fit:cover;object-position:center 15%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.lc:hover img{transform:scale(1.05)}
+.lc .info{position:absolute;inset:auto 0 0 0;padding:80px 26px 26px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
+.lc .info b{display:block;font-family:Italiana,serif;font-weight:400;font-size:36px;line-height:1.05}
+.lc .info span{font-size:13px;letter-spacing:.06em;opacity:.92}
+.tag{position:absolute;top:14px;left:14px;background:#fff;color:var(--ink);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:7px 10px;font-weight:600}
+
+/* coleção */
+.filtros{position:sticky;top:80px;z-index:20;background:var(--bg);padding:14px 0;margin-bottom:34px;border-bottom:1px solid var(--line)}
+.filtros .lin{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;justify-content:center}
+.filtros .lin::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 20px;border:1px solid var(--line);background:transparent;font:500 12px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 22px}
+.pc{display:flex;flex-direction:column}
+.pc .foto{position:relative;display:block;border:0;padding:0;background:var(--bg2);cursor:pointer;overflow:hidden;aspect-ratio:2/3}
+.pc .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;transition:opacity .5s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.pc .foto img.b{opacity:0}
+.pc .foto:hover img.b{opacity:1}
+.pc .foto:hover img{transform:scale(1.03)}
+.pc .ver{position:absolute;left:12px;right:12px;bottom:12px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:0;transform:translateY(8px);transition:all .3s}
+.pc .foto:hover .ver{opacity:1;transform:none}
+.pc h3{font-family:Italiana,serif;font-weight:400;font-size:27px;margin:16px 0 4px;line-height:1.1}
+.pc .meta{font-size:13px;color:var(--mut);margin:0 0 16px;line-height:1.5;font-weight:300}
+.quero{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:1px solid var(--ink);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:all .2s}
+.quero:hover{background:var(--wa);border-color:var(--wa);color:#fff}
+.mais{display:flex;justify-content:center;margin-top:52px}
+
+/* como */
+.como{background:var(--bg2)}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.passo{background:#fff;padding:40px 34px;text-align:center}
+.passo .n{font-family:Italiana,serif;font-size:58px;line-height:1;color:var(--acc)}
+.passo h3{font-family:Italiana,serif;font-weight:400;font-size:30px;margin:14px 0 10px}
+.passo p{margin:0;color:var(--mut);line-height:1.7;font-weight:300}
+
+.final{text-align:center;padding:110px 0}
+.final h2{font-family:Italiana,serif;font-weight:400;font-size:clamp(42px,5vw,76px);line-height:1;margin:16px auto 20px;max-width:860px}
+.final p{color:var(--mut);margin:0 auto 34px;max-width:480px;line-height:1.7;font-weight:300}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:34px 0 46px;font-size:13px;color:var(--mut)}
+footer .box{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer img{height:30px;width:auto}
+footer a{text-decoration:none}
+
+.flut{position:fixed;right:22px;bottom:22px;z-index:40;width:60px;height:60px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(31,170,89,.35);transition:transform .2s}
+.flut:hover{transform:scale(1.06)}
+.flut svg{width:30px;height:30px}
+
+/* janela */
+.jan{position:fixed;inset:0;z-index:50;display:none}
+.jan.on{display:block}
+.jan .fundo{position:absolute;inset:0;background:rgba(20,20,20,.55);animation:aparece .25s}
+.jan .caixa{position:absolute;inset:40px;max-width:1100px;margin:0 auto;background:#fff;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);animation:sobe .35s cubic-bezier(.2,.7,.2,1)}
+.jan .gal{position:relative;background:var(--bg2);min-height:0}
+.jan .trilho{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.jan .trilho::-webkit-scrollbar{display:none}
+.jan .trilho img{flex:none;width:100%;height:100%;object-fit:cover;object-position:center 15%;scroll-snap-align:start}
+.jan .pts{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.jan .pts button{width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.jan .pts button::after{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.jan .pts button[aria-current="true"]::after{background:#fff;width:22px;border-radius:4px}
+.jan .seta{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.jan .seta.e{left:16px}.jan .seta.d{right:16px}
+.jan .txt{padding:60px 52px;overflow-y:auto;display:flex;flex-direction:column}
+.jan h2{font-family:Italiana,serif;font-weight:400;font-size:54px;line-height:1;margin:14px 0 12px}
+.jan .sub{color:var(--mut);font-size:16px;line-height:1.6;margin:0 0 30px;font-weight:300}
+.jan ul{list-style:none;margin:0 0 30px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:12px;font-size:14px;color:var(--mut)}
+.jan li{display:flex;gap:12px;align-items:flex-start}
+.jan li svg{flex:none;margin-top:1px;color:var(--acc)}
+.jan .btn-wa{height:58px;font-size:13px;width:100%}
+.jan .nota{font-size:12px;color:var(--mut);text-align:center;margin:14px 0 0}
+.fechar{position:absolute;top:16px;right:16px;z-index:3;width:48px;height:48px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@keyframes aparece{from{opacity:0}}
+@keyframes sobe{from{opacity:0;transform:translateY(24px)}}
+
+.rev{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rev.vis{opacity:1;transform:none}
+
+@media (max-width:1080px){
+ .grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .menu{gap:20px}
+}
+@media (max-width:760px){
+ .box{padding:0 16px}
+ .top .box{height:64px;grid-template-columns:auto 1fr auto}
+ .menu{display:none}
+ .logo{justify-self:start}
+ .logo img{height:36px}
+ .top .btn .txt-l{display:none}
+ .top .btn{width:44px;padding:0}
+ .hero .grid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;height:auto}
+ .hero figure:first-child{grid-column:1/3;aspect-ratio:4/5}
+ .hero figure{aspect-ratio:3/4}
+ .hero .sobre{position:relative;inset:auto;background:var(--ink);padding:40px 20px 44px}
+ .hero h1{font-size:52px}
+ .hero p{font-size:15px}
+ .hero .ctas .btn{flex:1 1 100%}
+ section.blk{padding:64px 0}
+ .tit{margin-bottom:30px}
+ .lanc{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;gap:10px;scrollbar-width:none}
+ .lanc::-webkit-scrollbar{display:none}
+ .lc{scroll-snap-align:start}
+ .lc .info b{font-size:30px}
+ .filtros{top:64px;margin:0 -16px 22px;padding:12px 16px}
+ .filtros .lin{justify-content:flex-start}
+ .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 10px}
+ .pc h3{font-size:22px;margin-top:12px}
+ .pc .meta{font-size:12px;margin-bottom:12px}
+ .pc .ver{display:none}
+ .quero{height:44px;font-size:11px;letter-spacing:.1em}
+ .passos{grid-template-columns:1fr;gap:10px}
+ .final{padding:76px 0}
+ .flut{right:16px;bottom:16px;width:58px;height:58px}
+ .jan .caixa{inset:0;display:block;overflow-y:auto}
+ .jan .gal{height:68vh}
+ .jan .seta{display:none}
+ .jan .txt{padding:28px 20px 40px}
+ .jan h2{font-size:42px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}.hero figure img{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="box">
+    <nav class="menu" aria-label="Seções">
+      <a href="#lancamentos">Lançamentos</a>
+      <a href="#colecao">Coleção</a>
+      <a href="#como-comprar">Como comprar</a>
+    </nav>
+    <a class="logo" href="#inicio" aria-label="Espaço AnaLu, início"><img src="img/logo.png" alt="AnaLu" width="96" height="46"></a>
+    <a class="btn btn-ink dir" aria-label="Falar com a Silvia no WhatsApp" data-wa="Olá! Vi o catálogo da AnaLu e quero comprar." href="#">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>
+      <span class="txt-l">WhatsApp</span>
+    </a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="grid">
+      <figure><img src="img/03a.jpg" alt="Conjunto Tamires vermelho" fetchpriority="high"></figure>
+      <figure><img src="img/15a.jpg" alt="Vestido Serena branco"></figure>
+      <figure><img src="img/01a.jpg" alt="Conjunto Samira"></figure>
+    </div>
+    <div class="sobre">
+      <div>
+        <div class="eyebrow">Espaço AnaLu · Moda boutique</div>
+        <h1>Elegância para o seu dia a dia</h1>
+        <p>Conjuntos, vestidos e alfaiataria feitos em São Paulo. Escolha a peça e fale com a Silvia pelo WhatsApp.</p>
+        <div class="ctas">
+          <a class="btn btn-ink" href="#colecao">Ver a coleção</a>
+          <a class="btn btn-line" data-wa="Olá! Vi o catálogo da AnaLu e quero comprar." href="#">Falar com a Silvia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa" aria-hidden="true"><div class="trilho">
+    <span>Enviamos para todo o Brasil</span><span>Pix ou cartão</span><span>Motoboy em São Paulo</span><span>Fotos e vídeos pelo WhatsApp</span><span>Novidades toda semana</span>
+    <span>Enviamos para todo o Brasil</span><span>Pix ou cartão</span><span>Motoboy em São Paulo</span><span>Fotos e vídeos pelo WhatsApp</span><span>Novidades toda semana</span>
+  </div></div>
+
+  <section class="blk" id="lancamentos">
+    <div class="box">
+      <div class="tit rev">
+        <div class="eyebrow">Acabou de chegar</div>
+        <h2>Lançamentos</h2>
+        <p>As novidades da semana. Toque para ver as fotos e pedir.</p>
+      </div>
+      <div class="lanc" id="lanc"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="colecao" style="padding-top:0">
+    <div class="box">
+      <div class="tit rev">
+        <div class="eyebrow">Catálogo</div>
+        <h2>Coleção</h2>
+        <p>Tamanho, cor e disponibilidade a Silvia confirma na hora, com vídeo da peça.</p>
+      </div>
+      <div class="filtros"><div class="lin" id="filtros" role="group" aria-label="Filtrar por tipo"></div></div>
+      <div class="grade" id="grade"></div>
+      <div class="mais" id="mais-box"><button class="btn btn-line" type="button" id="mais">Ver mais peças</button></div>
+    </div>
+  </section>
+
+  <section class="blk como" id="como-comprar">
+    <div class="box">
+      <div class="tit rev">
+        <div class="eyebrow">Simples assim</div>
+        <h2>Como comprar</h2>
+      </div>
+      <div class="passos">
+        <div class="passo rev"><div class="n">1</div><h3>Escolha a peça</h3><p>Toque em "Quero essa" na peça que você gostou.</p></div>
+        <div class="passo rev"><div class="n">2</div><h3>Fale com a Silvia</h3><p>O WhatsApp já abre com o nome da peça. Ela confirma tamanho e cor e manda vídeo.</p></div>
+        <div class="passo rev"><div class="n">3</div><h3>Receba em casa</h3><p>Pagamento no Pix ou cartão. Enviamos pelo correio para todo o Brasil e por motoboy em São Paulo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="box rev">
+      <div class="eyebrow">Espaço AnaLu</div>
+      <h2>Viu uma peça no Instagram?</h2>
+      <p>Manda o print pra Silvia que ela te responde com tamanho, cor e vídeo.</p>
+      <div class="ctas">
+        <a class="btn btn-wa" data-wa="Olá! Vi uma peça da AnaLu e quero saber mais." href="#">Chamar no WhatsApp</a>
+        <a class="btn btn-line" href="https://www.instagram.com/espacoanalu/" target="_blank" rel="noopener">Ver o Instagram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="box">
+    <img src="img/logo.png" alt="AnaLu" width="63" height="30">
+    <span>Espaço AnaLu · Moda feminina · São Paulo</span>
+    <a href="https://www.instagram.com/espacoanalu/" target="_blank" rel="noopener">@espacoanalu</a>
+  </div>
+</footer>
+
+<a class="flut" data-wa="Olá! Vi o catálogo da AnaLu e quero comprar." href="#" aria-label="Falar com a Silvia no WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>
+</a>
+
+<div class="jan" id="jan" role="dialog" aria-modal="true" aria-labelledby="jan-nome">
+  <div class="fundo" data-fecha></div>
+  <div class="caixa">
+    <button class="fechar" data-fecha aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="gal">
+      <div class="trilho" id="jan-trilho"></div>
+      <button class="seta e" id="jan-e" aria-label="Foto anterior"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="seta d" id="jan-d" aria-label="Próxima foto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="pts" id="jan-pts"></div>
+    </div>
+    <div class="txt">
+      <div class="eyebrow" id="jan-tipo"></div>
+      <h2 id="jan-nome"></h2>
+      <p class="sub" id="jan-sub"></p>
+      <ul>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Tamanho e cor a Silvia confirma na hora</li>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Vídeo da peça pelo WhatsApp</li>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Pix ou cartão · envio para todo o Brasil</li>
+      </ul>
+      <a class="btn btn-wa" id="jan-wa" href="#" target="_blank" rel="noopener">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>
+        Quero essa peça
+      </a>
+      <p class="nota">Atendimento com a Silvia pelo WhatsApp</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const FONE='5511976582728';
+const wa=t=>'https://wa.me/'+FONE+'?text='+encodeURIComponent(t);
+// [código das fotos, nome, tipo, descrição, lançamento]
+const L=[
+ ['04','Conjunto Sabrina','Conjuntos','Cropped e short',1],
+ ['12','Casaco Sofia','Casacos','Casaco estampado',1],
+ ['13','Conjunto Jordana','Conjuntos','Blusa e calça',1],
+ ['00','Conjunto Roseli','Conjuntos','Blusa manga morcego com zíper e calça reta com bolso'],
+ ['01','Conjunto Samira','Conjuntos','Colete e calça'],
+ ['03','Conjunto Tamires','Conjuntos','Alfaiataria nas cores da estação'],
+ ['29','Conjunto Melissa','Conjuntos','Colete e calça de linho'],
+ ['15','Vestido Serena','Vestidos','Longo, delicado e elegante'],
+ ['43','Vestido Soraya','Vestidos','Midi de festa, decote em tule e manga longa'],
+ ['02','Conjunto Nayara','Conjuntos','Cropped e short'],
+ ['07','Conjunto Rosana','Conjuntos','Regata alça larga e calça pantalona'],
+ ['05','Vestido Elizabeth','Vestidos','Midi canelado de manga longa'],
+ ['16','Vestido Andressa','Vestidos','Para brilhar com elegância'],
+ ['31','Macacão Rebeca','Macacões','Tomara que caia'],
+ ['08','Conjunto Natália','Conjuntos','Peças coordenadas'],
+ ['09','Conjunto Monique','Conjuntos','Jaqueta e calça em ponto roma'],
+ ['10','Conjunto Renata','Conjuntos','Blusa cropped e calça pantalona'],
+ ['11','Conjunto Monise','Conjuntos','Blusa cropped e calça'],
+ ['14','Conjunto Mariana','Conjuntos','Moletom confortável'],
+ ['32','Conjunto Vivian','Conjuntos','Blusa ombro único e calça pantalona'],
+ ['35','Conjunto Cássia','Conjuntos','Cropped transpassado e calça de linho'],
+ ['42','Conjunto Lara','Conjuntos','Blazer e calça em ponto roma'],
+ ['53','Conjunto Antonela','Conjuntos','Casaco e calça de linho rústico'],
+ ['56','Conjunto Lígia','Conjuntos','Atoalhado de 3 peças: casaco, regata e calça'],
+ ['60','Conjunto Jéssica','Conjuntos','Peças coordenadas'],
+ ['54','Conjunto Blazer e Short','Festa','Paetê com brilho'],
+ ['22','Vestido Talita','Vestidos','Midi com zíper'],
+ ['23','Vestido Pietra','Vestidos','Midi canelado'],
+ ['38','Vestido Eloisa','Vestidos','Longo com faixa'],
+ ['39','Vestido Cléo','Vestidos','Chemise'],
+ ['45','Vestido Kiara','Festa','Paetê curto de alça fina'],
+ ['50','Vestido Leandra','Vestidos','Midi de alça fina, festa e formatura'],
+ ['59','Vestido Valquíria','Vestidos','Longo'],
+ ['30','Macacão Longo','Macacões','Zíper lateral e alça larga'],
+ ['33','Macacão Kéfera','Macacões','Manga curta e calça pantalona'],
+ ['41','Macacão Vanessa','Macacões','Longo pantalona com bojo'],
+ ['46','Macacão Marília','Macacões','Calça pantalona com zíper'],
+ ['52','Macacão Elisa','Macacões','Longo com calça pantalona'],
+ ['06','Camisão Priscila','Blusas','Chemise de manga longa'],
+ ['40','Camisa Geórgia','Blusas','Social feminina'],
+ ['55','Blusa Silvia','Blusas','Segunda pele de tule'],
+ ['21','Regata Camila','Festa','Paetê de alça fina'],
+ ['51','Cropped Isabela','Festa','Paetê'],
+ ['20','Calça Joyce','Festa','Pantalona de paetê'],
+ ['24','Saia Bárbara','Festa','Longa de paetê com fenda'],
+ ['47','Saia Carla','Festa','Paetê brilhante'],
+ ['58','Blazer Joyce','Festa','Paetê'],
+ ['44','Blazer Antonela','Casacos','Linho rústico'],
+ ['48','Blazer Mayra','Casacos','Blazer max'],
+ ['17','Jaqueta Valéria','Casacos','Jeans']
+];
+const TEM_B=new Set('00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 20 21 22 23 24 29 30 31 32 33 35 38 39 40 41 43 44 45 46 47 48 50 51 52 53 54 55 56 58 59 60'.split(' '));
+const P=L.map(([c,nome,tipo,sub,lanc])=>({id:c,nome,tipo,sub,lanc:!!lanc,fotos:TEM_B.has(c)?[c+'a',c+'b']:[c+'a']}));
+const art=n=>/^(Calça|Saia|Blusa|Camisa|Regata|Jaqueta)/.test(n)?'a':'o';
+const frase=p=>'Olá! Vi no catálogo da AnaLu e quero '+art(p.nome)+' '+p.nome+'.';
+const ico='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>';
+
+document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+
+document.getElementById('lanc').innerHTML=P.filter(p=>p.lanc).map(p=>`
+ <button class="lc rev" data-abre="${p.id}" type="button">
+  <img src="img/m/${p.fotos[0]}.jpg" alt="${p.nome}" loading="lazy">
+  <span class="tag">Lançamento</span>
+  <span class="info"><b>${p.nome}</b><span>${p.sub}</span></span>
+ </button>`).join('');
+
+const tipos=['Todos','Conjuntos','Vestidos','Macacões','Blusas','Festa','Casacos'];
+let filtro='Todos',limite=16;
+const fEl=document.getElementById('filtros'),gEl=document.getElementById('grade'),maisBox=document.getElementById('mais-box');
+function desenhaFiltros(){fEl.innerHTML=tipos.map(t=>`<button class="chip" type="button" aria-pressed="${t===filtro}" data-f="${t}">${t}</button>`).join('')}
+fEl.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;limite=16;desenhaFiltros();desenhaGrade()});
+function desenhaGrade(){
+ const lista=P.filter(p=>filtro==='Todos'||p.tipo===filtro);
+ gEl.innerHTML=lista.slice(0,limite).map(p=>`
+ <article class="pc">
+  <button class="foto" type="button" data-abre="${p.id}" aria-label="Ver fotos: ${p.nome}">
+   <img src="img/m/${p.fotos[0]}.jpg" alt="${p.nome}" loading="lazy">
+   ${p.fotos[1]?`<img class="b" src="img/m/${p.fotos[1]}.jpg" alt="" loading="lazy">`:''}
+   ${p.lanc?'<span class="tag">Lançamento</span>':''}
+   <span class="ver">Ver fotos</span>
+  </button>
+  <h3>${p.nome}</h3>
+  <p class="meta">${p.sub}</p>
+  <a class="quero" href="${wa(frase(p))}" target="_blank" rel="noopener">${ico}Quero essa</a>
+ </article>`).join('');
+ maisBox.hidden=lista.length<=limite;
+}
+document.getElementById('mais').onclick=()=>{limite+=16;desenhaGrade()};
+desenhaFiltros();desenhaGrade();
+
+const jan=document.getElementById('jan'),tr=document.getElementById('jan-trilho'),pts=document.getElementById('jan-pts');
+let ultimoFoco=null;
+function abre(id){
+ const p=P.find(x=>x.id===id);if(!p)return;
+ ultimoFoco=document.activeElement;
+ tr.innerHTML=p.fotos.map(f=>`<img src="img/${f}.jpg" alt="${p.nome}">`).join('');
+ pts.innerHTML=p.fotos.length>1?p.fotos.map((f,i)=>`<button type="button" aria-label="Foto ${i+1}" aria-current="${i===0}" data-i="${i}"></button>`).join(''):'';
+ document.getElementById('jan-e').hidden=document.getElementById('jan-d').hidden=p.fotos.length<2;
+ document.getElementById('jan-tipo').textContent=p.lanc?'Lançamento':p.tipo;
+ document.getElementById('jan-nome').textContent=p.nome;
+ document.getElementById('jan-sub').textContent=p.sub;
+ document.getElementById('jan-wa').href=wa(frase(p));
+ jan.classList.add('on');document.body.style.overflow='hidden';tr.scrollLeft=0;
+ jan.querySelector('.fechar').focus();
+}
+function fecha(){jan.classList.remove('on');document.body.style.overflow='';ultimoFoco&&ultimoFoco.focus()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-abre]');if(a){abre(a.dataset.abre);return}if(e.target.closest('[data-fecha]'))fecha()});
+jan.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+const vai=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:'smooth'});
+document.getElementById('jan-e').onclick=()=>vai(-1);
+document.getElementById('jan-d').onclick=()=>vai(1);
+pts.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)tr.scrollTo({left:b.dataset.i*tr.clientWidth,behavior:'smooth'})});
+tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);pts.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i))},{passive:true});
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rev').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
