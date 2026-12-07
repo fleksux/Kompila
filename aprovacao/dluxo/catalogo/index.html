@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo D'Luxo Modas · atacado</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#f3efe6;font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 0 40px}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+header{padding:40px 24px 28px;text-align:center;border-bottom:1px solid #2a2a2a}
+.marca{color:#c9a24a;letter-spacing:6px;font-size:12px;text-transform:uppercase;font-weight:600}
+h1{font-weight:500;font-size:40px;line-height:1.05;margin:14px 0 10px}
+h1 em{color:#e7cf8f}
+.sub{margin:0 auto;max-width:300px;color:#a59d8c;font-size:15px;line-height:1.5}
+.selos{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.selos span{border:1px solid #3a3326;color:#e7cf8f;border-radius:999px;padding:7px 12px;font-size:12px}
+.lanc{margin:24px 16px 0;border:1px solid #c9a24a;border-radius:14px;padding:18px 18px 20px;background:#15120b}
+.rot{color:#c9a24a;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+.lanc h2{font-weight:600;font-size:28px;margin:6px 0 4px}
+.muted{color:#a59d8c}
+.lanc p{margin:0 0 14px;font-size:14px;line-height:1.5}
+.btn-out{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border-radius:999px;border:1px solid #c9a24a;color:#e7cf8f;text-decoration:none;font-size:15px;font-weight:600}
+nav{display:flex;gap:8px;padding:28px 16px 8px;flex-wrap:wrap}
+nav button{height:44px;padding:0 16px;border-radius:999px;font:500 14px Inter,sans-serif;cursor:pointer;background:transparent;color:#f3efe6;border:1px solid #3a3a3a}
+nav button[aria-pressed="true"]{background:#c9a24a;color:#0b0b0b;border-color:#c9a24a}
+.lista{display:flex;flex-direction:column;gap:22px;padding:14px 16px 0}
+article{background:#161616;border-radius:16px;overflow:hidden}
+.foto{position:relative}
+.foto img{display:block;width:100%;height:460px;object-fit:cover;object-position:top}
+.selo{position:absolute;top:14px;left:14px;background:#c9a24a;color:#0b0b0b;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px}
+.info{padding:18px 18px 20px}
+.info h3{font-weight:600;font-size:26px;margin:0 0 4px}
+.info .tec{margin:0 0 12px;font-size:14px}
+.ficha{display:grid;grid-template-columns:78px minmax(0,1fr);row-gap:6px;font-size:14px;margin:0 0 18px}
+.ficha dt{color:#a59d8c}.ficha dd{margin:0}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:999px;background:#25d366;color:#0b0b0b;text-decoration:none;font-weight:600;font-size:16px}
+footer{margin:32px 16px 0;padding:22px 18px;border-top:1px solid #2a2a2a;text-align:center}
+footer p{margin:0 0 14px;font-size:14px;line-height:1.5}
+.btn-wa-out{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:999px;border:1px solid #25d366;color:#f3efe6;text-decoration:none;font-weight:600;font-size:15px}
+.peq{margin:18px 0 0!important;font-size:12px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">D'Luxo Modas</div>
+    <h1 class="serif">Catálogo <em>atacado</em></h1>
+    <p class="sub">Fabricante de moda feminina no Brás. Escolha a peça e fale direto com a Monica.</p>
+    <div class="selos"><span>A partir de 6 peças variadas</span><span>Ônibus, motoboy e correio</span></div>
+  </header>
+
+  <section class="lanc">
+    <div class="rot">Lançamento</div>
+    <h2 class="serif">Vestido Luara</h2>
+    <p class="muted">Malha fluity · P M G · preto, marrom e vermelho. Disponível a partir de terça.</p>
+    <a class="btn-out" data-peca="reservar o Vestido Luara" href="#">Quero reservar</a>
+  </section>
+
+  <nav aria-label="Filtrar peças">
+    <button type="button" data-f="Todos" aria-pressed="true">Todos</button>
+    <button type="button" data-f="Vestidos" aria-pressed="false">Vestidos</button>
+    <button type="button" data-f="Conjuntos" aria-pressed="false">Conjuntos</button>
+    <button type="button" data-f="Blusas" aria-pressed="false">Blusas</button>
+  </nav>
+
+  <div class="lista">
+    <article data-cat="Vestidos">
+      <div class="foto"><img src="img/andressa.jpg" alt="Vestido Andressa" loading="lazy"><span class="selo">Promoção da semana</span></div>
+      <div class="info"><h3 class="serif">Vestido Andressa</h3><p class="tec muted">Lurex forrado</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>P M G</dd><dt>Cores</dt><dd>Cor da foto</dd></dl>
+        <a class="wa" data-peca="o Vestido Andressa" href="#">Quero essa</a></div>
+    </article>
+    <article data-cat="Vestidos">
+      <div class="foto"><img src="img/bruna.jpg" alt="Vestido Bruna" loading="lazy"></div>
+      <div class="info"><h3 class="serif">Vestido Bruna</h3><p class="tec muted">Malha fluity forrada</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>P M G</dd><dt>Cores</dt><dd>Marrom, preto e vermelho</dd></dl>
+        <a class="wa" data-peca="o Vestido Bruna" href="#">Quero essa</a></div>
+    </article>
+    <article data-cat="Conjuntos">
+      <div class="foto"><img src="img/serena.jpg" alt="Conjunto Serena" loading="lazy"></div>
+      <div class="info"><h3 class="serif">Conjunto Serena</h3><p class="tec muted">Lesie forrado</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>P M G</dd><dt>Cores</dt><dd>Branco</dd></dl>
+        <a class="wa" data-peca="o Conjunto Serena" href="#">Quero essa</a></div>
+    </article>
+    <article data-cat="Vestidos">
+      <div class="foto"><img src="img/stella.jpg" alt="Vestido Stella" loading="lazy"></div>
+      <div class="info"><h3 class="serif">Vestido Stella</h3><p class="tec muted">Crepe mia, forro duplo</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>P M G</dd><dt>Cores</dt><dd>Nude, vermelho, branco e preto</dd></dl>
+        <a class="wa" data-peca="o Vestido Stella" href="#">Quero essa</a></div>
+    </article>
+    <article data-cat="Conjuntos">
+      <div class="foto"><img src="img/roseli.jpg" alt="Conjunto Roseli" loading="lazy"></div>
+      <div class="info"><h3 class="serif">Conjunto Roseli</h3><p class="tec muted">Tweed</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>PP ao GG</dd><dt>Cores</dt><dd>Preto, off, cru, verde, vermelho e azul claro</dd></dl>
+        <a class="wa" data-peca="o Conjunto Roseli" href="#">Quero essa</a></div>
+    </article>
+    <article data-cat="Blusas">
+      <div class="foto"><img src="img/blusa.jpg" alt="Blusa Laço" loading="lazy"></div>
+      <div class="info"><h3 class="serif">Blusa Laço</h3><p class="tec muted">Crepe mia</p>
+        <dl class="ficha"><dt>Tamanhos</dt><dd>P ao GG</dd><dt>Cores</dt><dd>Branca, nude e preta</dd></dl>
+        <a class="wa" data-peca="a Blusa Laço" href="#">Quero essa</a></div>
+    </article>
+  </div>
+
+  <footer>
+    <p class="muted">Não achou o que procura? A Monica manda foto e vídeo de tudo.</p>
+    <a class="btn-wa-out" data-geral href="#">Falar com a Monica</a>
+    <p class="peq muted">@dluxomodas_ · Brás, São Paulo</p>
+  </footer>
+</div>
+<script>
+const WA='https://wa.me/5511963255678?text=';
+document.querySelectorAll('[data-peca]').forEach(a=>{
+  const p=a.dataset.peca;
+  const t=p.startsWith('reservar')?'Olá! Quero '+p+'.':'Olá! Vi no catálogo e quero '+p+'.';
+  a.href=WA+encodeURIComponent(t);a.target='_blank';a.rel='noopener';
+});
+document.querySelectorAll('[data-geral]').forEach(a=>{a.href=WA+encodeURIComponent('Olá! Vi o catálogo e quero ver mais peças.');a.target='_blank';a.rel='noopener';});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  const f=b.dataset.f;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('article').forEach(a=>{a.hidden=!(f==='Todos'||a.dataset.cat===f)});
+}));
+</script>
+</body>
+</html>
