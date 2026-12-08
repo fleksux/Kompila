@@ -1,6 +1,7 @@
 // Sistema Coleve · clientes (área interna): lista de empresas e a ficha de cada uma
 import { banco, quemSou } from '../conexao.js?v=2';
 import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=3';
+import { consultaCnpj } from '../cnpj.js?v=1';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -66,12 +67,9 @@ async function buscaCnpj(px) {
   const d = soDig($(`${px}-cnpj`).value);
   msg.className = 'cnpj-msg';
   if (d.length !== 14 || !cnpjOk(d)) { msg.classList.add('is-erro'); msg.textContent = 'Digite um CNPJ válido para buscar.'; return $(`${px}-cnpj`).focus(); }
-  btn.disabled = true; msg.textContent = 'Buscando na Receita (BrasilAPI)…';
+  btn.disabled = true; msg.textContent = 'Buscando na Receita…';
   try {
-    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${d}`);
-    if (r.status === 404) throw new Error('CNPJ não encontrado na Receita.');
-    if (!r.ok) throw new Error('A consulta não respondeu agora. Tente de novo em instantes.');
-    const j = await r.json();
+    const j = await consultaCnpj(d);
     const poe = (k, v) => { if (v != null && String(v).trim() !== '') $(`${px}-${k}`).value = String(v).trim(); };
     poe('razao', j.razao_social);
     poe('fantasia', j.nome_fantasia ? titulo(j.nome_fantasia) : '');

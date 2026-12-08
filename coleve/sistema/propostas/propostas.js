@@ -2,6 +2,7 @@
 // Funil: reunião comercial -> proposta -> aceite -> contrato (Autentique) -> cliente + onboarding.
 // A tela só pergunta e mostra: plano, motivo, desconto e preço saem do banco (gatilho proposta_calcula).
 import { banco, quemSou, raiz } from '../conexao.js?v=2';
+import { consultaCnpj } from '../cnpj.js?v=1';
 import { barrasDeitadas } from '../graficos.js?v=4';
 import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=5';
 
@@ -291,9 +292,7 @@ $('cnpj').addEventListener('input', async () => {
   if (!cnpjOk(c)) { $('cnpj-dica').textContent = 'CNPJ inválido: confira os números.'; return; }
   $('cnpj-dica').textContent = 'Buscando…';
   try {
-    const r = await fetch('https://brasilapi.com.br/api/cnpj/v1/' + c);
-    if (!r.ok) throw 0;
-    const d = await r.json();
+    const d = await consultaCnpj(c);
     const poe = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
     poe('razao_social', d.razao_social); poe('nome_fantasia', d.nome_fantasia ? d.nome_fantasia.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : '');
     poe('municipio', d.municipio ? d.municipio.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : ''); poe('uf', d.uf);
