@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
-<link rel="stylesheet" href="paralegal.css?v=1">
+<link rel="stylesheet" href="paralegal.css?v=2">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -167,6 +167,13 @@
         </div>
       </section>
 
+      <section class="tf-sec" id="d-soc-sec" hidden>
+        <h3>Sócios <span id="d-soc-conta"></span></h3>
+        <p class="pl-falta" id="d-soc-aviso" hidden></p>
+        <ul class="pl-socios" id="d-socios"></ul>
+        <button type="button" class="ui-btn" id="d-soc-novo">+ Adicionar sócio</button>
+      </section>
+
       <section class="tf-sec">
         <h3>Etapas <span id="d-et-conta"></span></h3>
         <ol class="pl-etapas" id="d-etapas"></ol>
@@ -192,7 +199,7 @@
   </aside>
 </div>
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="paralegal.js?v=1"></script>
+<script type="module" src="paralegal.js?v=2"></script>
 <script type="module" src="../chat-canto.js?v=9"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

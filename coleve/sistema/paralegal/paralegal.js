@@ -80,7 +80,7 @@ let visao = lembra('visao', 'andamento');
 let vista = lembra('vista', 'quadro');
 let ind = null;
 let procs = [], tempos = [];
-let aberto = null, abertoEt = [], abertoDocs = [], abertoMov = [];
+let aberto = null, abertoEt = [], abertoDocs = [], abertoMov = [], abertoSoc = [];
 
 async function carrega() {
   const [{ data, error }, { data: tp }] = await Promise.all([
@@ -382,12 +382,13 @@ async function recarregaGaveta() {
     banco.from('paralegal_processo_etapa').select('*').eq('processo_id', id),
     banco.from('paralegal_doc_item').select('*').eq('processo_id', id).order('grupo').order('ordem').order('nome'),
     banco.from('paralegal_movimento').select('*').eq('processo_id', id).order('criado_em', { ascending: false }).order('id', { ascending: false }),
-    banco.rpc('paralegal_falta_concluir', { p_processo: id })
-  ]);
+    banco.rpc('paralegal_falta_concluir', { p_processo: id }),
+    banco.from('paralegal_socio').select('*').eq('processo_id', id).order('ordem').order('criado_em')
+  ]).then(([a, b, c, d, so]) => { abertoSoc = so.data || []; return [a, b, c, d]; });
   if (aberto?.id !== id) return;
   const p = procs.find(x => x.id === id); if (p) aberto = p;
   abertoEt = et || []; abertoDocs = ds || []; abertoMov = mv || [];
-  desenhaCabecalho(); desenhaProps(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs();
+  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs();
   const f = falta || [];
   $('d-falta').hidden = aberto.situacao !== 'andamento' || !f.length || !['entrega'].includes(aberto.etapa_papel);
   $('d-falta').innerHTML = '<b>Falta para concluir:</b> ' + f.map(esc).join(' · ');
@@ -415,6 +416,8 @@ function desenhaCabecalho() {
 // propriedades do card (Doc §4)
 const CAMPOS = [
   ['empresa_id', 'Empresa', 'emp'], ['razao_social', 'Razão social', 'txt'], ['cnpj', 'CNPJ', 'txt'], ['tipo_juridico', 'Tipo jurídico', 'tj'],
+  ['nome_fantasia', 'Nome fantasia', 'txt', 'abertura'], ['porte', 'Porte', 'porte', 'abertura'], ['atuacao', 'Atuação', 'atu', 'abertura'],
+  ['capital_social', 'Capital social (R$)', 'din', 'abertura'], ['descricao_atividades', 'Atividades', 'area', 'abertura'],
   ['natureza_desc', 'Natureza', 'txt'], ['municipio', 'Município', 'txt'], ['uf', 'UF', 'uf'], ['orgaos', 'Órgãos', 'txt'],
   ['responsavel_id', 'Responsável', 'pes'], ['executor_id', 'Executor', 'pes'], ['aberto_em', 'Aberto em', 'data'], ['prioridade', 'Prioridade', 'pr'],
   ['prazo_interno', 'Prazo interno', 'data'], ['prazo_externo', 'Prazo externo', 'data'], ['prazo_externo_validado', 'Externo validado', 'chk'],
@@ -430,6 +433,9 @@ function campoHTML([col, rot, tp]) {
   else if (tp === 'pes') ctl = `<select class="ui-in" data-col="${col}">${opts(equipe.map(p => [p.id, p.nome]), 'Ninguém')}</select>`;
   else if (tp === 'pr') ctl = `<select class="ui-in" data-col="${col}">${opts(Object.entries(PRIO), 'Sem')}</select>`;
   else if (tp === 'prot') ctl = `<select class="ui-in" data-col="${col}">${Object.entries(PROTOCOLO).map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  else if (tp === 'porte') ctl = `<select class="ui-in" data-col="${col}">${opts([['ME', 'ME'], ['EPP', 'EPP']], 'A definir')}</select>`;
+  else if (tp === 'atu') ctl = `<select class="ui-in" data-col="${col}">${opts([['fisica', 'Física (tem endereço de atendimento)'], ['digital', 'Somente digital']], 'A definir')}</select>`;
+  else if (tp === 'din') ctl = `<input class="ui-in" type="number" min="0" step="0.01" data-col="${col}" value="${esc(v ?? '')}" placeholder="0,00">`;
   else if (tp === 'data') ctl = `<input class="ui-in" type="date" data-col="${col}" value="${esc(v ? String(v).slice(0, 10) : '')}">`;
   else if (tp === 'chk') ctl = `<label class="tf-chk"><input type="checkbox" data-col="${col}"${v ? ' checked' : ''}> sim</label>`;
   else if (tp === 'area') ctl = `<textarea class="ui-in" rows="1" data-col="${col}">${esc(v)}</textarea>`;
@@ -441,7 +447,7 @@ function desenhaProps() {
   const p = aberto; if (!p) return;
   const ativo = document.activeElement?.dataset?.col;
   if (ativo && $('d-props').contains(document.activeElement)) return;   // não apaga o que a pessoa está digitando
-  $('d-props').innerHTML = CAMPOS.map(campoHTML).join('');
+  $('d-props').innerHTML = CAMPOS.filter(c => !c[3] || c[3] === p.tipo).map(campoHTML).join('');
   const usa = TIPO[p.tipo]?.usa_natureza;
   $('d-nat-box').hidden = !usa;
   if (usa) $('d-nat').innerHTML = NATS.map(n => `<label><input type="checkbox" value="${n.codigo}"${(p.naturezas || []).includes(n.codigo) ? ' checked' : ''}${p.situacao !== 'andamento' ? ' disabled' : ''}> ${esc(n.nome)}</label>`).join('');
@@ -453,6 +459,7 @@ $('d-props').addEventListener('change', async e => {
   if (v === '') v = null;
   if (col === 'prioridade' && v) v = +v;
   if (col === 'uf' && v) v = v.toUpperCase();
+  if (col === 'capital_social' && v != null) v = Number(String(v).replace(',', '.'));
   const mud = { [col]: v };
   if (col === 'empresa_id' && v) {
     const em = emps.find(x => x.id === v);
@@ -668,3 +675,73 @@ await carrega();
 document.body.classList.remove('carregando');
 const hash = location.hash.slice(1);
 if (hash && procs.some(p => p.id === hash)) abre(hash);
+
+// sócios (lista "Documentos para abertura de empresa" da Coleve, 08/12/2026). Senha do gov.br não entra aqui.
+const EST_CIVIL = [['solteiro', 'Solteiro(a)'], ['casado', 'Casado(a)'], ['uniao_estavel', 'União estável'], ['divorciado', 'Divorciado(a)'], ['separado', 'Separado(a)'], ['viuvo', 'Viúvo(a)']];
+const REGIME_BENS = [['comunhao_parcial', 'Comunhão parcial'], ['comunhao_universal', 'Comunhão universal'], ['separacao_total', 'Separação total'], ['participacao_aquestos', 'Participação final nos aquestos']];
+const SOC_CAMPOS = [
+  ['nome', 'Nome', 'txt'], ['cpf', 'CPF', 'txt'], ['rg', 'RG', 'txt'], ['rg_digito', 'Dígito do RG', 'txt'],
+  ['estado_civil', 'Estado civil', 'ec'], ['regime_bens', 'Regime de bens', 'rb'], ['municipio_nascimento', 'Nasceu em (município)', 'txt'],
+  ['email', 'E-mail', 'mail'], ['telefone', 'Telefone', 'tel'], ['percentual', '% das quotas', 'pct'],
+  ['responsavel_legal', 'Responsável legal', 'chk'], ['administrador', 'Administra a sociedade', 'chk']
+];
+function socioHTML(so, i) {
+  const casado = ['casado', 'uniao_estavel'].includes(so.estado_civil);
+  const ctl = ([c, rot, tp]) => {
+    const v = so[c];
+    const sel = (lista, vazio) => `<select class="ui-in" data-sc="${c}"><option value="">${vazio}</option>${lista.map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+    let h;
+    if (tp === 'ec') h = sel(EST_CIVIL, 'A definir');
+    else if (tp === 'rb') { if (!casado) return ''; h = sel(REGIME_BENS, 'A definir'); }
+    else if (tp === 'chk') h = `<label class="tf-chk"><input type="checkbox" data-sc="${c}"${v ? ' checked' : ''}> sim</label>`;
+    else if (tp === 'pct') h = `<input class="ui-in" type="number" min="0" max="100" step="0.01" data-sc="${c}" value="${esc(v ?? '')}">`;
+    else h = `<input class="ui-in" data-sc="${c}" value="${esc(v)}"${tp === 'mail' ? ' type="email"' : tp === 'tel' ? ' type="tel"' : ''}>`;
+    return `<div><dt>${rot}</dt><dd>${h}</dd></div>`;
+  };
+  return `<li class="pl-socio" data-soc="${so.id}"><p class="pl-socio__t"><b>Sócio ${i + 1}</b><button type="button" class="ui-btn" data-soc-tira>Remover</button></p><dl class="tf-props">${SOC_CAMPOS.map(ctl).join('')}</dl></li>`;
+}
+function desenhaSocios() {
+  const p = aberto; if (!p) return;
+  const usa = ['abertura', 'alteracao'].includes(p.tipo);
+  $('d-soc-sec').hidden = !usa; if (!usa) return;
+  if ($('d-socios').contains(document.activeElement) && document.activeElement.dataset?.sc) return;
+  const soma = abertoSoc.reduce((t, x) => t + Number(x.percentual || 0), 0);
+  const varios = abertoSoc.length > 1;
+  const avisos = [];
+  if (abertoSoc.length && soma && Math.abs(soma - 100) > 0.01) avisos.push(`As quotas somam ${soma.toLocaleString('pt-BR')}%, não 100%.`);
+  if (varios && !abertoSoc.some(x => x.responsavel_legal)) avisos.push('Mais de um sócio: marque quem é o responsável legal.');
+  if (varios && !abertoSoc.some(x => x.administrador)) avisos.push('Mais de um sócio: marque quem administra a sociedade.');
+  $('d-soc-conta').textContent = abertoSoc.length ? `${abertoSoc.length}` : '';
+  $('d-soc-aviso').hidden = !avisos.length; $('d-soc-aviso').textContent = avisos.join(' ');
+  $('d-socios').innerHTML = abertoSoc.map(socioHTML).join('') || '<li class="pl-socio-vazio">Nenhum sócio ainda.</li>';
+  $('d-soc-novo').hidden = p.situacao !== 'andamento';
+}
+$('d-soc-novo').addEventListener('click', async () => {
+  if (!aberto) return;
+  const { data, error } = await banco.from('paralegal_socio').insert({ processo_id: aberto.id, nome: `Sócio ${abertoSoc.length + 1}`, ordem: abertoSoc.length }).select('*').single();
+  if (error) return avisa('Não salvou: ' + erroBanco(error));
+  abertoSoc.push(data); desenhaSocios();
+  $('d-socios').querySelector(`[data-soc="${data.id}"] [data-sc="nome"]`)?.select();
+});
+$('d-socios').addEventListener('change', async e => {
+  const el = e.target.closest('[data-sc]'); if (!el) return;
+  const id = el.closest('[data-soc]').dataset.soc, c = el.dataset.sc;
+  let v = el.type === 'checkbox' ? el.checked : el.value.trim();
+  if (v === '') v = null;
+  if (c === 'percentual' && v != null) v = Number(String(v).replace(',', '.'));
+  if (c === 'nome' && !v) return desenhaSocios();
+  const mud = { [c]: v };
+  if (c === 'estado_civil' && !['casado', 'uniao_estavel'].includes(v)) mud.regime_bens = null;
+  const { error } = await banco.from('paralegal_socio').update(mud).eq('id', id);
+  if (error) return avisa('Não salvou: ' + erroBanco(error));
+  Object.assign(abertoSoc.find(x => x.id === id) || {}, mud);
+  el.blur?.(); desenhaSocios();
+});
+$('d-socios').addEventListener('click', async e => {
+  const b = e.target.closest('[data-soc-tira]'); if (!b) return;
+  const li = b.closest('[data-soc]'), so = abertoSoc.find(x => x.id === li.dataset.soc);
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = 'Confirmar remoção'; return; }
+  const { error } = await banco.from('paralegal_socio').delete().eq('id', so.id);
+  if (error) return avisa('Não removeu: ' + erroBanco(error));
+  abertoSoc = abertoSoc.filter(x => x !== so); desenhaSocios();
+});
