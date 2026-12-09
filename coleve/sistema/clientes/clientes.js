@@ -310,8 +310,13 @@ async function criaAcesso(empresaId, { nome, telefone, email }) {
   if (error || data?.erro) throw new Error(data?.erro || error?.message || 'não deu');
   return data;
 }
-const textoAcesso = (r, nome) => `Usuário: ${r.usuario}\nSenha provisória: ${r.senha}\nEndereço: ${r.link}\n` +
-  (r.enviados ? `Mandado para ${nome} pelo WhatsApp${r.enviados > 1 ? ' e e-mail' : ''}.` : 'Não saiu mensagem: confira o WhatsApp da ficha e se o envio está ligado em Envios. Copie e mande na mão.');
+const textoAcesso = (r, nome) => {
+  const nomeC = c => c === 'whatsapp' ? 'WhatsApp' : 'e-mail';
+  const cs = r.canais || [];
+  const st = !cs.length ? 'Não saiu mensagem: a ficha não tem WhatsApp nem e-mail. Copie e mande na mão.'
+    : cs.map(c => c.ligado ? `${nomeC(c.canal)}: na fila, sai em instantes para ${nome} (confira em Envios).` : `${nomeC(c.canal)}: parado, o envio por ${nomeC(c.canal)} está desligado em Envios. Copie e mande na mão.`).join('\n');
+  return `Usuário: ${r.usuario}\nSenha provisória: ${r.senha}\nEndereço: ${r.link}\n${st}`;
+};
 $('e-acesso').onclick = async () => {
   if (!aberta) return;
   const nome = $('e-cnome').value.trim(), telefone = $('e-cwhats').value.trim(), email = $('e-cemail').value.trim();
