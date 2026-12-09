@@ -383,6 +383,13 @@ function sugestoes() {
   if (!tem('batata-frita')) s.push(...itens.filter(i => i.cat === 'batata-frita'))
   return s.slice(0, 5)
 }
+// 09/12 (Alex: "arruma"): quem escolhia Pix não via a chave e perguntava no WhatsApp. A chave aparece aqui, com botão de copiar;
+// a maquininha continua valendo pra quem preferir pagar na hora.
+const PIX_CHAVE = '37998423886'
+const PIX_TXT = t => `Chave Pix (celular): <b>${PIX_CHAVE}</b> · Lucius Lanches <button type="button" id="pix-copiar" style="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;font:700 13px Barlow,sans-serif;background:#F75C21;color:#fff;cursor:pointer">Copiar</button><br>Paga agora e manda o comprovante no WhatsApp, ou paga ${t === 'entrega' ? 'quando chegar, na maquininha do motoboy' : 'quando vier buscar, na maquininha do balcão'}.`
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pix-copiar'); if (!b) return; e.preventDefault()
+  const ok = () => { b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = 'Copiar' }, 2000) }
+  if (navigator.clipboard) navigator.clipboard.writeText(PIX_CHAVE).then(ok).catch(() => {}); else { const i = document.createElement('input'); i.value = PIX_CHAVE; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok() } catch (_) {} i.remove() } })
 let tipo = 'entrega', pag = ''   // 01/12 (Ana Luisa, pedido 63: vinha 'Pix' marcado por baixo sem o botão de Pix na tela; quem não tocava em nada saía 'Pix na entrega'): começa sem escolha e o cliente escolhe
 // 19/10 (Alex): o pagamento é na entrega OU na retirada; o que vai pra loja diz qual
 const pagTxt = () => `${pag} na ${tipo === 'entrega' ? 'entrega' : 'retirada'}`
@@ -453,7 +460,7 @@ function abrirSacola() {
   </div><div class="acao"><button class="btn" id="enviar">Confirmar pelo WhatsApp</button></div>`
   const ped = (() => { try { return JSON.parse(localStorage.getItem('lucius_dados') || '{}') } catch (e) { return {} } })()
   ;['nome', 'tel', 'rua', 'bairro', 'ref'].forEach(k => { if (ped[k]) $('#' + k).value = ped[k] })
-  const seg = () => { document.querySelectorAll('#tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === tipo)); document.querySelectorAll('#pag button').forEach(b => b.classList.toggle('on', b.dataset.p === pag)); $('#end-box').style.display = tipo === 'entrega' ? '' : 'none'; $('#pag-quando').textContent = tipo === 'entrega' ? (pag === 'Pix' ? 'Você paga quando o pedido chegar: o motoboy leva a maquininha com o QR code do Pix.' : pag === 'Cartão' ? 'Você paga quando o pedido chegar: o motoboy leva a maquininha.' : 'Você paga quando o pedido chegar.') : (pag === 'Pix' ? 'Você paga quando vier buscar: o Pix é na maquininha do balcão, pelo QR code dela.' : 'Você paga quando vier buscar.'); const tx = taxa(); $('#contas').innerHTML = `<div><span>Itens</span><span>${R(ts)}</span></div>` + (tipo === 'entrega' ? `<div><span>Entrega</span><span>${tx == null ? ($('#bairro').value ? 'a loja confirma' : 'escolhe o bairro') : R(tx)}</span></div>` : ''); $('#tot').textContent = R(ts + (tx || 0)) + (tipo === 'entrega' && tx == null ? ' + entrega' : ''); $('#troco-box').style.display = pag === 'Dinheiro' ? '' : 'none' }
+  const seg = () => { document.querySelectorAll('#tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === tipo)); document.querySelectorAll('#pag button').forEach(b => b.classList.toggle('on', b.dataset.p === pag)); $('#end-box').style.display = tipo === 'entrega' ? '' : 'none'; $('#pag-quando').innerHTML = pag === 'Pix' ? PIX_TXT(tipo) : tipo === 'entrega' ? (pag === 'Cartão' ? 'Você paga quando o pedido chegar: o motoboy leva a maquininha.' : 'Você paga quando o pedido chegar.') : 'Você paga quando vier buscar.'; const tx = taxa(); $('#contas').innerHTML = `<div><span>Itens</span><span>${R(ts)}</span></div>` + (tipo === 'entrega' ? `<div><span>Entrega</span><span>${tx == null ? ($('#bairro').value ? 'a loja confirma' : 'escolhe o bairro') : R(tx)}</span></div>` : ''); $('#tot').textContent = R(ts + (tx || 0)) + (tipo === 'entrega' && tx == null ? ' + entrega' : ''); $('#troco-box').style.display = pag === 'Dinheiro' ? '' : 'none' }
   $('#bairro').onchange = seg
   // CARRINHO (0398, 08/11, Alex: "só pra quem realmente abandonou", "30 min"): digitou o WhatsApp no fechamento → guarda a sacola.
   // Sem pedido desse número em 30 min, a loja manda uma mensagem só. Quem só olhou o cardápio não é lembrado (nem sabemos quem é).
