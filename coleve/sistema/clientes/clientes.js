@@ -169,7 +169,7 @@ async function carregaFicha(id) {
   const [{ data: tipos }, { data: liga }, { data: cont }, { data: docs }, { data: pts }, { data: pend }] = await Promise.all([
     banco.from('obrigacao_tipo').select('codigo,nome,area,regimes').eq('ativo', true).order('area').order('nome'),
     banco.from('empresa_obrigacao').select('obrigacao,ativa').eq('empresa_id', id),
-    banco.from('empresa_pessoa').select('funcao,pessoa:pessoa(nome,email,telefone,usuario)').eq('empresa_id', id),
+    banco.from('empresa_pessoa').select('funcao,pessoa:pessoa!empresa_pessoa_pessoa_id_fkey(nome,email,telefone,usuario)').eq('empresa_id', id),
     banco.from('documento').select('nome,tipo,valor,competencia,protocolo(enviado_em,lido_em)').eq('empresa_id', id).eq('vindo_do_cliente', false).order('criado_em', { ascending: false }).limit(8),
     banco.from('pendencia_tipo').select('*').eq('ativo', true).order('ordem'),
     banco.from('pendencia_cliente').select('tipo,competencia,prazo,recebido_em').eq('empresa_id', id).order('competencia', { ascending: false })
