@@ -67,6 +67,21 @@ export async function enviarPendencia(empresaId, tipo, competencia, arquivo, pro
   if (error) throw error;
 }
 
+// 09/12 (Manu/William): o cliente manda o documento do Paralegal pela Área do cliente e ele cai direto no card (0054)
+export async function enviarParalegal(empresaId, docId, arquivo, progresso) {
+  const { envio } = await chama('enviar_cliente', { empresa_id: empresaId, competencia: new Date().toISOString().slice(0, 7), nome: arquivo.name, tipo: arquivo.type || 'application/octet-stream', tamanho: arquivo.size });
+  const f = await new Promise((ok, falha) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', envio);
+    x.upload.onprogress = e => progresso?.(e.loaded / e.total);
+    x.onload = () => x.status < 300 ? ok(JSON.parse(x.responseText)) : falha(new Error('Drive ' + x.status));
+    x.onerror = () => falha(new Error('rede'));
+    x.send(arquivo);
+  });
+  const { error } = await banco.rpc('paralegal_doc_do_cliente', { p_doc: docId, p_arquivo: 'drive:' + f.id, p_nome: arquivo.name });
+  if (error) throw error;
+}
+
 // ===== checklist do mês com a cara da Coleve: o mesmo conteúdo pro e-mail, pro WhatsApp e pro sistema =====
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export const mesNome = comp => MESES[+comp.slice(5, 7) - 1] + ' de ' + comp.slice(0, 4);

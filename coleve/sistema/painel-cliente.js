@@ -3,7 +3,7 @@
 import { banco } from './conexao.js?v=2';
 import { colunas, legenda, barraPartes } from './graficos.js?v=4';
 import { marcarMenu, nomeEmpresa, empresaAtiva, guardaEmpresa } from './moldura.js?v=7';
-import { baixar, reais, TIPOS } from './documentos.js?v=3';
+import { baixar, reais, TIPOS } from './documentos.js?v=4';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

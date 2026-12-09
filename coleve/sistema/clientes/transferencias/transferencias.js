@@ -1,7 +1,7 @@
 // Sistema Coleve · transferências de responsabilidade técnica (pedido do Manu, 28/10/2026)
 // Contador anterior → Coleve → novo contador: checklist das 10 categorias com arquivo e conferência, certificado e histórico.
 import { banco, quemSou } from '../../conexao.js?v=2';
-import { baixar } from '../../documentos.js?v=3';
+import { baixar } from '../../documentos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../../entrar/'); throw 0; }

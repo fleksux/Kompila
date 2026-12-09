@@ -45,6 +45,12 @@
   .plc-docs{list-style:none;margin:6px 0 4px;padding:0}
   .plc-docs li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--ui-linha-2);font-size:13px}
   .plc-docs li span{font-size:11px;font-weight:600;color:var(--ui-txt-3);white-space:nowrap}
+  .plc-docs li{align-items:center}
+  .plc-docs li .plc-doc-n{flex:1;font-size:13px;font-weight:400;color:var(--ui-txt);white-space:normal}
+  .plc-doc-n small{display:block;font-size:11px;font-weight:400;color:var(--ui-txt-3)}
+  .plc-doc-n .plc-recusa{color:#B42318}
+  .plc-env{flex:none;cursor:pointer;font-size:12px;font-weight:600;color:#fff;background:var(--ui-azul,#1A71FF);border-radius:6px;padding:5px 10px;white-space:nowrap}
+  .plc-env.is-indo{opacity:.7;pointer-events:none}
   .plc-docs li span[data-s=pendente],.plc-docs li span[data-s=recusado]{color:#C2410C}
   .plc-docs li span[data-s=recebido],.plc-docs li span[data-s=conferido]{color:var(--ui-verde)}
   .plc-nada{padding:48px 0;text-align:center;color:var(--ui-txt-3)}
@@ -67,9 +73,10 @@
   <div id="lista" aria-live="polite"></div>
 </main>
 
-<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=6'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
+<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=7'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
 <script type="module">
 import { banco, quemSou } from '../conexao.js?v=2';
+import { enviarParalegal } from '../documentos.js?v=4';
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); throw 0; }
 if (eu.pessoa.tipo === 'equipe') { location.replace('./'); throw 0; }
@@ -94,17 +101,27 @@ async function desenha() {
       <div class="plc-card__cab"><b>${esc(p.tipo)}</b><span class="plc-num">${esc(p.numero)}</span><span class="plc-sit${fim ? ' plc-sit--concluido' : ''}">${fim ? 'Concluído' : 'Em andamento'}</span></div>
       <p class="plc-emp">${esc(p.empresa)} · aberto em ${dataBR(p.aberto_em)}</p>
       <p class="plc-agora">${fim ? `Concluído em ${dataBR(p.concluido_em)}.` : `Etapa atual: <b>${esc(p.etapa)}</b> <small>desde ${dataBR(p.etapa_desde)}</small>`}</p>
-      ${!fim && (p.aguardando_cliente || faltam) ? `<p class="plc-aviso">Estamos esperando ${faltam ? (faltam === 1 ? '1 documento seu' : faltam + ' documentos seus') : 'um retorno seu'}. Fale com a Coleve se tiver dúvida.</p>` : ''}
+      ${!fim && (p.aguardando_cliente || faltam) ? `<p class="plc-aviso">Estamos esperando ${faltam ? (faltam === 1 ? '1 documento seu' : faltam + ' documentos seus') : 'um retorno seu'}.${faltam ? ' Mande por aqui mesmo, em Documentos.' : ' Fale com a Coleve se tiver dúvida.'}</p>` : ''}
       ${!fim && p.aguardando_assinatura ? '<p class="plc-aviso">Tem documento esperando a sua assinatura.</p>' : ''}
       <div class="plc-barra" aria-hidden="true"><i style="width:${fim ? 100 : pct}%"></i></div>
       <p class="plc-barra-t">${feitas} de ${ets.length} etapas</p>
       <details><summary>Ver as etapas</summary><ol class="plc-etapas">${ets.map(e => `<li class="${e.status === 'feita' ? 'is-feita' : ''}${e.atual ? ' is-atual' : ''}">${esc(e.nome)}</li>`).join('')}</ol></details>
-      ${(p.documentos || []).length ? `<details${faltam && !fim ? ' open' : ''}><summary>Documentos</summary><ul class="plc-docs">${p.documentos.map(d => `<li>${esc(d.nome)}<span data-s="${d.status}">${DOC[d.status] || ''}</span></li>`).join('')}</ul></details>` : ''}
+      ${(p.documentos || []).length ? `<details${faltam && !fim ? ' open' : ''}><summary>Documentos</summary><ul class="plc-docs">${p.documentos.map(d => `<li><span class="plc-doc-n">${esc(d.nome)}${d.obrigatorio === false ? ' <small>opcional</small>' : ''}${d.observacao ? `<small class="plc-recusa">${esc(d.observacao)}</small>` : ''}</span><span data-s="${d.status}">${DOC[d.status] || ''}</span>${!fim && p.empresa_id && ['pendente', 'recusado', 'recebido'].includes(d.status) ? `<label class="plc-env">${d.status === 'recebido' ? 'Trocar' : 'Enviar arquivo'}<input type="file" hidden data-doc="${d.id}" data-emp="${p.empresa_id}"></label>` : ''}</li>`).join('')}</ul></details>` : ''}
     </article>`;
   }).join('');
 }
 await desenha();
 document.body.classList.remove('carregando');
+// 09/12: o arquivo vai pro Drive da empresa e o item do card do Paralegal vira "Recebido" na hora
+$('lista').addEventListener('change', async e => {
+  const inp = e.target.closest('input[type=file][data-doc]'); const arq = inp?.files?.[0]; if (!arq) return;
+  if (arq.size > 50 * 1024 * 1024) { alert('Arquivo maior que 50 MB. Mande em partes ou fale com a Coleve.'); inp.value = ''; return; }
+  const rot = inp.closest('label'); rot.firstChild.textContent = 'Enviando…'; rot.classList.add('is-indo');
+  try {
+    await enviarParalegal(inp.dataset.emp, inp.dataset.doc, arq, p => { rot.firstChild.textContent = `Enviando ${Math.round(p * 100)}%`; });
+    await desenha();
+  } catch (err) { rot.firstChild.textContent = 'Não foi. Tentar de novo'; rot.classList.remove('is-indo'); console.error(err); }
+});
 </script>
 </body>
 </html>

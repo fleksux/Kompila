@@ -1,7 +1,7 @@
 // Sistema Coleve · gestão do onboarding (0040): passos por empresa (com os itens do societário e anexo por item)
 // e a trilha de vídeos do cliente (a equipe cola a url e ordena).
 import { banco, quemSou } from '../conexao.js?v=2';
-import { anexar, baixar } from '../documentos.js?v=3';
+import { anexar, baixar } from '../documentos.js?v=4';
 import { fonteVideo, NOME_FONTE } from './video.js?v=1';
 
 const eu = await quemSou().catch(() => null);

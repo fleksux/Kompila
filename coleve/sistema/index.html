@@ -174,7 +174,7 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor
   await painelEquipe(document.querySelector('main.miolo'), p);
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
-  const { montarMoldura } = await import('./moldura.js?v=6');
+  const { montarMoldura } = await import('./moldura.js?v=7');
   const { painelCliente } = await import('./painel-cliente.js?v=5');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();

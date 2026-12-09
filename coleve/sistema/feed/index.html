@@ -193,7 +193,7 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area)) {
     mod('Pedidos', 'Peça uma certidão, segunda via ou alteração.', I.pedido) +
     mod('Andamento', 'Veja quem está cuidando de cada entrega e o prazo.', I.tarefa);
   // documentos que a Coleve enviou: o mais novo em cima, "novo" até o cliente abrir
-  const { baixar, TIPOS, reais, enviarPendencia, mesNome } = await import('./documentos.js?v=3');
+  const { baixar, TIPOS, reais, enviarPendencia, mesNome } = await import('./documentos.js?v=4');
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dBR = d => d ? d.split('-').reverse().join('/') : '';
   const feed = document.getElementById('feed');

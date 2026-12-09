@@ -1,7 +1,7 @@
 // Sistema Coleve · Tarefas no molde do ClickUp (27/11/2026)
 // Lateral com listas (áreas), vista Lista agrupada por status ou Quadro, subtarefas, descrição, prioridade, etiquetas.
 import { banco, quemSou } from '../conexao.js?v=2';
-import { anexar, baixar, TIPOS, reais } from '../documentos.js?v=3';
+import { anexar, baixar, TIPOS, reais } from '../documentos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -28,6 +28,7 @@ const iniciais = n => (n || '?').split(' ').map(x => x[0]).slice(0, 2).join('').
 const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 let avisoT; const avisa = t => { $('aviso').textContent = t; clearTimeout(avisoT); avisoT = setTimeout(() => { $('aviso').textContent = ''; }, 3500); };
+const avisaFixo = t => { $('aviso').textContent = t; clearTimeout(avisoT); avisoT = setTimeout(() => { $('aviso').textContent = ''; }, 12000); };   // mensagem longa (resultado do envio)
 const ICO_FLAG = '<svg viewBox="0 0 16 16"><path d="M3.5 14V2.5M3.5 3h8.5l-2 3 2 3H3.5" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 const ICO_SETA = '<svg viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICO_SUB = '<svg viewBox="0 0 12 12"><path d="M3 2v4.5a1.5 1.5 0 0 0 1.5 1.5H9M7 6l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -361,12 +362,14 @@ $('d-sub-nova').onsubmit = async e => {
 Object.entries(TIPOS).forEach(([k, v]) => $('d-doc-tipo').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
 let docs = [];
 async function carregaDocs(id) {
-  const { data } = await banco.from('documento').select('id,nome,tipo,valor,vencimento,criado_em,protocolo(enviado_em,lido_em,destinatario)').eq('tarefa_id', id).order('criado_em');
+  const { data } = await banco.from('documento').select('id,nome,tipo,valor,vencimento,criado_em,protocolo(canal,enviado_em,lido_em,destinatario,status)').eq('tarefa_id', id).order('criado_em');
   if (aberta?.id !== id) return;
   docs = data || [];
   $('d-doc-lista').innerHTML = docs.map(d => {
-    const p = d.protocolo?.[0];
-    const st = !p ? '<span class="ui-selo">não enviado</span>' : p.lido_em ? `<span class="ui-selo" style="background:#E7F6EE;color:#1E7A4C">aberto ${hora(p.lido_em)}</span>` : `<span class="ui-selo" style="background:#EAF1FF;color:#155FD9">enviado ${hora(p.enviado_em)}</span>`;
+    const ps = d.protocolo || [], p = ps.find(x => x.canal === 'whatsapp') || ps.find(x => x.canal === 'email') || ps[0];
+    const st = !p ? '<span class="ui-selo">não enviado</span>' : p.canal === 'portal' ? '<span class="ui-selo">só na Área do cliente</span>'
+      : p.status === 'pendente' ? `<span class="ui-selo" style="background:#FFF6E5;color:#9A5B00">${p.canal === 'whatsapp' ? 'WhatsApp' : 'e-mail'} na fila</span>`
+      : p.status === 'falhou' ? '<span class="ui-selo" style="background:#FDECEC;color:#B42318">falhou</span>' : p.lido_em ? `<span class="ui-selo" style="background:#E7F6EE;color:#1E7A4C">aberto ${hora(p.lido_em)}</span>` : `<span class="ui-selo" style="background:#EAF1FF;color:#155FD9">enviado ${hora(p.enviado_em)}</span>`;
     const meta = [TIPOS[d.tipo], d.valor != null ? reais(d.valor) : null, d.vencimento ? 'vence ' + dataBR(d.vencimento) : null, p ? 'para ' + esc(p.destinatario) : null].filter(Boolean).join(' · ');
     return `<li><span><b>${esc(d.nome)}</b><small>${meta}</small></span>${st}<button type="button" class="ui-btn ui-btn--fan d-baixar" data-id="${d.id}">Baixar</button></li>`;
   }).join('') || '<li><small>Nenhum documento anexado.</small></li>';
@@ -399,7 +402,23 @@ $('d-entregar').onclick = async () => {
   const { data, error } = await banco.rpc('entregar_documentos', { p_tarefa: t.id });
   b.disabled = false;
   if (error) return avisa('Não deu para enviar: ' + error.message);
-  avisa(`${data} documento${data > 1 ? 's' : ''} enviado${data > 1 ? 's' : ''} ao cliente. Protocolo registrado.`);
+  // 09/12 (Manu: "o sistema informou que o envio tinha sido realizado, mas o documento não chegou ao WhatsApp"):
+  // diz o que de fato aconteceu em cada canal, em vez de "enviado" quando só foi publicado na Área do cliente
+  const ids = docs.map(d => d.id);
+  const [{ data: ps }, { data: cfg }] = await Promise.all([
+    banco.from('protocolo').select('canal,destinatario,envio:envio(status,erro)').in('documento_id', ids).in('canal', ['whatsapp', 'email']),
+    banco.from('envio_config').select('canal,ativo')
+  ]);
+  const ligado = c => (cfg || []).some(x => x.canal === c && x.ativo);
+  const linha = c => {
+    const p = (ps || []).find(x => x.canal === c), nome = c === 'whatsapp' ? 'WhatsApp' : 'E-mail';
+    if (!p) return `${nome}: não saiu, o cliente não tem ${c === 'whatsapp' ? 'WhatsApp' : 'e-mail'} no cadastro (Clientes › ficha › Contato).`;
+    const st = p.envio?.status;
+    if (st === 'enviado' || st === 'entregue' || st === 'lido') return `${nome}: enviado para ${p.destinatario}.`;
+    if (st === 'falhou') return `${nome}: falhou (${p.envio?.erro || 'sem motivo'}).`;
+    return `${nome}: na fila para ${p.destinatario}${ligado(c) ? '' : ', sai quando o envio for ligado em Envios'}.`;
+  };
+  avisaFixo(`${data} documento${data > 1 ? 's' : ''} publicado${data > 1 ? 's' : ''} na Área do cliente. ${linha('whatsapp')} ${linha('email')}`);
   t.status = 'enviado'; t.visivel_cliente = true; $('d-visivel').checked = true; $('d-status').value = 'enviado'; $('d-status').dataset.st = 'enviado';
   carregaDocs(t.id); carregaAtividade(t.id); desenha();
 };

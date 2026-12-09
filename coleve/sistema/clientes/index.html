@@ -73,6 +73,11 @@
       </div>
       <p class="cnpj-msg" id="e-cnpj-msg" role="status"></p>
       <div class="cp-2">
+        <label class="cp-t">Contato do cliente<input id="e-cnome" placeholder="quem recebe os documentos"></label>
+        <label class="cp-t">WhatsApp<input id="e-cwhats" inputmode="tel" placeholder="(11) 90000-0000"></label>
+      </div>
+      <label class="cp-t">E-mail do contato<input id="e-cemail" type="email"></label>
+      <div class="cp-2">
         <label class="cp-t">Município<input id="e-municipio"></label>
         <label class="cp-t">UF<input id="e-uf" maxlength="2"></label>
       </div>
@@ -112,7 +117,7 @@
     <ul class="d-docs" id="e-check"></ul>
     <div class="check-acoes"><button type="button" class="btn-a" id="e-whats">Copiar para WhatsApp</button><button type="button" class="sair" id="e-email">Ver e-mail</button></div>
 
-    <h3>Contatos do cliente <small class="h3-dica">recebem os documentos na Área do cliente</small></h3>
+    <h3>Acesso à Área do cliente <small class="h3-dica">quem entra com login</small></h3>
     <ul class="d-coment" id="e-contatos"></ul>
 
     <h3>Últimos documentos enviados</h3>
@@ -132,6 +137,11 @@
     </div>
     <p class="cnpj-msg" id="n-cnpj-msg" role="status"></p>
     <div class="cp-2">
+        <label class="cp-t">Contato do cliente<input id="n-cnome" placeholder="quem recebe os documentos"></label>
+        <label class="cp-t">WhatsApp<input id="n-cwhats" inputmode="tel" placeholder="(11) 90000-0000"></label>
+      </div>
+      <label class="cp-t">E-mail do contato<input id="n-cemail" type="email"></label>
+      <div class="cp-2">
       <label class="cp-t">Município<input id="n-municipio" value="São Paulo"></label>
       <label class="cp-t">UF<input id="n-uf" maxlength="2" value="SP"></label>
     </div>
@@ -165,7 +175,7 @@
   <div class="dlg-email__corpo" id="email-corpo"></div>
 </dialog>
 
-<script type="module" src="clientes.js?v=6"></script>
+<script type="module" src="clientes.js?v=7"></script>
 <script type="module" src="../chat-canto.js?v=10"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

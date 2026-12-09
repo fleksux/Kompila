@@ -1,6 +1,6 @@
 // Sistema Coleve · clientes (área interna): lista de empresas e a ficha de cada uma
 import { banco, quemSou } from '../conexao.js?v=2';
-import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=3';
+import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=4';
 import { consultaCnpj } from '../cnpj.js?v=1';
 
 const eu = await quemSou().catch(() => null);
@@ -31,7 +31,8 @@ function cnpjOk(s) {
 
 // ===== cadastro completo (0035): campos que vão e voltam do banco, com o prefixo e- (ficha) ou n- (nova) =====
 const CAMPOS = { ie: 'inscricao_estadual', im: 'inscricao_municipal', cnae: 'cnae_principal', natureza: 'natureza_juridica',
-  abertura: 'data_abertura', situacao: 'situacao_cadastral', endereco: 'endereco', cep: 'cep', codigo: 'codigo_dominio', drive: 'drive_coleve_pasta_id' };
+  abertura: 'data_abertura', situacao: 'situacao_cadastral', endereco: 'endereco', cep: 'cep', codigo: 'codigo_dominio', drive: 'drive_coleve_pasta_id',
+  cnome: 'contato_nome', cwhats: 'contato_whatsapp', cemail: 'contato_email' };   // 0052: contato que recebe documentos (vem da proposta)
 const SUBPASTAS = ['01_SOCIETARIO', '02_FISCAL', '03_CONTABILIDADE', '04_DEPARTAMENTO PESSOAL', '05_BPO FINANCEIRO', '06_PARALEGAL', '07_CNDS', '08_PARCELAMENTOS', '09_CONTRATOS COLEVE', '99_OUTROS'];
 const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // mesmo nome que o banco calcula em v_empresa.pasta_drive_nome
@@ -40,7 +41,7 @@ function lerCampos(px) {
   const o = {};
   for (const [k, col] of Object.entries(CAMPOS)) {
     const v = $(`${px}-${k}`).value.trim();
-    o[col] = k === 'codigo' ? (v ? parseInt(v, 10) : null) : k === 'situacao' ? (v.toUpperCase() || null) : (v || null);
+    o[col] = k === 'codigo' ? (v ? parseInt(v, 10) : null) : k === 'situacao' ? (v.toUpperCase() || null) : k === 'cemail' ? (v.toLowerCase() || null) : (v || null);
   }
   return o;
 }
@@ -192,7 +193,7 @@ async function carregaFicha(id) {
   const visiveis = (tipos || []).filter(o => o.regimes.includes(aberta.regime) || on.get(o.codigo));
   $('e-obrig').innerHTML = visiveis.map(o => `<label class="obrig__i${on.get(o.codigo) ? ' is-on' : ''}"><input type="checkbox" data-cod="${o.codigo}"${on.get(o.codigo) ? ' checked' : ''}><span>${esc(o.nome)}</span><small>${AREAS[o.area] || o.area}</small></label>`).join('') || '<p class="fv">Nenhuma obrigação para este regime.</p>';
   $('e-contatos').innerHTML = (cont || []).map(c => `<li><b>${esc(c.pessoa?.nome)}</b><span>${esc(c.funcao)}</span><p>${esc([c.pessoa?.email, c.pessoa?.telefone].filter(Boolean).join(' · '))}</p></li>`).join('')
-    || '<li class="vazio">Nenhum contato com acesso ainda. O convite do cliente entra quando for decidido se vai por e-mail ou WhatsApp.</li>';
+    || '<li class="vazio">Ninguém com login ainda. Os documentos vão para o contato do cadastro acima.</li>';
   $('e-docs').innerHTML = (docs || []).map(d => {
     const p = d.protocolo?.[0];
     const st = !p ? '<em class="st st--novo">não enviado</em>' : p.lido_em ? `<em class="st st--lido">aberto ${horaBR(p.lido_em)}</em>` : `<em class="st st--env">enviado ${horaBR(p.enviado_em)}</em>`;

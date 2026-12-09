@@ -2,7 +2,7 @@
 // O pedido passa pela função abrir_pedido (confere a empresa, cria a tarefa na área certa e avisa a equipe).
 // Segunda via que já existe volta na hora com o documento. Anexo vai pro Drive da empresa (função documento).
 import { banco, quemSou } from '../conexao.js?v=2';
-import { baixar } from '../documentos.js?v=3';
+import { baixar } from '../documentos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); throw 0; }
