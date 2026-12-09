@@ -24,6 +24,8 @@ const ICO = {
   prop: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   mkt: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
   conv: '<path d="M4 5h16v11H9l-5 4z"/>',
+  funil: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
+  agenda: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v3l2 1.5"/>',
   mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -38,29 +40,35 @@ export const MENU_CLIENTE = [
   { id: 'videos', nome: 'Vídeos de boas-vindas', href: 'onboarding/cliente.html', ico: 'video' }
 ];
 
-// equipe: grupos (o primeiro sem título). marketing (analista) só vê o que é dele
+// equipe: grupos na ordem da jornada de uma contabilidade online (Alex 09/12: "pensa em menus que vão ajudar o Manu"):
+// o dia → vender → o cliente entra → a rotina do mês → a carteira → o time. Marketing (analista) só vê o que é dele.
 export function menuEquipe(p) {
   const mk = p?.area === 'marketing' && !['admin', 'gestor'].includes(p?.papel);
   const G = [
     { itens: [
       { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
-      { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
-      { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
       { id: 'meudia', nome: 'Meu dia', href: 'tarefas/meu-dia/', ico: 'dia' },
-      { id: 'reunioes', nome: 'Reuniões', href: 'tarefas/reunioes/', ico: 'reun' }] },
-    mk ? null : { titulo: 'Clientes', itens: [
-      { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc', curto: 'Clientes' },
-      { id: 'pedidos', nome: 'Pedidos', href: 'pedidos/', ico: 'pedido' },
-      { id: 'paralegal', nome: 'Paralegal', href: 'paralegal/', ico: 'docs' },
-      { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
-      { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
+      { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
+      mk ? null : { id: 'agenda', nome: 'Agenda', href: 'crm/agenda.html', ico: 'agenda', curto: 'Agenda' },
+      { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv', curto: mk ? 'Conversas' : null }].filter(Boolean) },
+    mk ? null : { titulo: 'Vender', itens: [
+      { id: 'crm', nome: 'CRM', href: 'crm/', ico: 'funil', curto: 'CRM' },
+      { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' }] },
+    mk ? null : { titulo: 'Cliente novo', itens: [
       { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
-      { id: 'transferencias', nome: 'Transferências', href: 'clientes/transferencias/', ico: 'transf' },
+      { id: 'paralegal', nome: 'Abertura e alterações', href: 'paralegal/', ico: 'docs' },
+      { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' }] },
+    mk ? null : { titulo: 'Rotina do mês', itens: [
+      { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
+      { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
+      { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' }] },
+    mk ? null : { titulo: 'Carteira', itens: [
+      { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc' },
       { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
-    { titulo: mk ? 'Time' : 'Comercial e time', itens: [
-      mk ? null : { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' },
-      { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: mk ? 'Marketing' : null },
-      { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv', curto: 'Conversas' }].filter(Boolean) }
+    { titulo: 'Time', itens: [
+      { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
+      { id: 'reunioes', nome: 'Reuniões internas', href: 'tarefas/reunioes/', ico: 'reun' },
+      { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: mk ? 'Marketing' : null }] }
   ].filter(Boolean);
   return G;
 }

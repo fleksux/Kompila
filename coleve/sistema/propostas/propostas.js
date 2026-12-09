@@ -319,4 +319,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta
 await carrega();
 const alvo = location.hash.slice(1);
 if (alvo && lista.some(p => p.id === alvo)) await abre(alvo);
+// vindo do CRM (botão "Fazer proposta"): abre nova já com os dados da oportunidade
+const vem = new URLSearchParams(location.search);
+if (vem.get('nova') === '1') {
+  await abre(null);
+  [['razao', 'razao_social'], ['contato', 'contato_nome'], ['tel', 'contato_telefone'], ['email', 'contato_email'], ['municipio', 'municipio'], ['uf', 'uf']]
+    .forEach(([k, id]) => { const v = vem.get(k); if (v && $(id)) $(id).value = v; });
+  $('ev').checked = true;
+  history.replaceState(null, '', location.pathname);
+}
 document.body.classList.remove('carregando');

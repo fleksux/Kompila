@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coleve">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="../paralegal/paralegal.css?v=2">
+<link rel="stylesheet" href="crm.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <nav class="barra__nav" aria-label="Sistema"><a href="../">Área interna</a><a href="./" aria-current="page">CRM</a><a href="agenda.html">Agenda</a><a href="../propostas/">Propostas</a></nav>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf">
+  <aside class="tf-lado" aria-label="Filtros do CRM">
+    <nav class="tf-sub" aria-label="Comercial"><a href="./" aria-current="page">CRM</a><a href="agenda.html">Agenda</a><a href="../propostas/">Propostas</a></nav>
+    <p class="tf-lado__t">Visões</p>
+    <ul class="tf-listas" id="visoes"></ul>
+    <p class="tf-lado__t">Origem</p>
+    <ul class="tf-listas" id="origens"></ul>
+    <p class="tf-lado__t">Etiquetas</p>
+    <ul class="tf-listas" id="etiquetas"></ul>
+  </aside>
+
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo">
+        <span class="ui-ponto" style="--cor:#1A71FF"></span>
+        <h1 id="t-nome">CRM</h1>
+        <span class="tf-conta" id="total"></span>
+      </div>
+      <select class="ui-in tf-lista-cel" id="visao-cel" aria-label="Visão"></select>
+      <div class="tf-vistas" role="tablist" aria-label="Vista">
+        <button role="tab" data-v="quadro" class="is-on"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="7" y="2.5" width="3.5" height="7" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="12" y="2.5" width="2.5" height="9" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>Pipeline</button>
+        <button role="tab" data-v="lista"><svg viewBox="0 0 16 16"><path d="M5 4h8M5 8h8M5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>Lista</button>
+        <button role="tab" data-v="painel"><svg viewBox="0 0 16 16"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Painel</button>
+      </div>
+      <button class="ui-btn ui-btn--pri" id="novo" type="button"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Oportunidade</button>
+    </header>
+
+    <div class="tf-filtros">
+      <label class="tf-busca"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input type="search" id="f-busca" placeholder="Buscar empresa, contato, cidade" aria-label="Buscar"></label>
+      <select class="ui-in" id="f-resp" aria-label="Responsável"><option value="">Responsável</option><option value="-">Sem responsável</option></select>
+      <select class="ui-in" id="f-uf" aria-label="Estado"><option value="">Estado</option></select>
+      <span class="pl-filtro-ind" id="f-ativo" hidden></span>
+    </div>
+
+    <section class="tf-corpo" id="corpo" aria-live="polite"></section>
+  </main>
+</div>
+
+<!-- nova oportunidade -->
+<dialog class="tf-dlg" id="dlg-novo">
+  <form id="f-novo" method="dialog">
+    <input class="tf-dlg__t" id="n-empresa" required minlength="2" placeholder="Nome da empresa ou do eletroposto" aria-label="Empresa" autocomplete="off">
+    <div class="tf-dlg__campos">
+      <label><span>Contato</span><input class="ui-in" id="n-contato"></label>
+      <label><span>WhatsApp</span><input class="ui-in" id="n-tel" inputmode="tel" placeholder="(11) 90000-0000"></label>
+      <label><span>E-mail</span><input class="ui-in" id="n-email" type="email"></label>
+      <label><span>Cidade</span><input class="ui-in" id="n-cidade"></label>
+      <label><span>UF</span><input class="ui-in" id="n-uf" maxlength="2"></label>
+      <label><span>Origem</span><select class="ui-in" id="n-origem"></select></label>
+      <label><span>Parceiro</span><input class="ui-in" id="n-parceiro" list="parceiros" placeholder="Proxy Energy"></label>
+      <label><span>Quem indicou</span><input class="ui-in" id="n-presp" placeholder="Carolina Alves"></label>
+      <label><span>Responsável</span><select class="ui-in" id="n-resp"></select></label>
+    </div>
+    <label class="pl-campo"><span>Demanda contábil</span><input class="ui-in" id="n-demanda" placeholder="Ex.: CNAE, regime e nota da recarga"></label>
+    <label class="pl-campo"><span>Contexto</span><textarea class="ui-txt" id="n-contexto" rows="4" placeholder="Cole aqui o texto de quem indicou ou o resumo da conversa"></textarea></label>
+    <label class="pl-campo"><span>Próxima ação</span><input class="ui-in" id="n-prox" value="Agendar 1ª reunião"></label>
+    <div class="tf-dlg__pe"><button class="ui-btn ui-btn--fan" type="button" data-fecha-dlg>Cancelar</button><button class="ui-btn ui-btn--pri" type="submit">Criar</button></div>
+  </form>
+</dialog>
+<datalist id="parceiros"><option>Proxy Energy</option><option>BLEv</option></datalist>
+
+<!-- compromisso -->
+<dialog class="tf-dlg" id="dlg-comp">
+  <form id="f-comp" method="dialog">
+    <p class="pl-dlg__t">Marcar na agenda</p>
+    <label class="pl-campo"><span>O quê</span><input class="ui-in" id="c-titulo" required minlength="2" placeholder="Reunião de diagnóstico"></label>
+    <div class="tf-dlg__campos">
+      <label><span>Tipo</span><select class="ui-in" id="c-tipo"><option value="reuniao">Reunião</option><option value="ligacao">Ligação</option><option value="followup">Follow-up</option><option value="tarefa">Tarefa</option><option value="outro">Outro</option></select></label>
+      <label><span>Dia</span><input class="ui-in" type="date" id="c-dia" required></label>
+      <label><span>Hora</span><input class="ui-in" type="time" id="c-hora" required value="10:00"></label>
+      <label><span>Duração</span><select class="ui-in" id="c-dur"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+      <label><span>Responsável</span><select class="ui-in" id="c-resp"></select></label>
+    </div>
+    <label class="pl-campo"><span>Link ou local</span><input class="ui-in" id="c-local" placeholder="https://meet.google.com/..."></label>
+    <label class="pl-campo"><span>Observação</span><textarea class="ui-txt" id="c-obs" rows="2"></textarea></label>
+    <div class="tf-dlg__pe"><button class="ui-btn ui-btn--fan" type="button" data-fecha-dlg>Cancelar</button><button class="ui-btn ui-btn--pri" type="submit">Marcar</button></div>
+  </form>
+</dialog>
+
+<!-- recebimento -->
+<dialog class="tf-dlg" id="dlg-rec">
+  <form id="f-rec" method="dialog">
+    <p class="pl-dlg__t">Recebimento do cliente</p>
+    <div class="tf-dlg__campos">
+      <label><span>Mês</span><input class="ui-in" type="month" id="r-mes" required></label>
+      <label><span>Valor recebido (R$)</span><input class="ui-in" type="number" min="0" step="0.01" id="r-valor" required></label>
+      <label><span>Repasse (%)</span><input class="ui-in" type="number" min="0" max="100" step="0.01" id="r-pct" required></label>
+      <label><span>Repassar até</span><input class="ui-in" type="date" id="r-vence"></label>
+    </div>
+    <label class="pl-campo"><span>Comprovante do Pix (link)</span><input class="ui-in" type="url" id="r-comp"></label>
+    <div class="tf-dlg__pe"><button class="ui-btn ui-btn--fan" type="button" data-fecha-dlg>Cancelar</button><button class="ui-btn ui-btn--pri" type="submit">Lançar</button></div>
+  </form>
+</dialog>
+
+<!-- gaveta do card -->
+<div class="gaveta tf-gav" id="gaveta" hidden>
+  <div class="gaveta__fundo" data-fecha></div>
+  <aside class="gaveta__painel" role="dialog" aria-modal="true" aria-labelledby="d-nome">
+    <header class="tf-gav__topo">
+      <span class="tf-gav__onde" id="d-onde"></span>
+      <button class="ui-btn ui-btn--fan tf-gav__x" data-fecha aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="tf-gav__miolo" id="d-miolo">
+      <h2 id="d-nome" class="tf-gav__titulo" contenteditable="plaintext-only" spellcheck="false"></h2>
+      <div class="crm-etapas" id="d-etapas" role="group" aria-label="Etapa"></div>
+      <div class="pl-acoes" id="d-acoes">
+        <a class="ui-btn" id="a-whats" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="ui-btn" type="button" id="a-agenda">Marcar na agenda</button>
+        <a class="ui-btn" id="a-proposta">Fazer proposta</a>
+        <button class="ui-btn ui-btn--fan" type="button" id="a-apagar">Apagar</button>
+      </div>
+
+      <section class="tf-sec">
+        <h3>Etiqueta</h3>
+        <div class="pl-chips" id="d-etiq"></div>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Próxima ação</h3>
+        <dl class="tf-props" id="d-prox"></dl>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Agenda <span id="d-ag-conta"></span></h3>
+        <ul class="crm-ag" id="d-agenda"></ul>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Contato e empresa</h3>
+        <dl class="tf-props" id="d-props"></dl>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Contexto</h3>
+        <textarea class="ui-txt crm-ctx" id="d-contexto" rows="6" placeholder="O que se sabe do cliente, da operação e da conversa"></textarea>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Vídeos e materiais <span id="d-mat-conta"></span></h3>
+        <ul class="crm-mat" id="d-mat"></ul>
+        <form class="crm-mat-novo" id="d-mat-novo">
+          <input class="ui-in" id="m-nome" placeholder="Nome" required>
+          <input class="ui-in" id="m-link" type="url" placeholder="https://..." required>
+          <select class="ui-in" id="m-tipo" aria-label="Tipo"><option value="video">Vídeo</option><option value="documento">Documento</option><option value="link" selected>Link</option></select>
+          <button class="ui-btn" type="submit">Adicionar</button>
+        </form>
+      </section>
+
+      <section class="tf-sec" id="d-rep-sec">
+        <h3>Repasse ao parceiro</h3>
+        <dl class="tf-props" id="d-rep"></dl>
+        <ul class="crm-rec" id="d-rec"></ul>
+        <button class="ui-btn" type="button" id="d-rec-novo">+ Lançar recebimento</button>
+      </section>
+
+      <section class="tf-sec">
+        <h3>Histórico</h3>
+        <ul class="tf-ativ pl-hist" id="d-hist"></ul>
+        <form class="tf-coment" id="d-nota"><textarea class="ui-txt" id="d-nota-txt" rows="2" placeholder="Anotação (ligação, resumo da reunião...)"></textarea><button class="ui-btn ui-btn--pri" type="submit">Anotar</button></form>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="crm.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=10"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

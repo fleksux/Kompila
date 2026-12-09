@@ -1,0 +1,71 @@
+/* Sistema Coleve · CRM (09/12/2026). Em cima de ui.css, tarefas/tf.css e paralegal/paralegal.css; só o que é do CRM. */
+.crm-quadro{grid-auto-columns:minmax(240px,264px)}
+.crm-parc{font-size:11px;color:var(--ui-txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.crm-quando{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--ui-azul)}
+.crm-quando svg{width:12px;height:12px}
+
+/* lista */
+.crm-tab .c-cont{width:170px}.crm-tab .c-onde{width:150px}.crm-tab .c-orig{width:130px}.crm-tab .c-quando{width:110px}.crm-tab .c-resp{width:56px}
+.crm-tab .c-prox{color:var(--ui-txt-2)}
+.crm-tab td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-grupo td{padding-top:14px;background:transparent;cursor:default}
+.crm-grupo small{color:var(--ui-txt-3);margin-left:4px}
+@media (max-width:900px){.crm-tab .c-cont,.crm-tab .c-onde,.crm-tab .c-orig,.crm-tab .c-prox{display:none}}
+
+/* gaveta: etapas em trilha */
+.crm-etapas{display:flex;flex-wrap:wrap;gap:4px;margin:-6px 0 12px}
+.crm-etapas button{height:26px;padding:0 9px;border:1px solid var(--ui-linha);border-radius:var(--ui-r);background:var(--ui-sup);font:inherit;font-size:12px;color:var(--ui-txt-2);cursor:pointer}
+.crm-etapas button:hover{border-color:var(--cor)}
+.crm-etapas button[aria-pressed=true]{background:var(--cor);border-color:var(--cor);color:#fff;font-weight:500}
+.pl-acoes a.ui-btn{text-decoration:none}
+.crm-ctx{width:100%;min-height:120px;resize:vertical;line-height:1.5}
+
+/* agenda do card */
+.crm-ag,.crm-mat,.crm-rec{list-style:none;margin:0 0 8px;padding:0}
+.crm-ag li{display:grid;grid-template-columns:auto 92px 1fr auto auto;align-items:center;gap:8px;min-height:32px;border-bottom:1px solid var(--ui-linha-2);font-size:12px}
+.crm-ag li.crm-vazio,.crm-mat li.crm-vazio{display:block;border:0;padding:6px 0;color:var(--ui-txt-3)}
+.crm-ag__q{font-variant-numeric:tabular-nums;color:var(--ui-txt-2)}
+.crm-ag__t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-ag__t b{font-weight:500;color:var(--ui-txt-3);margin-right:2px}
+.crm-ag__r{color:var(--ui-txt-3);font-size:11px}
+.crm-ag li.is-feito .crm-ag__t{text-decoration:line-through;color:var(--ui-txt-3)}
+.crm-ag li.is-passou .crm-ag__q{color:var(--ui-verm)}
+.crm-x{border:0;background:none;color:var(--ui-txt-3);font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.crm-x:hover{color:var(--ui-verm)}
+
+/* materiais */
+.crm-mat li{display:flex;align-items:center;gap:8px;min-height:30px;border-bottom:1px solid var(--ui-linha-2);font-size:12px}
+.crm-mat li a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ui-azul)}
+.crm-mat__tipo{flex:none;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:var(--ui-hover);color:var(--ui-txt-2)}
+.crm-mat__tipo[data-t=video]{background:#EEF4FF;color:#1A5FD6}
+.crm-mat-novo{display:grid;grid-template-columns:1fr 1.4fr 100px auto;gap:6px}
+@media (max-width:560px){.crm-mat-novo{grid-template-columns:1fr 1fr}}
+
+/* repasse */
+.crm-rec li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:32px;border-bottom:1px solid var(--ui-linha-2);font-size:12px}
+.crm-rec b{font-weight:500}
+.crm-pago{color:var(--ui-verde);font-weight:500}
+
+/* agenda (página) */
+.ag-semana{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;padding-top:12px;overflow-x:auto;min-height:0}
+.ag-dia{border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup);min-height:220px;display:flex;flex-direction:column}
+.ag-dia header{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border-bottom:1px solid var(--ui-linha-2);font-size:12px;color:var(--ui-txt-2)}
+.ag-dia header b{font-size:16px;font-weight:600;color:var(--ui-txt)}
+.ag-dia.is-hoje{border-color:var(--ui-azul)}
+.ag-dia.is-hoje header b{color:var(--ui-azul)}
+.ag-dia.is-fds{background:var(--ui-sup-2)}
+.ag-dia ul{list-style:none;margin:0;padding:6px;display:grid;gap:5px}
+.ag-it{display:grid;gap:2px;width:100%;text-align:left;padding:6px 8px;border:0;border-left:3px solid var(--cor,#1A71FF);border-radius:4px;background:color-mix(in srgb,var(--cor,#1A71FF) 8%,#fff);font:inherit;font-size:12px;color:var(--ui-txt);cursor:pointer}
+.ag-it small{color:var(--ui-txt-3);font-size:11px}
+.ag-it i{font-style:normal;font-size:11px;color:var(--ui-txt-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-it.is-feito{opacity:.5;text-decoration:line-through}
+.ag-it.is-atraso{--cor:#DC2626}
+.ag-nav{display:flex;align-items:center;gap:6px}
+.ag-nav b{font-size:13px;font-weight:500;min-width:150px;text-align:center}
+.ag-lista{padding-top:12px;display:grid;gap:14px}
+.ag-lista h3{font-size:12px;font-weight:600;color:var(--ui-txt-2);margin:0 0 6px;text-transform:capitalize}
+.ag-lista ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ag-atrasadas{margin-top:12px;padding:10px 12px;border-radius:var(--ui-r2);background:#FEF2F2;color:#991B1B;font-size:12px}
+.ag-atrasadas b{font-weight:600}
+@media (max-width:900px){.ag-semana{display:none}}
+@media (min-width:901px){.ag-lista.so-cel{display:none}}

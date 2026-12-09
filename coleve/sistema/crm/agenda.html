@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coleve">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="../paralegal/paralegal.css?v=2">
+<link rel="stylesheet" href="crm.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <nav class="barra__nav" aria-label="Sistema"><a href="../">Área interna</a><a href="./">CRM</a><a href="agenda.html" aria-current="page">Agenda</a><a href="../propostas/">Propostas</a></nav>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf">
+  <aside class="tf-lado" aria-label="Filtros da agenda">
+    <nav class="tf-sub" aria-label="Comercial"><a href="./">CRM</a><a href="agenda.html" aria-current="page">Agenda</a><a href="../propostas/">Propostas</a></nav>
+    <p class="tf-lado__t">De quem</p>
+    <ul class="tf-listas" id="quem"></ul>
+    <p class="tf-lado__t">O que mostrar</p>
+    <ul class="tf-listas" id="tipos"></ul>
+  </aside>
+
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo">
+        <span class="ui-ponto" style="--cor:#1A71FF"></span>
+        <h1>Agenda</h1>
+        <span class="tf-conta" id="total"></span>
+      </div>
+      <div class="ag-nav">
+        <button class="ui-btn ui-btn--fan" type="button" id="ant" aria-label="Semana anterior">‹</button>
+        <b id="semana"></b>
+        <button class="ui-btn ui-btn--fan" type="button" id="prox" aria-label="Próxima semana">›</button>
+        <button class="ui-btn" type="button" id="hoje">Hoje</button>
+      </div>
+      <button class="ui-btn ui-btn--pri" id="novo" type="button"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Compromisso</button>
+    </header>
+    <div id="atrasadas"></div>
+    <section class="tf-corpo" id="corpo" aria-live="polite"></section>
+  </main>
+</div>
+
+<dialog class="tf-dlg" id="dlg-comp">
+  <form id="f-comp" method="dialog">
+    <p class="pl-dlg__t" id="c-cab">Marcar na agenda</p>
+    <label class="pl-campo"><span>O quê</span><input class="ui-in" id="c-titulo" required minlength="2" placeholder="Reunião de diagnóstico"></label>
+    <div class="tf-dlg__campos">
+      <label><span>Tipo</span><select class="ui-in" id="c-tipo"><option value="reuniao">Reunião</option><option value="ligacao">Ligação</option><option value="followup">Follow-up</option><option value="tarefa">Tarefa</option><option value="outro">Outro</option></select></label>
+      <label><span>Dia</span><input class="ui-in" type="date" id="c-dia" required></label>
+      <label><span>Hora</span><input class="ui-in" type="time" id="c-hora" required value="10:00"></label>
+      <label><span>Duração</span><select class="ui-in" id="c-dur"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+      <label><span>Responsável</span><select class="ui-in" id="c-resp"></select></label>
+      <label><span>Oportunidade</span><select class="ui-in" id="c-op"><option value="">Nenhuma</option></select></label>
+    </div>
+    <label class="pl-campo"><span>Link da reunião</span><input class="ui-in" id="c-local" placeholder="https://meet.google.com/..."></label>
+    <label class="pl-campo"><span>Observação</span><textarea class="ui-txt" id="c-obs" rows="2"></textarea></label>
+    <label class="tf-chk" id="c-feito-box" hidden><input type="checkbox" id="c-feito"> Feito</label>
+    <div class="tf-dlg__pe">
+      <button class="ui-btn ui-btn--fan" type="button" id="c-apagar" hidden>Apagar</button>
+      <a class="ui-btn ui-btn--fan" id="c-card" hidden>Abrir card</a>
+      <button class="ui-btn ui-btn--fan" type="button" data-fecha-dlg>Cancelar</button>
+      <button class="ui-btn ui-btn--pri" type="submit">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="agenda.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=10"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

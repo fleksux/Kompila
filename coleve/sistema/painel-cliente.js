@@ -2,7 +2,7 @@
 // Uma chamada (painel_cliente) traz tudo; a tela só desenha. Regras de acesso valem no banco.
 import { banco } from './conexao.js?v=2';
 import { colunas, legenda, barraPartes } from './graficos.js?v=4';
-import { marcarMenu, nomeEmpresa, empresaAtiva, guardaEmpresa } from './moldura.js?v=6';
+import { marcarMenu, nomeEmpresa, empresaAtiva, guardaEmpresa } from './moldura.js?v=7';
 import { baixar, reais, TIPOS } from './documentos.js?v=3';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
