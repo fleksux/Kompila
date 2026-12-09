@@ -160,7 +160,7 @@ async function abre(id) {
   $('e-plano').value = e.plano || ''; $('e-inicio').value = e.inicio_atendimento || ''; $('e-ativo').checked = e.ativo;
   poeCampos('e', e); $('e-cnpj-msg').textContent = '';
   $('e-resp').innerHTML = Object.entries(AREAS).map(([a, nome]) => `<label class="cp-t">${nome}<select data-area="${a}"><option value="">Sem responsável</option>${(equipe || []).map(p => `<option value="${p.id}"${e.responsaveis[a]?.id === p.id ? ' selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>`).join('');
-  $('e-obrig').innerHTML = $('e-contatos').innerHTML = $('e-docs').innerHTML = '';
+  $('e-obrig').innerHTML = $('e-contatos').innerHTML = $('e-docs').innerHTML = ''; $('e-acesso-res').hidden = true;
   $('gaveta').hidden = false;
   carregaFicha(id);
 }
@@ -169,7 +169,7 @@ async function carregaFicha(id) {
   const [{ data: tipos }, { data: liga }, { data: cont }, { data: docs }, { data: pts }, { data: pend }] = await Promise.all([
     banco.from('obrigacao_tipo').select('codigo,nome,area,regimes').eq('ativo', true).order('area').order('nome'),
     banco.from('empresa_obrigacao').select('obrigacao,ativa').eq('empresa_id', id),
-    banco.from('empresa_pessoa').select('funcao,pessoa:pessoa(nome,email,telefone)').eq('empresa_id', id),
+    banco.from('empresa_pessoa').select('funcao,pessoa:pessoa(nome,email,telefone,usuario)').eq('empresa_id', id),
     banco.from('documento').select('nome,tipo,valor,competencia,protocolo(enviado_em,lido_em)').eq('empresa_id', id).eq('vindo_do_cliente', false).order('criado_em', { ascending: false }).limit(8),
     banco.from('pendencia_tipo').select('*').eq('ativo', true).order('ordem'),
     banco.from('pendencia_cliente').select('tipo,competencia,prazo,recebido_em').eq('empresa_id', id).order('competencia', { ascending: false })
@@ -192,7 +192,7 @@ async function carregaFicha(id) {
   // mostra as do regime e as que já estão ligadas
   const visiveis = (tipos || []).filter(o => o.regimes.includes(aberta.regime) || on.get(o.codigo));
   $('e-obrig').innerHTML = visiveis.map(o => `<label class="obrig__i${on.get(o.codigo) ? ' is-on' : ''}"><input type="checkbox" data-cod="${o.codigo}"${on.get(o.codigo) ? ' checked' : ''}><span>${esc(o.nome)}</span><small>${AREAS[o.area] || o.area}</small></label>`).join('') || '<p class="fv">Nenhuma obrigação para este regime.</p>';
-  $('e-contatos').innerHTML = (cont || []).map(c => `<li><b>${esc(c.pessoa?.nome)}</b><span>${esc(c.funcao)}</span><p>${esc([c.pessoa?.email, c.pessoa?.telefone].filter(Boolean).join(' · '))}</p></li>`).join('')
+  $('e-contatos').innerHTML = (cont || []).map(c => `<li><b>${esc(c.pessoa?.nome)}</b><span>${esc(c.funcao)}</span><p>${esc([c.pessoa?.usuario ? 'usuário ' + c.pessoa.usuario : null, /@acesso\.coleve\.com\.br$/.test(c.pessoa?.email || '') ? null : c.pessoa?.email, c.pessoa?.telefone].filter(Boolean).join(' · '))}</p></li>`).join('')
     || '<li class="vazio">Ninguém com login ainda. Os documentos vão para o contato do cadastro acima.</li>';
   $('e-docs').innerHTML = (docs || []).map(d => {
     const p = d.protocolo?.[0];
@@ -293,8 +293,35 @@ $('f-nova-e').addEventListener('submit', async ev => {
   if (error) { $('n-erro').textContent = erroSalvar(error) || 'Não deu para criar.'; return; }
   $('dlg-e').close(); avisa('Empresa criada com as obrigações do regime.');
   await carrega(); abre(data.id);
+  const cn = $('n-cnome').value.trim(), cw = $('n-cwhats').value.trim(), ce = $('n-cemail').value.trim();
+  if ($('n-acesso').checked && cn && (cw || ce)) {
+    try { const r = await criaAcesso(data.id, { nome: cn, telefone: cw, email: ce }); $('e-acesso-res').hidden = false; $('e-acesso-res').textContent = textoAcesso(r, cn); carregaFicha(data.id); }
+    catch (err) { avisa('Empresa criada, mas o acesso não: ' + err.message); }
+  }
 });
 
 await carrega();
 if (location.hash.length > 1) abre(location.hash.slice(1));
 document.body.classList.remove('carregando');
+
+// 09/12 (Alex): login do cliente já no cadastro; login e senha vão pelo WhatsApp por enquanto (o ideal é o e-mail da Coleve)
+async function criaAcesso(empresaId, { nome, telefone, email }) {
+  const { data, error } = await banco.functions.invoke('acesso_cliente', { body: { empresa_id: empresaId, nome, telefone, email, enviar: true } });
+  if (error || data?.erro) throw new Error(data?.erro || error?.message || 'não deu');
+  return data;
+}
+const textoAcesso = (r, nome) => `Usuário: ${r.usuario}\nSenha provisória: ${r.senha}\nEndereço: ${r.link}\n` +
+  (r.enviados ? `Mandado para ${nome} pelo WhatsApp${r.enviados > 1 ? ' e e-mail' : ''}.` : 'Não saiu mensagem: confira o WhatsApp da ficha e se o envio está ligado em Envios. Copie e mande na mão.');
+$('e-acesso').onclick = async () => {
+  if (!aberta) return;
+  const nome = $('e-cnome').value.trim(), telefone = $('e-cwhats').value.trim(), email = $('e-cemail').value.trim();
+  if (!nome) { $('e-cnome').focus(); return avisa('Preencha o Contato do cliente na ficha e salve.'); }
+  if (!telefone && !email) { $('e-cwhats').focus(); return avisa('Preencha o WhatsApp (ou o e-mail) do contato.'); }
+  const b = $('e-acesso'); b.disabled = true; b.textContent = 'Criando…';
+  try {
+    const r = await criaAcesso(aberta.id, { nome, telefone, email });
+    $('e-acesso-res').hidden = false; $('e-acesso-res').textContent = textoAcesso(r, nome);
+    carregaFicha(aberta.id);
+  } catch (err) { avisa('Não criou o acesso: ' + err.message); }
+  b.disabled = false; b.textContent = 'Criar acesso e mandar pelo WhatsApp';
+};

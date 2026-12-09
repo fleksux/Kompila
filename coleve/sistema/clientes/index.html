@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=9">
 <link rel="stylesheet" href="clientes.css?v=6">
 <link rel="stylesheet" href="../ui.css?v=5">
+<style>.acesso-cli{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.acesso-res{margin:6px 0 12px;padding:10px 12px;border-radius:8px;background:#EEF4FF;font-size:13px;line-height:1.6;white-space:pre-line}</style>
 </head>
 <body class="ui carregando">
 
@@ -119,6 +120,8 @@
 
     <h3>Acesso à Área do cliente <small class="h3-dica">quem entra com login</small></h3>
     <ul class="d-coment" id="e-contatos"></ul>
+    <div class="acesso-cli"><button type="button" class="btn-a" id="e-acesso">Criar acesso e mandar pelo WhatsApp</button><small class="h3-dica">usa o Contato e o WhatsApp da ficha; senha provisória, o cliente troca no 1º acesso</small></div>
+    <p class="acesso-res" id="e-acesso-res" hidden></p>
 
     <h3>Últimos documentos enviados</h3>
     <ul class="d-docs" id="e-docs"></ul>
@@ -164,6 +167,7 @@
       <label class="cp-t">Pasta no Drive da Coleve (id)<input id="n-drive"></label>
     </div>
     <p class="pasta-nome" id="n-pasta"></p>
+    <label class="chk"><input type="checkbox" id="n-acesso" checked> criar o acesso do cliente e mandar pelo WhatsApp (precisa de Contato e WhatsApp)</label>
     <p class="h3-dica" id="n-erro" role="alert"></p>
     <div class="botoes-t"><button type="button" class="sair" id="n-cancela">Cancelar</button><button class="btn-a" type="submit">Criar empresa</button></div>
   </form>
@@ -175,7 +179,7 @@
   <div class="dlg-email__corpo" id="email-corpo"></div>
 </dialog>
 
-<script type="module" src="clientes.js?v=7"></script>
+<script type="module" src="clientes.js?v=8"></script>
 <script type="module" src="../chat-canto.js?v=10"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
