@@ -63,7 +63,7 @@ const diaDe = x => x.origem === 'acao' ? x.inicio.slice(0, 10) : iso(x.inicio);
 const ehAtraso = x => !x.feito && (x.origem === 'acao' ? diaDe(x) < iso(new Date()) : new Date(x.fim || x.inicio) < new Date());
 function itHTML(x) {
   const [n, c] = TIPO[x.tipo] || TIPO.outro;
-  const quando = x.origem === 'acao' ? 'Próxima ação' : hm(x.inicio) + (x.fim ? '–' + hm(x.fim) : '');
+  const quando = x.origem === 'acao' ? 'Próxima ação' : hm(x.inicio) + (x.fim ? ' às ' + hm(x.fim) : '');
   return `<li><button type="button" class="ag-it${x.feito ? ' is-feito' : ''}${ehAtraso(x) ? ' is-atraso' : ''}" style="--cor:${c}" data-k="${x.chave}">
     <small>${quando} · ${n}${quem === 'eu' ? '' : ' · ' + esc(iniciais(x.responsavel_nome))}</small>
     <span>${esc(x.titulo)}</span>${x.empresa_nome && !String(x.titulo).includes(x.empresa_nome) ? `<i>${esc(x.empresa_nome)}</i>` : ''}</button></li>`;
