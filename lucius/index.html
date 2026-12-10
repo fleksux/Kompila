@@ -328,7 +328,7 @@ function abrirItem(id, edita) {
   const total = () => { let t = i.preco; if (g) for (const k in atual.ad) t += g.opcoes[k].preco * atual.ad[k]; return t * atual.qtd }
   const nAd = () => Object.values(atual.ad).reduce((a, b) => a + b, 0)
   const pint = () => { $('#add').textContent = (edita ? 'Salvar · ' : 'Adicionar · ') + R(total()); $('#q-n').textContent = atual.qtd; $('#menos').disabled = atual.qtd <= 1
-    if (g) g.opcoes.forEach((o, k) => { $('#ad-' + k).textContent = atual.ad[k] || 0; $(`#ads [data-k="${k}"][data-d="-1"]`).disabled = !atual.ad[k]; $(`#ads [data-k="${k}"][data-d="1"]`).disabled = nAd() >= i.adicionais[0].max }) }
+    if (g) g.opcoes.forEach((o, k) => { if (o.esgotado || !$('#ad-' + k)) return; $('#ad-' + k).textContent = atual.ad[k] || 0; $(`#ads [data-k="${k}"][data-d="-1"]`).disabled = !atual.ad[k]; $(`#ads [data-k="${k}"][data-d="1"]`).disabled = nAd() >= i.adicionais[0].max }) }
   $('#f-item .fecha').onclick = fechar
   $('#menos').onclick = () => { atual.qtd = Math.max(1, atual.qtd - 1); pint() }
   $('#mais').onclick = () => { atual.qtd++; pint() }
