@@ -997,11 +997,11 @@ function equivale(nome, desc) {
   const t = n.match(/^tabua degustacao para (\d+) pessoas/); if (t) return { nome: 'Tábua Degustação Maeda', desc: t[1] + ' pessoas' }
   return { nome, desc }
 }
-// pãezinhos e torradinhas do pacote em quantidade que não existe avulsa: pela tabela avulsa, R$ 8 o pãozinho e R$ 20 cada 90 g de torradinhas
-// (2 un + 90 g = 36; 4 + 180 = 72; 8 + 180 = 104). Mesma conta no servidor.
+// pãezinhos e torradinhas do pacote em quantidade que não existe avulsa: pela tabela avulsa, R$ 8,80 o pãozinho e R$ 22 cada 90 g de torradinhas
+// (11/12/2026: +10% da rotisserie; antes R$ 8 e R$ 20). Mesma conta no servidor (_shared/pedido.ts).
 function precoPao(nome, desc) {
   const m = semAc(nome + ' ' + desc).match(/^paezinhos (\d+) unidades e torradinhas (\d+) g/); if (!m) return null
-  return Math.round((8 * +m[1] + 20 * (+m[2] / 90)) * 100) / 100
+  return Math.round((8.8 * +m[1] + 22 * (+m[2] / 90)) * 100) / 100
 }
 const AV = {}
 function avulsoDe(nome0, desc0) {
