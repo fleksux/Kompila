@@ -967,9 +967,11 @@ const salva = () => { Object.keys(mods).forEach(k => { if (!pedido[k] && k !== r
 const nItens = () => Object.values(pedido).reduce((a, b) => a + b, 0)
 const unitP = k => Math.round((CAT[k].p + (ehPac(k) ? contaPac(k).d : 0)) * 100) / 100
 // 19/11/2026: o dia da retirada ou entrega fica em dados.entrega ('2026-12-24', '2026-12-25', 'outro' ou vazio); com 24 ou 25/12 e a faixa
-// do dia, cada item sobe (× 1,2 / 1,3 / 1,4 em centavos, igual ao servidor). subtotal = valores normais; total = com o acréscimo
+// do dia, cada item sobe (× 1,2 / 1,3 / 1,4 arredondado no real, igual ao servidor). subtotal = valores normais; total = com o acréscimo
 const pctPedido = () => FAIXA && DIAS_COM_ACRESCIMO.includes(dados.entrega) ? FAIXA.pct : 0
-const comAcresc = (v, pct = pctPedido()) => pct ? Math.round(v * (100 + pct)) / 100 : v
+// 11/12 (Alex): arredonda no real inteiro; abaixo de R$ 20 nos 10 centavos (igual ao servidor, _shared/acrescimo_natal.ts)
+const arredLeva = x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10
+const comAcresc = (v, pct = pctPedido()) => pct ? arredLeva(v * (100 + pct) / 100) : v
 const subtotal = () => Object.entries(pedido).reduce((a, [k, q]) => a + unitP(k) * q, 0)
 const total = () => { const pct = pctPedido(); return Math.round(Object.entries(pedido).reduce((a, [k, q]) => a + comAcresc(unitP(k), pct) * q, 0) * 100) / 100 }
 
