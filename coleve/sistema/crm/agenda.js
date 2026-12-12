@@ -124,7 +124,7 @@ $('f-comp').onsubmit = async ev => {
   const r = editando ? await banco.from('crm_compromisso').update(linha).eq('id', editando.compromisso_id)
     : await banco.from('crm_compromisso').insert(linha);
   if (r.error) return avisa('Não salvou: ' + r.error.message);
-  if (!editando && linha.tipo === 'reuniao' && linha.oportunidade_id && ops.find(o => o.id === linha.oportunidade_id)?.etapa === 'indicacao')
+  if (!editando && linha.tipo === 'reuniao' && linha.oportunidade_id && ['indicacao', 'contato_feito'].includes(ops.find(o => o.id === linha.oportunidade_id)?.etapa))
     await banco.from('crm_oportunidade').update({ etapa: 'reuniao_agendada', reuniao_em: linha.inicio }).eq('id', linha.oportunidade_id);
   $('dlg-comp').close(); avisa('Salvo.'); carrega();
 };

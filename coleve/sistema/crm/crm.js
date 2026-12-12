@@ -359,7 +359,7 @@ async function salvaCampo(el) {
   const { error } = await banco.from('crm_oportunidade').update({ [col]: v }).eq('id', aberto.id);
   if (error) return avisa('Não salvou: ' + erro(error));
   aberto[col] = v; el.blur?.();
-  if (col === 'reuniao_em' && v && aberto.etapa === 'indicacao') {
+  if (col === 'reuniao_em' && v && ['indicacao', 'contato_feito'].includes(aberto.etapa)) {
     if (confirm('Reunião marcada. Passar para "Reunião agendada" e pôr na agenda?')) {
       await banco.from('crm_compromisso').insert({ oportunidade_id: aberto.id, titulo: 'Reunião conjunta · ' + aberto.empresa_nome, tipo: 'reuniao', inicio: v, fim: new Date(new Date(v).getTime() + 3600e3).toISOString(), responsavel_id: aberto.responsavel_id || P.id });
       await mudaEtapa(aberto.id, 'reuniao_agendada'); return;
@@ -397,7 +397,7 @@ $('d-mat').addEventListener('click', async e => {
 function abreComp() {
   if (!aberto) return;
   $('f-comp').reset();
-  $('c-titulo').value = (aberto.etapa === 'indicacao' ? 'Reunião de diagnóstico · ' : 'Retorno · ') + aberto.empresa_nome;
+  $('c-titulo').value = (['indicacao', 'contato_feito'].includes(aberto.etapa) ? 'Reunião de diagnóstico · ' : 'Retorno · ') + aberto.empresa_nome;
   const d = new Date(Date.now() + 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   $('c-dia').value = d.toISOString().slice(0, 10); $('c-hora').value = '10:00';
   $('c-resp').innerHTML = optsPes(aberto.responsavel_id || P.id);
@@ -422,7 +422,7 @@ $('f-comp').onsubmit = async ev => {
   const { error } = await banco.from('crm_compromisso').insert(linha);
   if (error) return avisa('Não marcou: ' + erro(error));
   $('dlg-comp').close();
-  if ($('c-tipo').value === 'reuniao' && aberto.etapa === 'indicacao') {
+  if ($('c-tipo').value === 'reuniao' && ['indicacao', 'contato_feito'].includes(aberto.etapa)) {
     await banco.from('crm_oportunidade').update({ etapa: 'reuniao_agendada', reuniao_em: linha.inicio }).eq('id', aberto.id);
     avisa('Na agenda. O card foi para Reunião agendada.');
   } else avisa('Na agenda.');
