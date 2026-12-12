@@ -26,6 +26,7 @@ const ICO = {
   conv: '<path d="M4 5h16v11H9l-5 4z"/>',
   funil: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
   agenda: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v3l2 1.5"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4"/>',
   mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -47,6 +48,7 @@ export function menuEquipe(p) {
   const G = [
     { itens: [
       { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
+      { id: 'noticias', nome: 'Notícias', href: 'noticias/', ico: 'news' },
       { id: 'meudia', nome: 'Meu dia', href: 'tarefas/meu-dia/', ico: 'dia' },
       { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
       mk ? null : { id: 'agenda', nome: 'Agenda', href: 'crm/agenda.html', ico: 'agenda', curto: 'Agenda' },

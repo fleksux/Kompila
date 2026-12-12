@@ -85,8 +85,9 @@ export async function painelEquipe(main, eu) {
         ${mini('Propostas', BASE + 'propostas/', PR.abertas, `${reais(PR.valor_aberto)} em aberto · ${PR.aceitas_mes} aceita${PR.aceitas_mes === 1 ? '' : 's'} e ${PR.assinadas_mes} assinada${PR.assinadas_mes === 1 ? '' : 's'} no mês`, PR.funil.length ? '' : 'Nenhuma proposta ainda.')}
         ${mini('Horas (Time Box)', BASE + 'tarefas/meu-dia/', horasTot.toLocaleString('pt-BR') + ' h', `previsto ${prevTot.toLocaleString('pt-BR')} h nos últimos 7 dias`, H.length ? '' : 'Ninguém registrou horas nos últimos 7 dias.')}
         ${mini('Certidões vencendo', BASE + 'regularidade/', CE.length, CE.map(c => `${esc(c.empresa)} ${esc(c.orgao)} ${dm(c.vence)}`).slice(0, 3).join(' · '), CE.length ? '' : 'Nenhuma certidão vencendo.')}
+        <article class="pn-c pn-c--12" id="pn-noticias"><header><h2>Notícias do dia</h2><p>contábil, fiscal, DP e societário</p><a href="${BASE}noticias/">Ver todas</a></header><p class="pn-vazio">Carregando…</p></article>
         <nav class="pn-c pn-c--12 pn-atalhos" aria-label="Módulos"><span>Módulos</span>
-          ${[['Pedidos', 'pedidos/'], ['Envios', 'envios/'], ['Onboarding', 'onboarding/'], ['Reuniões', 'tarefas/reunioes/'], ['Meu dia', 'tarefas/meu-dia/'], ['Transferências', 'clientes/transferencias/'], ['Regularidade', 'regularidade/'], ['Paralegal', 'paralegal/'], ['Propostas', 'propostas/']]
+          ${[['Notícias', 'noticias/'], ['Pedidos', 'pedidos/'], ['Envios', 'envios/'], ['Onboarding', 'onboarding/'], ['Reuniões', 'tarefas/reunioes/'], ['Meu dia', 'tarefas/meu-dia/'], ['Transferências', 'clientes/transferencias/'], ['Regularidade', 'regularidade/'], ['Paralegal', 'paralegal/'], ['Propostas', 'propostas/']]
             .map(([n, h]) => `<a class="ui-btn ui-btn--fan" href="${BASE}${h}">${n}</a>`).join('')}</nav>
       </section>`;
 
@@ -96,9 +97,21 @@ export async function painelEquipe(main, eu) {
         dica: `<b>Semana de ${dm(s.semana)}</b><span>${s.feitas} concluída${s.feitas === 1 ? '' : 's'} · ${s.criadas} criada${s.criadas === 1 ? '' : 's'}</span>` })),
       series: [{ nome: 'Concluídas', cor: COR.azul }], formato: v => String(Math.round(v)), destaque: P.semanas.length - 1, altura: 190
     });
+    noticiasDoDia(document.getElementById('pn-noticias'));
     main.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { soMeu = b.dataset.v === 'meu'; desenha(); }));
   };
   main.className = 'pn';
   main.innerHTML = '<p class="pn-vazio">Carregando o painel…</p>';
   await desenha();
+}
+
+// Notícias do dia (pedido do Emmanuel, 12/12/2026): as 8 mais recentes, cada uma com o link da fonte
+async function noticiasDoDia(el) {
+  if (!el) return;
+  const { data, error } = await banco.from('noticia').select('titulo,link,fonte,area,publicado_em').order('publicado_em', { ascending: false }).limit(8);
+  const corpo = el.querySelector('.pn-vazio');
+  if (error || !data?.length) { corpo.textContent = error ? 'Não deu pra carregar as notícias.' : 'As notícias aparecem aqui na próxima coleta.'; return; }
+  const hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+  corpo.outerHTML = `<ul class="pn-lista">${data.map(n => `<li><span class="t"><b><a href="${esc(n.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(n.titulo)}</a></b>
+    <small>${esc(n.fonte)} · ${esc(n.area)} · ${hora(n.publicado_em)}</small></span><a class="ui-btn ui-btn--fan" href="${esc(n.link)}" target="_blank" rel="noopener">Ler</a></li>`).join('')}</ul>`;
 }
