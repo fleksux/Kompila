@@ -14,6 +14,10 @@
 <link rel="stylesheet" href="../moldura.css?v=4">
 <link rel="stylesheet" href="../painel.css?v=2">
 <style>
+.nt-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px;margin:0 0 14px}
+.nt-seg a{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ui-txt-2);text-decoration:none}
+.nt-seg a[aria-current]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.nt-seg a i{width:7px;height:7px;border-radius:50%;background:#1A71FF}.nt-seg a[data-p=eletromobilidade] i{background:#B9FC01;outline:1px solid #8DBF00}
 .nt-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .nt-filtros .ui-in{flex:1;min-width:200px;max-width:360px}
 .nt-chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -31,6 +35,8 @@
 .nt-lista .t small{display:block;font-size:11.5px;color:var(--ui-txt-3);margin-top:4px}
 .nt-area{flex:none;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--ui-hover);color:var(--ui-txt-2);margin-top:2px;min-width:64px;text-align:center}
 .nt-area[data-a="Fiscal"]{background:#E8F0FF;color:#1453B8}.nt-area[data-a="DP"]{background:#E7F6EE;color:#1E7A4C}
+.nt-area[data-a="Tributário"]{background:#E8F0FF;color:#1453B8}.nt-area[data-a="Recarga"]{background:#F2FCD9;color:#4B6B00}
+.nt-area[data-a="Regulação"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Mercado"]{background:#E7F6EE;color:#1E7A4C}.nt-area[data-a="Mundo"]{background:#EEF1F4;color:#4A5563}
 .nt-area[data-a="Societário"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Jurídico"]{background:#FDF3E3;color:#8A5A12}
 @media (max-width:640px){.nt-area{display:none}.nt-lista li{padding:10px 12px}}
 </style>
@@ -47,16 +53,17 @@
 
 <main class="miolo pn">
   <div class="pn-cab">
-    <div><small>Área interna · notícias de contabilidade</small><h1>Notícias do dia</h1>
+    <div><small id="sec">Área interna · notícias</small><h1 id="titulo">Notícias do dia</h1>
       <p><span id="resumo">Carregando…</span></p></div>
     <div class="pn-acoes"><button class="ui-btn" id="atualizar" type="button">Buscar agora</button></div>
   </div>
+  <nav class="nt-seg" aria-label="Painel"><a href="./" data-p="contabil"><i></i>Contabilidade</a><a href="./?p=ev" data-p="eletromobilidade"><i></i>Eletromobilidade</a></nav>
   <div class="nt-filtros">
     <input class="ui-in" id="busca" type="search" placeholder="Procurar nas notícias" aria-label="Procurar nas notícias">
     <div class="nt-chips" id="chips" role="group" aria-label="Área"></div>
   </div>
   <div id="lista"></div>
-  <p class="nota" style="margin-top:16px">As notícias são buscadas de hora em hora, das 6h às 21h, nas fontes oficiais e nos portais de contabilidade. Cada uma abre no site de onde veio.</p>
+  <p class="nota" style="margin-top:16px">As notícias são buscadas de hora em hora, das 6h às 21h, nas fontes oficiais, nas associações e nos portais do setor. Cada uma abre no site de onde veio.</p>
 </main>
 
 <script type="module">
@@ -72,7 +79,13 @@ $('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').
 $('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
 $('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
 
-const AREAS = ['Todas', 'Fiscal', 'Contábil', 'DP', 'Societário', 'Jurídico', 'Geral'];
+const PAINEL = new URLSearchParams(location.search).get('p') === 'ev' ? 'eletromobilidade' : 'contabil';
+document.querySelector(`.nt-seg [data-p="${PAINEL}"]`).setAttribute('aria-current', 'page');
+const EV = PAINEL === 'eletromobilidade';
+$('titulo').textContent = EV ? 'Eletromobilidade' : 'Contabilidade';
+$('sec').textContent = 'Área interna · notícias do dia';
+document.title = (EV ? 'Eletromobilidade' : 'Notícias') + ' · Sistema Coleve';
+const AREAS = EV ? ['Todas', 'Tributário', 'Regulação', 'Recarga', 'Mercado', 'Indústria', 'Mundo'] : ['Todas', 'Fiscal', 'Contábil', 'DP', 'Societário', 'Jurídico', 'Geral'];
 let area = 'Todas', todas = [];
 $('chips').innerHTML = AREAS.map(a => `<button type="button" data-a="${a}"${a === area ? ' class="is-on"' : ''}>${a}</button>`).join('');
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; area = b.dataset.a;
@@ -87,7 +100,7 @@ const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', min
 const sem = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 async function carrega() {
-  const { data, error } = await banco.from('noticia').select('titulo,link,resumo,fonte,area,publicado_em')
+  const { data, error } = await banco.from('noticia').select('titulo,link,resumo,fonte,area,publicado_em').eq('painel', PAINEL)
     .gte('publicado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('publicado_em', { ascending: false }).limit(600);
   if (error) { $('lista').innerHTML = '<p class="pn-vazio">Não deu pra carregar as notícias. Atualize a página.</p>'; return; }
   todas = data || [];
@@ -117,7 +130,7 @@ $('atualizar').onclick = async () => {
 await carrega();
 document.body.classList.remove('carregando');
 </script>
-<script type="module" src="../chat-canto.js?v=11"></script>
+<script type="module" src="../chat-canto.js?v=12"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
 </html>
