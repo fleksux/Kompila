@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parceiros · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=4">
+<link rel="stylesheet" href="../painel.css?v=2">
+<style>
+/* Parceiros: o espaço da captação de dados, do envio pro Domínio e do acesso de cada parceiro (Emmanuel, 12/12/2026).
+   Por enquanto só o layout: as conexões são combinadas com cada parceiro depois. Os números do CRM já são reais. */
+.pc-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px;margin:0 0 14px;flex-wrap:wrap}
+.pc-seg button{height:34px;display:inline-flex;align-items:center;gap:9px;padding:0 14px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--ui-txt-2);cursor:pointer}
+.pc-seg button[aria-pressed=true]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.pc-seg small{font-size:11.5px;color:var(--ui-txt-3);font-weight:400}
+.pc-av{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
+.pc-fluxo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:2px}
+.pc-passo{position:relative;padding:12px 14px;border:1px solid var(--ui-linha);background:var(--ui-sup-2)}
+.pc-passo:first-child{border-radius:10px 0 0 10px}.pc-passo:last-child{border-radius:0 10px 10px 0}
+.pc-passo + .pc-passo{border-left:0}
+.pc-passo small{display:block;font-size:10.5px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.05em}
+.pc-passo b{display:block;font-size:14px;font-weight:600;margin:3px 0 2px}
+.pc-passo p{margin:0;font-size:12px;color:var(--ui-txt-3);line-height:1.4}
+.pc-passo i{position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:var(--ui-sup);border:1px solid var(--ui-linha);z-index:1;display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--ui-txt-3)}
+.pc-passo:last-child i{display:none}
+.pc-dados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pc-dado{border:1px dashed var(--ui-linha);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.pc-dado h3{font-size:13px!important;font-weight:600!important;margin:0;display:flex;align-items:center;gap:7px}
+.pc-dado h3 svg{width:16px;height:16px;fill:none;stroke:#1A71FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pc-dado p{margin:0;font-size:12px;color:var(--ui-txt-3);line-height:1.45;flex:1}
+.pc-dado .pn-st{margin-left:0;align-self:flex-start}
+.pc-kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:12.5px;margin:0}
+.pc-kv dt{color:var(--ui-txt-3)}.pc-kv dd{margin:0;font-weight:500}
+.pc-funil{display:flex;flex-direction:column;gap:6px}
+.pc-funil div{display:grid;grid-template-columns:130px 1fr 28px;align-items:center;gap:10px;font-size:12.5px}
+.pc-funil span:first-child{color:var(--ui-txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-funil em{height:8px;border-radius:4px;background:var(--ui-hover);overflow:hidden;display:block}
+.pc-funil em i{display:block;height:100%;border-radius:4px}
+.pc-funil b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.pc-dados{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-passo{border-radius:0!important;border-left:1px solid var(--ui-linha)!important}.pc-passo i{display:none}}
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab">
+    <div><small>Área interna · vender</small><h1>Parceiros</h1>
+      <p><span>Captação de dados dos clientes em comum</span><span>envio para o Domínio</span><span>acesso do parceiro ao CRM</span></p></div>
+    <div class="pn-acoes"><a class="ui-btn" href="../crm/">Abrir o CRM</a></div>
+  </div>
+  <div class="pc-seg" id="seg" role="group" aria-label="Parceiro"></div>
+  <div id="corpo"><p class="pn-vazio">Carregando…</p></div>
+</main>
+
+<script type="module">
+import { banco, quemSou } from '../conexao.js?v=2';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
+const P = eu.pessoa;
+if (P.area === 'marketing' && !['admin', 'gestor'].includes(P.papel)) { location.replace('../'); throw 0; }
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('nome').textContent = P.nome;
+$('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+$('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
+$('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
+
+// os parceiros (cadastro fixo até virar tabela, quando as conexões forem combinadas)
+const PARCEIROS = [
+  { id: 'proxy', nome: 'Proxy Energy', resp: 'Carolina', sobre: 'ERP do operador de eletroposto: nota por recarga, conciliação e repasses.', cor: '#1A71FF', casa: /proxy/i },
+  { id: 'multihub', nome: 'MultiHub', resp: 'Emerson', sobre: 'Parceiro de captação e operação dos clientes em comum.', cor: '#7C5CDB', casa: /multi ?hub/i }
+];
+const reais = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dm = d => d ? new Date(d + (d.length === 10 ? 'T12:00' : '')).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+const I = {
+  cad: '<svg viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>',
+  fis: '<svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H6zM13 2v7h7M9 13h6M9 17h4"/></svg>',
+  fin: '<svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg>',
+  dp: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4M16 4.5a3 3 0 0 1 0 6M18 14.8c1.8.7 2.8 2.4 3 5.2"/></svg>'
+};
+
+const [{ data: ops }, { data: etapas }, { data: rec }] = await Promise.all([
+  banco.from('crm_oportunidade').select('id,empresa_nome,contato_nome,cidade,uf,parceiro,parceiro_resp,origem_detalhe,etapa,indicado_em,criado_em,valor_proposta').eq('ativo', true),
+  banco.from('crm_etapa').select('codigo,nome,ordem,papel,cor').order('ordem'),
+  banco.from('crm_recebimento').select('oportunidade_id,competencia,valor_repasse,repasse_pago_em')
+]);
+const ET = Object.fromEntries((etapas || []).map(e => [e.codigo, e]));
+let atual = PARCEIROS[0].id;
+
+const doParceiro = p => (ops || []).filter(o => p.casa.test([o.parceiro, o.parceiro_resp, o.origem_detalhe].filter(Boolean).join(' ')));
+$('seg').innerHTML = PARCEIROS.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === atual}">
+  <span class="pc-av" style="background:${p.cor}">${p.nome.slice(0, 2).toUpperCase()}</span>${p.nome}<small>${p.resp} · ${doParceiro(p).length}</small></button>`).join('');
+$('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; atual = b.dataset.p;
+  $('seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenha(); };
+
+function desenha() {
+  const p = PARCEIROS.find(x => x.id === atual);
+  const L = doParceiro(p);
+  const papel = o => ET[o.etapa]?.papel;
+  const abertas = L.filter(o => ['aberto', 'pausa'].includes(papel(o))).length;
+  const ganhos = L.filter(o => papel(o) === 'ganho');
+  const conv = L.length ? Math.round(ganhos.length / L.length * 100) : 0;
+  const ids = new Set(L.map(o => o.id));
+  const R = (rec || []).filter(r => ids.has(r.oportunidade_id));
+  const aPagar = R.filter(r => !r.repasse_pago_em).reduce((a, r) => a + Number(r.valor_repasse || 0), 0);
+  const mrr = ganhos.reduce((a, o) => a + Number(o.valor_proposta || 0), 0);
+  const maxEt = Math.max(1, ...(etapas || []).map(e => L.filter(o => o.etapa === e.codigo).length));
+  const funil = (etapas || []).map(e => { const n = L.filter(o => o.etapa === e.codigo).length;
+    return `<div><span>${esc(e.nome)}</span><em><i style="width:${n / maxEt * 100}%;background:${e.cor}"></i></em><b>${n}</b></div>`; }).join('');
+  const recentes = [...L].sort((a, b) => (b.indicado_em || b.criado_em).localeCompare(a.indicado_em || a.criado_em)).slice(0, 6);
+  const espera = '<span class="pn-st pn-st--neutro">aguardando conexão</span>';
+  const dado = (ico, t, d) => `<div class="pc-dado"><h3>${ico}${t}</h3><p>${d}</p>${espera}</div>`;
+
+  $('corpo').innerHTML = `
+    <section class="pn-kpis" aria-label="Resumo do parceiro">
+      <a class="pn-kpi" href="../crm/"><small>Indicações no CRM</small><strong>${L.length}</strong><span>${abertas} em andamento</span></a>
+      <div class="pn-kpi"><small>Viraram cliente ${ganhos.length ? `<span class="pn-st pn-st--ok">${conv}%</span>` : ''}</small><strong>${ganhos.length}</strong><span>${mrr ? reais(mrr) + ' por mês em honorários' : 'sem honorário registrado'}</span></div>
+      <div class="pn-kpi"><small>Repasse ao parceiro</small><strong>${reais(aPagar)}</strong><span>a pagar · ${R.length} recebimento${R.length === 1 ? '' : 's'} lançado${R.length === 1 ? '' : 's'}</span></div>
+      <div class="pn-kpi"><small>Integração ${espera}</small><strong>0<sub>dados recebidos</sub></strong><span>a combinar com ${esc(p.resp)} (${esc(p.nome)})</span></div>
+    </section>
+    <section class="pn-grade">
+      <article class="pn-c pn-c--12"><header><h2>Caminho dos dados</h2><p>do ${esc(p.nome)} até o Domínio</p></header>
+        <div class="pc-fluxo">
+          <div class="pc-passo"><small>1 · Recebe</small><b>${esc(p.nome)}</b><p>API, planilha ou arquivo, a combinar</p><i>›</i></div>
+          <div class="pc-passo"><small>2 · Confere</small><b>Motor Coleve</b><p>valida, trata e junta pelo CNPJ do cliente</p><i>›</i></div>
+          <div class="pc-passo"><small>3 · Exporta</small><b>ERP Domínio</b><p>leiaute de importação do Domínio</p><i>›</i></div>
+          <div class="pc-passo"><small>4 · Acompanha</small><b>Painel e CRM</b><p>o que entrou, o que falhou e o que foi exportado</p></div>
+        </div></article>
+      <article class="pn-c pn-c--12"><header><h2>Captação de dados</h2><p>dos clientes em comum</p></header>
+        <div class="pc-dados">
+          ${dado(I.cad, 'Cadastrais', 'CNPJ, razão social, sócios, endereço, regime e contatos.')}
+          ${dado(I.fis, 'Fiscais', 'Notas emitidas e recebidas, recargas, impostos destacados.')}
+          ${dado(I.fin, 'Financeiros', 'Recebimentos, repasses, conciliação e extratos.')}
+          ${dado(I.dp, 'Departamento pessoal', 'Funcionários, folha, admissões e desligamentos.')}
+        </div></article>
+      <article class="pn-c"><header><h2>Indicações por etapa</h2><p>no CRM</p><a href="../crm/">CRM</a></header>
+        ${L.length ? `<div class="pc-funil">${funil}</div>` : '<p class="pn-vazio">Nenhuma indicação deste parceiro ainda.</p>'}</article>
+      <article class="pn-c"><header><h2>Últimas indicações</h2><p>${esc(p.resp)}</p><a href="../crm/">Ver no CRM</a></header>
+        ${recentes.length ? `<ul class="pn-lista">${recentes.map(o => `<li><span class="t"><b>${esc(o.empresa_nome)}</b>
+          <small>${[o.contato_nome, [o.cidade, o.uf].filter(Boolean).join('/'), o.parceiro_resp].filter(Boolean).map(esc).join(' · ')}</small></span>
+          <span class="pn-st pn-st--neutro" style="background:${ET[o.etapa]?.cor}1A;color:${ET[o.etapa]?.cor}">${esc(ET[o.etapa]?.nome || o.etapa)}</span></li>`).join('')}</ul>`
+          : '<p class="pn-vazio">As indicações aparecem aqui assim que entrarem no CRM com o parceiro preenchido.</p>'}</article>
+      <article class="pn-c"><header><h2>Conexão</h2><p>como os dados chegam</p></header>
+        <dl class="pc-kv"><dt>Parceiro</dt><dd>${esc(p.nome)}</dd><dt>Responsável</dt><dd>${esc(p.resp)}</dd><dt>Sobre</dt><dd style="font-weight:400">${esc(p.sobre)}</dd>
+          <dt>Formato</dt><dd>a combinar (API, planilha ou arquivo)</dd><dt>Contato técnico</dt><dd>a definir</dd><dt>Situação</dt><dd>${espera}</dd></dl></article>
+      <article class="pn-c"><header><h2>Acesso do parceiro ao CRM</h2><p>só os próprios indicados</p></header>
+        <dl class="pc-kv"><dt>Quem</dt><dd>${esc(p.resp)} (${esc(p.nome)})</dd><dt>Vê</dt><dd style="font-weight:400">os leads e clientes que indicou, a etapa e a próxima ação</dd>
+          <dt>Não vê</dt><dd style="font-weight:400">indicações de outros parceiros, dados fiscais e financeiros da Coleve</dd><dt>Situação</dt><dd><span class="pn-st pn-st--at">a criar</span></dd></dl></article>
+    </section>`;
+}
+desenha();
+document.body.classList.remove('carregando');
+</script>
+<script type="module" src="../chat-canto.js?v=13"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

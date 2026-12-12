@@ -26,6 +26,7 @@ const ICO = {
   conv: '<path d="M4 5h16v11H9l-5 4z"/>',
   funil: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
   agenda: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v3l2 1.5"/>',
+  parc: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.5-3 2.7-5 5.5-5s5 2 5.5 5M14 14.3c.8-.4 1.6-.6 2.5-.6 2.4 0 4.2 1.7 4.6 4.8"/>',
   raio: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4"/>',
   mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
@@ -57,7 +58,8 @@ export function menuEquipe(p) {
       { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv', curto: mk ? 'Conversas' : null }].filter(Boolean) },
     mk ? null : { titulo: 'Vender', itens: [
       { id: 'crm', nome: 'CRM', href: 'crm/', ico: 'funil', curto: 'CRM' },
-      { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' }] },
+      { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' },
+      { id: 'parceiros', nome: 'Parceiros', href: 'parceiros/', ico: 'parc' }] },
     mk ? null : { titulo: 'Cliente novo', itens: [
       { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
       { id: 'paralegal', nome: 'Abertura e alterações', href: 'paralegal/', ico: 'docs' },
