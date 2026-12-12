@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Departamento pessoal · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=4">
+<link rel="stylesheet" href="../painel.css?v=2">
+<style>
+/* Departamento pessoal (Emmanuel, 12/12/2026): a rotina do mês de todos os clientes num quadro só.
+   Cada célula é a tarefa do motor (a mesma de Tarefas). Anexou = vai para aprovação sozinha (0060); aprovar = envia ao cliente. */
+.dp-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.dp-filtros .ui-in{min-width:180px}
+.dp-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px}
+.dp-seg button{height:28px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--ui-txt-2);cursor:pointer}
+.dp-seg button[aria-pressed=true]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.dp-tab{background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px;overflow:auto}
+.dp-tab table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dp-tab th{position:sticky;top:0;background:var(--ui-sup-2);text-align:left;font-size:11px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--ui-linha);white-space:nowrap}
+.dp-tab th small{display:block;text-transform:none;letter-spacing:0;font-weight:400}
+.dp-tab td{padding:8px 12px;border-bottom:1px solid var(--ui-linha-2);vertical-align:middle}
+.dp-tab tr:last-child td{border-bottom:0}
+.dp-tab td:first-child{min-width:200px}
+.dp-tab td:first-child b{display:block;font-weight:500;font-size:13px}
+.dp-tab td:first-child small{color:var(--ui-txt-3);font-size:11.5px}
+.dp-cel{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap;border:1px solid transparent}
+.dp-cel::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.dp-cel:hover{border-color:currentColor}
+.dp-cel small{font-weight:400;opacity:.8}
+.dp-cel[data-s=a_fazer]{background:#EEF1F4;color:#4A5563}.dp-cel[data-s=fazendo]{background:#E8F0FF;color:#1453B8}
+.dp-cel[data-s=conferencia]{background:#FDF3E3;color:#8A5A12}.dp-cel[data-s=pronto]{background:#F1ECFC;color:#5B3FB0}
+.dp-cel[data-s=enviado]{background:#E7F6EE;color:#1E7A4C}.dp-cel[data-atr]{background:#FDECEC;color:#B4262C}
+.dp-na{color:var(--ui-txt-3);font-size:12px}
+.dp-ok{display:flex;gap:6px;flex:none}
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab">
+    <div><small>Área interna · rotina do mês</small><h1>Departamento pessoal</h1>
+      <p><span id="sub">Carregando…</span></p></div>
+    <div class="pn-acoes"><a class="ui-btn" href="../tarefas/">Abrir Tarefas</a></div>
+  </div>
+  <section class="pn-kpis" id="kpis" aria-label="Resumo"></section>
+  <section class="pn-grade" style="margin-bottom:10px">
+    <article class="pn-c pn-c--12" id="aprovar"><header><h2>Aguardando aprovação</h2><p>anexou, conferiu, envia ao cliente</p></header><p class="pn-vazio">Carregando…</p></article>
+  </section>
+  <div class="dp-filtros">
+    <select class="ui-in" id="comp" aria-label="Competência"></select>
+    <div class="dp-seg" id="regime" role="group" aria-label="Regime">
+      <button type="button" data-r="" aria-pressed="true">Todos</button><button type="button" data-r="simples" aria-pressed="false">Simples Nacional</button><button type="button" data-r="outros" aria-pressed="false">Outros regimes</button></div>
+    <input class="ui-in" id="busca" type="search" placeholder="Procurar cliente" aria-label="Procurar cliente">
+  </div>
+  <div class="dp-tab" id="tab"></div>
+  <p class="nota" style="margin-top:14px">Clique na tarefa para abrir, anexar o documento e comentar. Ao anexar, ela vai sozinha para <b>Conferência</b>. Quem aprova clica em <b>Aprovar e enviar</b>: o documento aparece na Área do cliente e o cliente é avisado.</p>
+</main>
+
+<script type="module">
+import { banco, quemSou } from '../conexao.js?v=2';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
+const P = eu.pessoa;
+if (P.area === 'marketing' && !['admin', 'gestor'].includes(P.papel)) { location.replace('../'); throw 0; }
+const APROVA = ['admin', 'gestor'].includes(P.papel);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('nome').textContent = P.nome;
+$('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+$('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
+$('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
+
+const ST = { a_fazer: 'A fazer', fazendo: 'Fazendo', conferencia: 'Conferência', pronto: 'Aprovado', enviado: 'Enviado', cancelado: 'Cancelado' };
+const REG = { mei: 'MEI', simples: 'Simples Nacional', presumido: 'Lucro Presumido', real: 'Lucro Real' };
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mesBR = d => MES[+d.slice(5, 7) - 1] + '/' + d.slice(0, 4);
+const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+let regime = '', T = [], E = [], O = [], EO = [], docs = new Map();
+
+async function carrega() {
+  const [t, e, o, eo] = await Promise.all([
+    banco.from('tarefa').select('id,empresa_id,obrigacao,competencia,status,prazo,titulo,responsavel_id').eq('area', 'dp').neq('status', 'cancelado').not('obrigacao', 'is', null),
+    banco.from('empresa').select('id,nome_fantasia,razao_social,regime,teste').eq('ativo', true),
+    banco.from('obrigacao_tipo').select('codigo,nome').eq('area', 'dp').eq('ativo', true),
+    banco.from('empresa_obrigacao').select('empresa_id,obrigacao').eq('ativa', true)]);
+  T = t.data || []; E = e.data || []; O = o.data || []; EO = eo.data || [];
+  const ordem = ['dctfweb', 'esocial', 'fgts_digital', 'prolabore', 'relatorios_dp'];
+  O.sort((a, b) => (ordem.indexOf(a.codigo) + 99) % 99 - (ordem.indexOf(b.codigo) + 99) % 99);
+  const conf = T.filter(x => x.status === 'conferencia').map(x => x.id);
+  docs = new Map();
+  if (conf.length) {
+    const { data: d } = await banco.from('documento').select('id,tarefa_id,nome').in('tarefa_id', conf);
+    for (const x of d || []) (docs.get(x.tarefa_id) || docs.set(x.tarefa_id, []).get(x.tarefa_id)).push(x);
+  }
+  const comps = [...new Set(T.map(x => x.competencia))].sort().reverse();
+  const sel = $('comp').value;
+  $('comp').innerHTML = (comps.length ? comps : [hoje.slice(0, 7) + '-01']).map(c => `<option value="${c}">Competência ${mesBR(c)}</option>`).join('');
+  if (sel && comps.includes(sel)) $('comp').value = sel;
+  desenha();
+}
+
+const nomeE = e => e.nome_fantasia || e.razao_social;
+function desenha() {
+  const comp = $('comp').value, q = $('busca').value.trim().toLowerCase();
+  const doMes = T.filter(x => x.competencia === comp);
+  const atrasada = x => x.prazo && x.prazo < hoje && !['enviado', 'pronto'].includes(x.status);
+  const n = s => doMes.filter(x => x.status === s).length;
+  $('sub').innerHTML = `<span>competência ${mesBR(comp)}</span><span>${O.length} rotinas por cliente</span>`;
+  $('kpis').innerHTML = `
+    <div class="pn-kpi"><small>Tarefas do mês</small><strong>${doMes.length}</strong><span>${new Set(doMes.map(x => x.empresa_id)).size} clientes</span></div>
+    <div class="pn-kpi"><small>A fazer ${doMes.filter(atrasada).length ? `<span class="pn-st pn-st--ruim">${doMes.filter(atrasada).length} atrasada${doMes.filter(atrasada).length > 1 ? 's' : ''}</span>` : ''}</small><strong>${n('a_fazer') + n('fazendo')}</strong><span>${n('fazendo')} em andamento</span></div>
+    <div class="pn-kpi"><small>Aguardando aprovação</small><strong>${n('conferencia')}</strong><span>documento anexado, falta conferir</span></div>
+    <div class="pn-kpi"><small>Enviadas ao cliente</small><strong>${n('enviado')}<sub>de ${doMes.length}</sub></strong><span>${doMes.length ? Math.round(n('enviado') / doMes.length * 100) : 0}% da competência</span></div>`;
+
+  // aguardando aprovação (todas as competências)
+  const conf = T.filter(x => x.status === 'conferencia');
+  const emp = Object.fromEntries(E.map(e => [e.id, e]));
+  $('aprovar').querySelector('header + *')?.remove();
+  $('aprovar').insertAdjacentHTML('beforeend', conf.length ? `<ul class="pn-lista">${conf.map(x => `<li>
+      <span class="t"><b><a href="../tarefas/#${x.id}" style="color:inherit;text-decoration:none">${esc(x.titulo)}</a></b>
+        <small>${esc(emp[x.empresa_id] ? nomeE(emp[x.empresa_id]) : '')}${(docs.get(x.id) || []).length ? ' · ' + docs.get(x.id).map(d => esc(d.nome)).join(', ') : ' · sem anexo'}</small></span>
+      <span class="dp-ok"><a class="ui-btn" href="../tarefas/#${x.id}">Abrir</a>${APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></li>`).join('')}</ul>`
+    : '<p class="pn-ok"><span class="pn-st pn-st--ok">em dia</span>Nada esperando aprovação.</p>');
+
+  // quadro: cliente x rotina
+  const aplica = new Set(EO.map(x => x.empresa_id + '|' + x.obrigacao));
+  const L = E.filter(e => O.some(o => aplica.has(e.id + '|' + o.codigo)))
+    .filter(e => !regime || (regime === 'simples' ? e.regime === 'simples' : e.regime !== 'simples'))
+    .filter(e => !q || nomeE(e).toLowerCase().includes(q))
+    .sort((a, b) => (a.teste - b.teste) || nomeE(a).localeCompare(nomeE(b)));
+  const cel = (e, o) => {
+    const t = doMes.find(x => x.empresa_id === e.id && x.obrigacao === o.codigo);
+    if (t) return `<a class="dp-cel" data-s="${t.status}"${atrasada(t) ? ' data-atr' : ''} href="../tarefas/#${t.id}" title="${esc(t.titulo)}">${ST[t.status]}${t.prazo ? `<small>${dm(t.prazo)}</small>` : ''}</a>`;
+    return aplica.has(e.id + '|' + o.codigo) ? '<span class="dp-na" title="A tarefa nasce no dia 1º do mês">a gerar</span>' : '<span class="dp-na">não se aplica</span>';
+  };
+  $('tab').innerHTML = L.length ? `<table><thead><tr><th>Cliente <small>${L.length} empresa${L.length === 1 ? '' : 's'}</small></th>${O.map(o => `<th>${esc(o.nome)}</th>`).join('')}</tr></thead>
+    <tbody>${L.map(e => `<tr><td><b>${esc(nomeE(e))}</b><small>${REG[e.regime] || e.regime || 'regime a definir'}${e.teste ? ' · teste' : ''}</small></td>${O.map(o => `<td>${cel(e, o)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    : '<p class="pn-vazio" style="padding:16px">Nenhum cliente com esse filtro.</p>';
+}
+
+$('comp').onchange = desenha; $('busca').oninput = desenha;
+$('regime').onclick = e => { const b = e.target.closest('button'); if (!b) return; regime = b.dataset.r;
+  $('regime').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenha(); };
+$('aprovar').addEventListener('click', async e => {
+  const b = e.target.closest('[data-env]'); if (!b) return;
+  b.disabled = true; b.textContent = 'Enviando…';
+  const { error } = await banco.rpc('entregar_documentos', { p_tarefa: b.dataset.env });
+  if (error) { b.disabled = false; b.textContent = 'Aprovar e enviar'; b.title = error.message; b.closest('li').querySelector('small').textContent = 'Não enviou: ' + error.message; return; }
+  await carrega();
+});
+
+await carrega();
+document.body.classList.remove('carregando');
+</script>
+<script type="module" src="../chat-canto.js?v=14"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

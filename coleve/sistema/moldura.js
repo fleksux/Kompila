@@ -67,7 +67,8 @@ export function menuEquipe(p) {
     mk ? null : { titulo: 'Rotina do mês', itens: [
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
-      { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' }] },
+      { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
+      { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' }] },
     mk ? null : { titulo: 'Carteira', itens: [
       { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc' },
       { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
