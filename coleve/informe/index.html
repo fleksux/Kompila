@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Informe da Coleve Contabilidade para os clientes.">
+<meta property="og:title" content="Informe Coleve">
+<meta property="og:description" content="Uma notícia que pode impactar a sua empresa, explicada pela Coleve.">
+<meta property="og:image" content="https://kompila.com.br/coleve/img/banner_hero.webp">
+<meta name="theme-color" content="#1A71FF">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/Gabarito-VariableFont_wght.ttf) format("truetype");font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:Gabarito,system-ui,sans-serif;background:#EEF2F8;color:#282828;-webkit-font-smoothing:antialiased}
+.pag{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+.inf{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 16px 48px rgb(20 40 80 / .12)}
+.topo{background:#1A71FF;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topo img{height:40px;width:auto}
+.topo span{background:#B9FC01;color:#282828;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.inf--cont .topo{background:#fff;border-bottom:4px solid #1A71FF}
+.c{padding:30px 28px 26px}
+.c small{display:block;font-size:13px;color:#8a919c;margin-bottom:10px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;font-weight:800;margin:0 0 18px;letter-spacing:-.01em}
+.txt{font-size:17px;line-height:1.65;color:#3a3f47;white-space:pre-line}
+.fonte{border-top:1px solid #eef0f3;padding:16px 28px 22px;font-size:14px;color:#6b7280}
+.fonte a{color:#1A71FF}
+.cta{margin-top:22px;background:#282828;color:#fff;border-radius:20px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta p{margin:0;font-size:16px;line-height:1.45;max-width:400px}
+.cta a{background:#B9FC01;color:#282828;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:99px;white-space:nowrap}
+.vazio{text-align:center;padding:80px 20px;color:#6b7280}
+@media (max-width:520px){.topo{padding:18px 20px}.topo img{height:32px}.c{padding:24px 20px 20px}.fonte{padding:14px 20px 18px}.cta{padding:20px}}
+</style>
+</head>
+<body>
+<main class="pag" id="pag"><p class="vazio">Carregando o informe…</p></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const banco = createClient('https://hnuxwonsaijfxeqojlie.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhudXh3b25zYWlqZnhlcW9qbGllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxNDk2NzQsImV4cCI6MjEwODcyNTY3NH0.lZP7V-RwS-x0Pwn6Jmv8AHBqGrI4XNi7_l9B96ZcDeQ', { auth: { persistSession: false } });
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const codigo = new URLSearchParams(location.search).get('c') || '';
+const { data: i } = codigo ? await banco.rpc('informe_ver', { p_codigo: codigo }) : { data: null };
+const pag = document.getElementById('pag');
+if (!i) pag.innerHTML = '<p class="vazio">Informe não encontrado. Confira o link que você recebeu.</p>';
+else {
+  const ev = i.painel === 'eletromobilidade';
+  document.title = i.titulo + ' · Informe Coleve';
+  const quando = new Date(i.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const fonte = (i.fonte || '').replace(/ · via .*$/, '');
+  pag.innerHTML = `<article class="inf${ev ? '' : ' inf--cont'}">
+      <div class="topo"><img src="../img/${ev ? 'logo_ev_branco.png' : 'logo_contabilidade.svg'}" alt="Coleve ${ev ? 'eletromobilidade' : 'Contabilidade'}"><span>Informe Coleve</span></div>
+      <div class="c"><small>${quando}</small><h1>${esc(i.titulo)}</h1><div class="txt">${esc(i.texto)}</div></div>
+      ${fonte ? `<div class="fonte">Fonte: ${i.fonte_link ? `<a href="${esc(i.fonte_link)}" target="_blank" rel="noopener">${esc(fonte)}</a>` : esc(fonte)}</div>` : ''}
+    </article>
+    <aside class="cta"><p>Ficou com dúvida sobre como isso afeta a sua empresa? Fala com a Coleve.</p><a href="https://wa.me/5511920027321?text=${encodeURIComponent('Olá! Li o informe "' + i.titulo + '" e tenho uma dúvida.')}">Falar com a Coleve</a></aside>`;
+}
+</script>
+</body>
+</html>

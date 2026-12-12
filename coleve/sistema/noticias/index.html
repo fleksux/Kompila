@@ -38,6 +38,38 @@
 .nt-area[data-a="Tributário"]{background:#E8F0FF;color:#1453B8}.nt-area[data-a="Recarga"]{background:#F2FCD9;color:#4B6B00}
 .nt-area[data-a="Regulação"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Mercado"]{background:#E7F6EE;color:#1E7A4C}.nt-area[data-a="Mundo"]{background:#EEF1F4;color:#4A5563}
 .nt-area[data-a="Societário"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Jurídico"]{background:#FDF3E3;color:#8A5A12}
+.nt-acoes{flex:none;display:flex;gap:6px;align-items:center;margin-top:1px}
+.nt-acoes button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--ui-linha);background:var(--ui-sup);font:inherit;font-size:12px;font-weight:500;color:var(--ui-txt-2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.nt-acoes button:hover{border-color:#1A71FF;color:#1A71FF}
+.nt-acoes button.is-on{background:#F2FCD9;border-color:#B9FC01;color:#3D5700}
+.nt-acoes svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nt-chips button.nt-salvas{border-style:dashed}
+dialog.nt-dlg{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-height:92vh;box-shadow:0 24px 64px rgb(0 0 0 / .25)}
+dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
+.nt-dlg form{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-height:92vh}
+.nt-dlg .ed{padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.nt-dlg h2{font-size:17px;font-weight:600;margin:0}
+.nt-dlg label{font-size:12px;font-weight:600;color:var(--ui-txt-2);display:flex;flex-direction:column;gap:5px}
+.nt-dlg input[type=text],.nt-dlg textarea{font:inherit;font-size:13.5px;border:1px solid var(--ui-linha);border-radius:8px;padding:9px 11px;background:var(--ui-sup);color:var(--ui-txt)}
+.nt-dlg textarea{min-height:150px;resize:vertical;line-height:1.5}
+.nt-dlg .cli{border:1px solid var(--ui-linha);border-radius:8px;max-height:180px;overflow:auto;padding:4px 0}
+.nt-dlg .cli label{flex-direction:row;align-items:center;gap:8px;font-weight:400;font-size:13px;color:var(--ui-txt);padding:5px 11px;cursor:pointer}
+.nt-dlg .cli label:hover{background:var(--ui-hover)}
+.nt-dlg .cli small{color:var(--ui-txt-3);margin-left:auto}
+.nt-dlg .aviso{font-size:12px;line-height:1.45;background:#FDF3E3;color:#7A4E0C;border-radius:8px;padding:9px 11px}
+.nt-dlg .bts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.nt-dlg .pv{background:#EEF2F8;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.nt-dlg .pv > small{font-size:11px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.05em}
+.inf{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgb(20 40 80 / .12);font-family:Gabarito,system-ui,sans-serif}
+.inf__topo{background:#1A71FF;padding:16px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+.inf__topo img{height:30px;width:auto}
+.inf--cont .inf__topo{background:#fff;border-bottom:3px solid #1A71FF}
+.inf__topo span{background:#B9FC01;color:#282828;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.inf__c{padding:18px 18px 16px}
+.inf__c h3{font-size:19px;line-height:1.2;font-weight:800;margin:0 0 10px;color:#282828}
+.inf__c p{font-size:13.5px;line-height:1.55;color:#3a3f47;margin:0;white-space:pre-line}
+.inf__f{font-size:11.5px;color:#8a919c;border-top:1px solid #eef0f3;padding:10px 18px 14px}
+@media (max-width:760px){.nt-dlg form{grid-template-columns:1fr}.nt-dlg .pv{order:-1}.nt-acoes button span{display:none}}
 @media (max-width:640px){.nt-area{display:none}.nt-lista li{padding:10px 12px}}
 </style>
 </head>
@@ -66,6 +98,25 @@
   <p class="nota" style="margin-top:16px">As notícias são buscadas de hora em hora, das 6h às 21h, nas fontes oficiais, nas associações e nos portais do setor. Cada uma abre no site de onde veio.</p>
 </main>
 
+
+<dialog class="nt-dlg" id="dlg">
+  <form method="dialog" id="dlg-f">
+    <div class="ed">
+      <h2>Enviar ao cliente como informe da Coleve</h2>
+      <label>Título do informe<input type="text" id="i-tit" maxlength="200" required></label>
+      <label>Texto (escreva com as palavras da Coleve: o que mudou e o que o cliente precisa fazer)<textarea id="i-txt" maxlength="4000" required></textarea></label>
+      <label>Clientes<input type="text" id="i-busca" placeholder="Procurar cliente"></label>
+      <div class="cli" id="i-cli"></div>
+      <p class="aviso" id="i-aviso" hidden></p>
+      <div class="bts"><button type="button" class="ui-btn" id="i-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="i-ok">Colocar na fila</button></div>
+    </div>
+    <div class="pv"><small>Como o cliente vê</small>
+      <div class="inf"><div class="inf__topo"><img src="../../img/logo_ev_branco.png" alt="Coleve"><span>Informe Coleve</span></div>
+        <div class="inf__c"><h3 id="pv-tit"></h3><p id="pv-txt"></p></div><div class="inf__f" id="pv-fonte"></div></div>
+      <small style="text-transform:none;letter-spacing:0;font-weight:400;margin-top:6px">No WhatsApp vai o título, o começo do texto e o link desta página.</small>
+    </div>
+  </form>
+</dialog>
 <script type="module">
 import { banco, quemSou } from '../conexao.js?v=2';
 
@@ -87,7 +138,8 @@ $('sec').textContent = 'Área interna · notícias do dia';
 document.title = (EV ? 'Eletromobilidade' : 'Notícias') + ' · Sistema Coleve';
 const AREAS = EV ? ['Todas', 'Tributário', 'Regulação', 'Recarga', 'Mercado', 'Indústria', 'Mundo'] : ['Todas', 'Fiscal', 'Contábil', 'DP', 'Societário', 'Jurídico', 'Geral'];
 let area = 'Todas', todas = [];
-$('chips').innerHTML = AREAS.map(a => `<button type="button" data-a="${a}"${a === area ? ' class="is-on"' : ''}>${a}</button>`).join('');
+let salvas = new Map();   // noticia_id -> link do Drive
+$('chips').innerHTML = AREAS.map(a => `<button type="button" data-a="${a}"${a === area ? ' class="is-on"' : ''}>${a}</button>`).join('') + '<button type="button" class="nt-salvas" data-a="Guardadas">Guardadas</button>';
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; area = b.dataset.a;
   $('chips').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b)); desenha(); };
 $('busca').oninput = () => desenha();
@@ -97,11 +149,18 @@ const hoje = sp(new Date()), ontem = sp(new Date(Date.now() - 864e5));
 const nomeDia = d => d === hoje ? 'Hoje' : d === ontem ? 'Ontem'
   : new Date(d + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
 const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const IC = { drive: '<svg viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6zM14 4v5h5M9 14l3 3 3-3M12 10v7"/></svg>', env: '<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg>' };
 const sem = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 async function carrega() {
-  const { data, error } = await banco.from('noticia').select('titulo,link,resumo,fonte,area,publicado_em').eq('painel', PAINEL)
-    .gte('publicado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('publicado_em', { ascending: false }).limit(600);
+  const [{ data, error }, { data: sv }] = await Promise.all([
+    banco.from('noticia').select('id,titulo,link,resumo,fonte,area,publicado_em').eq('painel', PAINEL)
+      .gte('publicado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('publicado_em', { ascending: false }).limit(600),
+    banco.from('noticia_salva').select('noticia_id,drive_link,noticia(id,titulo,link,resumo,fonte,area,publicado_em,painel)')]);
+  salvas = new Map((sv || []).map(x => [x.noticia_id, x.drive_link]));
+  // guardada de mais de 7 dias continua aparecendo em Guardadas
+  const ids = new Set((data || []).map(n => n.id));
+  for (const x of sv || []) if (x.noticia && x.noticia.painel === PAINEL && !ids.has(x.noticia_id)) data?.push(x.noticia);
   if (error) { $('lista').innerHTML = '<p class="pn-vazio">Não deu pra carregar as notícias. Atualize a página.</p>'; return; }
   todas = data || [];
   const doDia = todas.filter(n => sp(n.publicado_em) === hoje).length;
@@ -111,15 +170,78 @@ async function carrega() {
 
 function desenha() {
   const q = sem($('busca').value.trim());
-  const L = todas.filter(n => (area === 'Todas' || n.area === area) && (!q || sem(n.titulo + ' ' + (n.resumo || '') + ' ' + n.fonte).includes(q)));
+  const L = todas.filter(n => (area === 'Todas' || n.area === area || (area === 'Guardadas' && salvas.has(n.id))) && (!q || sem(n.titulo + ' ' + (n.resumo || '') + ' ' + n.fonte).includes(q)));
   if (!L.length) { $('lista').innerHTML = `<p class="pn-vazio">${todas.length ? 'Nenhuma notícia com esse filtro.' : 'As notícias aparecem aqui na próxima coleta.'}</p>`; return; }
   const dias = {};
   for (const n of L) (dias[sp(n.publicado_em)] ||= []).push(n);
   $('lista').innerHTML = Object.entries(dias).map(([d, ns]) => `<p class="nt-dia">${nomeDia(d)} · ${ns.length}</p><ul class="nt-lista">${ns.map(n => `<li>
       <span class="nt-area" data-a="${esc(n.area)}">${esc(n.area)}</span>
       <div class="t"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>${n.resumo ? `<p>${esc(n.resumo)}</p>` : ''}
-        <small>${esc(n.fonte)} · ${hora(n.publicado_em)}</small></div></li>`).join('')}</ul>`).join('');
+        <small>${esc(n.fonte)} · ${hora(n.publicado_em)}${salvas.get(n.id) ? ` · <a href="${esc(salvas.get(n.id))}" target="_blank" rel="noopener" style="font-size:inherit;color:#1A71FF">abrir no Drive</a>` : ''}</small></div>
+      <div class="nt-acoes"><button type="button" data-g="${n.id}"${salvas.has(n.id) ? ' class="is-on"' : ''} title="Guardar no Drive">${IC.drive}<span>${salvas.has(n.id) ? 'Guardada' : 'Guardar'}</span></button>
+        <button type="button" data-e="${n.id}" title="Enviar ao cliente como informe">${IC.env}<span>Enviar</span></button></div></li>`).join('')}</ul>`).join('');
 }
+
+
+// ===== guardar no Drive =====
+$('lista').addEventListener('click', async e => {
+  const g = e.target.closest('[data-g]'), en = e.target.closest('[data-e]');
+  if (g) {
+    const id = +g.dataset.g;
+    if (salvas.get(id)) { window.open(salvas.get(id), '_blank', 'noopener'); return; }
+    g.disabled = true; g.querySelector('span').textContent = 'Guardando…';
+    const { data, error } = await banco.functions.invoke('drive', { body: { acao: 'noticia', noticia_id: id } });
+    g.disabled = false;
+    if (error || !data?.link) { g.querySelector('span').textContent = 'Tentar de novo'; alertaCurto('Não deu pra guardar no Drive' + (data?.erro ? ': ' + data.erro : '.')); return; }
+    salvas.set(id, data.link); desenha();
+  }
+  if (en) abreInforme(todas.find(n => n.id === +en.dataset.e));
+});
+const alertaCurto = t => { $('resumo').textContent = t; setTimeout(() => carrega(), 5000); };
+
+// ===== informe para o cliente =====
+let empresas = null, atual = null;
+async function abreInforme(n) {
+  if (!n) return;
+  atual = n;
+  document.querySelector('.inf').classList.toggle('inf--cont', !EV);
+  document.querySelector('.inf__topo img').src = EV ? '../../img/logo_ev_branco.png' : '../../img/logo_contabilidade.svg';
+  $('i-tit').value = n.titulo;
+  $('i-txt').value = (n.resumo ? n.resumo + '\n\n' : '') + 'O que isso muda para a sua empresa: ';
+  $('pv-fonte').textContent = 'Fonte: ' + n.fonte.replace(/ · via .*$/, '');
+  if (!empresas) {
+    const [{ data: es }, { data: cfg }] = await Promise.all([
+      banco.from('empresa').select('id,razao_social,nome_fantasia,teste,ativo').eq('ativo', true).order('nome_fantasia'),
+      banco.from('envio_config').select('canal,ativo')]);
+    empresas = es || [];
+    const zap = (cfg || []).find(c => c.canal === 'whatsapp');
+    if (!zap?.ativo) { $('i-aviso').hidden = false;
+      $('i-aviso').textContent = 'O WhatsApp da Coleve ainda não está conectado ao sistema. O informe fica pronto e entra na fila de Envios; sai para o cliente assim que o celular for conectado.'; }
+  }
+  $('i-busca').value = ''; listaCli(); pv();
+  $('dlg').showModal(); $('i-txt').focus();
+}
+const nomeE = e => e.nome_fantasia || e.razao_social;
+function listaCli() {
+  const q = sem($('i-busca').value.trim()), marcados = new Set([...document.querySelectorAll('#i-cli input:checked')].map(i => i.value));
+  $('i-cli').innerHTML = empresas.filter(e => !q || sem(nomeE(e)).includes(q)).map(e =>
+    `<label><input type="checkbox" value="${e.id}"${marcados.has(e.id) ? ' checked' : ''}>${esc(nomeE(e))}${e.teste ? '<small>teste</small>' : ''}</label>`).join('')
+    || '<p class="pn-vazio" style="padding:8px 11px">Nenhum cliente com esse nome.</p>';
+}
+const pv = () => { $('pv-tit').textContent = $('i-tit').value; $('pv-txt').textContent = $('i-txt').value; };
+$('i-tit').oninput = pv; $('i-txt').oninput = pv; $('i-busca').oninput = listaCli;
+$('i-cancela').onclick = () => $('dlg').close();
+$('dlg-f').onsubmit = async e => {
+  e.preventDefault();
+  const ids = [...document.querySelectorAll('#i-cli input:checked')].map(i => i.value);
+  if (!ids.length) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Escolha pelo menos um cliente.'; return; }
+  const b = $('i-ok'); b.disabled = true; b.textContent = 'Colocando…';
+  const { data, error } = await banco.rpc('informe_enviar', { p_noticia: atual.id, p_titulo: $('i-tit').value, p_texto: $('i-txt').value, p_empresas: ids });
+  b.disabled = false; b.textContent = 'Colocar na fila';
+  if (error) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Não deu: ' + error.message; return; }
+  $('dlg').close();
+  $('resumo').innerHTML = `Informe criado: <a href="${esc(data.link)}" target="_blank" rel="noopener" style="color:#1A71FF">ver a página</a> · ${data.na_fila} envio${data.na_fila === 1 ? '' : 's'} na fila${data.na_fila ? '' : ' (o cliente não tem contato com WhatsApp autorizado)'} · <a href="../envios/" style="color:#1A71FF">abrir Envios</a>`;
+};
 
 $('atualizar').onclick = async () => {
   const b = $('atualizar'); b.disabled = true; b.textContent = 'Buscando…';
