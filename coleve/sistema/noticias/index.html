@@ -136,7 +136,7 @@ const EV = PAINEL === 'eletromobilidade';
 $('titulo').textContent = EV ? 'Eletromobilidade' : 'Contabilidade';
 $('sec').textContent = 'Área interna · notícias do dia';
 document.title = (EV ? 'Eletromobilidade' : 'Notícias') + ' · Sistema Coleve';
-const AREAS = EV ? ['Todas', 'Tributário', 'Regulação', 'Recarga', 'Mercado', 'Indústria', 'Mundo'] : ['Todas', 'Fiscal', 'Contábil', 'DP', 'Societário', 'Jurídico', 'Geral'];
+const AREAS = EV ? ['Todas', 'Tributário', 'Regulação', 'Recarga', 'Mercado', 'Indústria'] : ['Todas', 'Fiscal', 'Contábil', 'DP', 'Societário', 'Jurídico', 'Geral'];
 let area = 'Todas', todas = [];
 let salvas = new Map();   // noticia_id -> link do Drive
 $('chips').innerHTML = AREAS.map(a => `<button type="button" data-a="${a}"${a === area ? ' class="is-on"' : ''}>${a}</button>`).join('') + '<button type="button" class="nt-salvas" data-a="Guardadas">Guardadas</button>';
