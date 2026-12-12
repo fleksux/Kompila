@@ -47,6 +47,8 @@ export const MENU_CLIENTE = [
 // o dia → vender → o cliente entra → a rotina do mês → a carteira → o time. Marketing (analista) só vê o que é dele.
 export function menuEquipe(p) {
   const mk = p?.area === 'marketing' && !['admin', 'gestor'].includes(p?.papel);
+  // Manu 12/12: "o acesso da Paula restringe só para o módulo marketing"
+  if (mk) return [{ itens: [{ id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: 'Marketing' }] }];
   const G = [
     { itens: [
       { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
@@ -90,6 +92,9 @@ const atual = () => {
 
 export function montarMoldura({ empresa, equipe = null } = {}) {
   if (document.querySelector('.mold')) return;
+  // marketing (analista) só usa o módulo Marketing: qualquer outra tela da equipe leva pra lá
+  if (equipe && equipe.area === 'marketing' && !['admin', 'gestor'].includes(equipe.papel)
+      && !location.pathname.startsWith(new URL(BASE).pathname + 'marketing/')) { location.replace(BASE + 'marketing/'); return; }
   if (!document.querySelector('link[href*="moldura.css"]'))
     document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=4">`);
   const grupos = equipe ? menuEquipe(equipe) : [{ itens: MENU_CLIENTE.slice(0, 4) }, { titulo: 'Acompanhar', itens: MENU_CLIENTE.slice(4) }];
