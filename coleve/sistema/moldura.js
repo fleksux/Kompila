@@ -71,7 +71,8 @@ export function menuEquipe(p) {
       { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' }] },
     mk ? null : { titulo: 'Carteira', itens: [
       { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc' },
-      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
+      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' },
+      ...(['admin', 'gestor'].includes(p?.papel) ? [{ id: 'financeiro', nome: 'Financeiro', href: 'financeiro/', ico: 'prop' }] : [])] },
     { titulo: 'Time', itens: [
       { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
       { id: 'reunioes', nome: 'Reuniões internas', href: 'tarefas/reunioes/', ico: 'reun' },

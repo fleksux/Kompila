@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financeiro · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=4">
+<link rel="stylesheet" href="../painel.css?v=2">
+<style>
+/* Financeiro (Emmanuel, 12/12/2026): contas a receber e a pagar do Omie da Coleve, lidas de hora em hora (0061).
+   Só admin e gestor (eh_chefe). Só leitura: nada aqui muda o Omie. */
+.fi-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.fi-ent{color:#1E7A4C}.fi-sai{color:#B4262C}
+.fi-meses{display:flex;flex-direction:column;gap:7px}
+.fi-meses div{display:grid;grid-template-columns:62px 1fr 96px;align-items:center;gap:10px;font-size:12px}
+.fi-meses em{display:flex;flex-direction:column;gap:3px}
+.fi-meses i{display:block;height:7px;border-radius:4px;min-width:2px}
+.fi-meses b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.fi-leg{display:flex;gap:14px;font-size:11.5px;color:var(--ui-txt-3);margin:-4px 0 10px}
+.fi-leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:currentColor;vertical-align:0}
+.pn-lista .v small{display:block;text-align:right;font-size:11px;font-weight:400;color:var(--ui-txt-3)}
+.fi-mais{border:0;background:none;color:var(--ui-azul);font:inherit;font-size:12px;font-weight:500;cursor:pointer;padding:8px 0 0;text-align:left}
+.fi-sync{font-size:12px;color:var(--ui-txt-3)}
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab">
+    <div><small>Área interna · gestão</small><h1>Financeiro</h1>
+      <p><span>dados do Omie da Coleve</span><span class="fi-sync" id="sync">…</span></p></div>
+    <div class="pn-acoes"><button class="ui-btn" id="atualiza" type="button">Atualizar agora</button></div>
+  </div>
+  <div class="fi-filtros">
+    <select class="ui-in" id="mes" aria-label="Mês"></select>
+    <input class="ui-in" id="busca" type="search" placeholder="Procurar cliente ou fornecedor" aria-label="Procurar">
+  </div>
+  <section class="pn-kpis" id="kpis" aria-label="Resumo do mês"></section>
+  <section class="pn-grade" id="grade"></section>
+</main>
+
+<script type="module">
+import { banco, quemSou } from '../conexao.js?v=2';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
+const P = eu.pessoa;
+if (!['admin', 'gestor'].includes(P.papel)) { location.replace('../'); throw 0; }
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('nome').textContent = P.nome;
+$('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+$('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
+$('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
+
+const reais = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const curto = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mesBR = m => MES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
+const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+let T = [], abertos = {};
+
+async function carrega() {
+  const [t, s] = await Promise.all([
+    banco.from('fin_titulo').select('*').neq('status', 'CANCELADO').limit(5000),
+    banco.from('fin_sync').select('*').maybeSingle()]);
+  T = t.data || [];
+  const sy = s.data;
+  $('sync').textContent = sy?.ultima ? `atualizado ${new Date(sy.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}${sy.ok ? '' : ' · falhou: ' + sy.erro}` : 'ainda não leu o Omie';
+  const meses = [...new Set(T.flatMap(x => [x.pagamento, x.vencimento]).filter(Boolean).map(d => d.slice(0, 7)))].filter(m => m <= hoje.slice(0, 7)).sort().reverse();
+  const sel = $('mes').value || hoje.slice(0, 7);
+  $('mes').innerHTML = meses.map(m => `<option value="${m}">${MES[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}</option>`).join('');
+  $('mes').value = meses.includes(sel) ? sel : meses[0];
+  desenha();
+}
+
+function desenha() {
+  const mes = $('mes').value, q = $('busca').value.trim().toLowerCase();
+  const F = T.filter(x => !q || (x.parceiro_nome || '').toLowerCase().includes(q) || (x.categoria_nome || '').toLowerCase().includes(q));
+  const noMes = d => d && d.startsWith(mes);
+  const recebidos = F.filter(x => x.natureza === 'R' && x.pago > 0 && noMes(x.pagamento));
+  const pagos = F.filter(x => x.natureza === 'P' && x.pago > 0 && noMes(x.pagamento));
+  const aReceber = F.filter(x => x.natureza === 'R' && x.aberto > 0);
+  const aPagar = F.filter(x => x.natureza === 'P' && x.aberto > 0);
+  const soma = (L, k) => L.reduce((a, x) => a + Number(x[k] || 0), 0);
+  const atr = L => L.filter(x => x.vencimento && x.vencimento < hoje);
+  const proxMes = L => L.filter(x => x.vencimento && x.vencimento >= hoje && x.vencimento <= new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10));
+  const saldo = soma(recebidos, 'pago') - soma(pagos, 'pago');
+
+  $('kpis').innerHTML = `
+    <div class="pn-kpi"><small>Recebido em ${mesBR(mes)}</small><strong class="fi-ent">${reais(soma(recebidos, 'pago'))}</strong><span>${recebidos.length} recebimento${recebidos.length === 1 ? '' : 's'}</span></div>
+    <div class="pn-kpi"><small>Pago em ${mesBR(mes)}</small><strong class="fi-sai">${reais(soma(pagos, 'pago'))}</strong><span>${pagos.length} pagamento${pagos.length === 1 ? '' : 's'} · saldo ${reais(saldo)}</span></div>
+    <div class="pn-kpi"><small>A receber ${atr(aReceber).length ? `<span class="pn-st pn-st--ruim">${atr(aReceber).length} atrasado${atr(aReceber).length > 1 ? 's' : ''}</span>` : ''}</small><strong>${reais(soma(aReceber, 'aberto'))}</strong><span>${reais(soma(atr(aReceber), 'aberto'))} vencido · ${reais(soma(proxMes(aReceber), 'aberto'))} em 30 dias</span></div>
+    <div class="pn-kpi"><small>A pagar ${atr(aPagar).length ? `<span class="pn-st pn-st--ruim">${atr(aPagar).length} atrasado${atr(aPagar).length > 1 ? 's' : ''}</span>` : ''}</small><strong>${reais(soma(aPagar, 'aberto'))}</strong><span>${reais(soma(atr(aPagar), 'aberto'))} vencido · ${reais(soma(proxMes(aPagar), 'aberto'))} em 30 dias</span></div>`;
+
+  // últimos 6 meses: entrou x saiu
+  const ms = []; { const d = new Date(mes + '-15'); for (let i = 5; i >= 0; i--) { const x = new Date(d); x.setMonth(d.getMonth() - i); ms.push(x.toISOString().slice(0, 7)); } }
+  const ent = m => soma(F.filter(x => x.natureza === 'R' && x.pagamento?.startsWith(m)), 'pago');
+  const sai = m => soma(F.filter(x => x.natureza === 'P' && x.pagamento?.startsWith(m)), 'pago');
+  const max = Math.max(1, ...ms.map(m => Math.max(ent(m), sai(m))));
+  const meses = ms.map(m => `<div><span>${mesBR(m)}</span><em><i style="width:${ent(m) / max * 100}%;background:#2FA36B"></i><i style="width:${sai(m) / max * 100}%;background:#E0565B"></i></em><b class="${ent(m) - sai(m) >= 0 ? 'fi-ent' : 'fi-sai'}">${curto(ent(m) - sai(m))}</b></div>`).join('');
+
+  const lista = (id, L, dataK, valK, vazio) => {
+    const n = abertos[id] ? L.length : 8;
+    return L.length ? `<ul class="pn-lista">${L.slice(0, n).map(x => `<li><span class="t"><b>${esc(x.parceiro_nome || 'sem nome')}</b>
+      <small>${[x.categoria_nome, x.parcela && x.parcela !== '001/001' ? 'parcela ' + x.parcela : '', x.tipo_doc].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="v">${reais(x[valK])}<small>${dataK === 'vencimento' && x.vencimento < hoje ? '<span class="fi-sai">venceu ' + dm(x.vencimento) + '</span>' : dm(x[dataK])}</small></span></li>`).join('')}</ul>
+      ${L.length > n ? `<button class="fi-mais" type="button" data-mais="${id}">ver todos (${L.length})</button>` : ''}`
+      : `<p class="pn-vazio">${vazio}</p>`;
+  };
+  const porData = (k, asc) => (a, b) => asc ? (a[k] || '').localeCompare(b[k] || '') : (b[k] || '').localeCompare(a[k] || '');
+  $('grade').innerHTML = `
+    <article class="pn-c"><header><h2>Quem pagou a Coleve</h2><p>${mesBR(mes)} · ${reais(soma(recebidos, 'pago'))}</p></header>${lista('rec', recebidos.sort(porData('pagamento')), 'pagamento', 'pago', 'Nenhum recebimento neste mês.')}</article>
+    <article class="pn-c"><header><h2>Quem a Coleve pagou</h2><p>${mesBR(mes)} · ${reais(soma(pagos, 'pago'))}</p></header>${lista('pag', pagos.sort(porData('pagamento')), 'pagamento', 'pago', 'Nenhum pagamento neste mês.')}</article>
+    <article class="pn-c"><header><h2>A receber</h2><p>em aberto, por vencimento</p></header>${lista('arec', aReceber.sort(porData('vencimento', true)), 'vencimento', 'aberto', 'Nada em aberto.')}</article>
+    <article class="pn-c"><header><h2>A pagar</h2><p>em aberto, por vencimento</p></header>${lista('apag', aPagar.sort(porData('vencimento', true)), 'vencimento', 'aberto', 'Nada em aberto.')}</article>
+    <article class="pn-c pn-c--12"><header><h2>Entradas e saídas</h2><p>últimos 6 meses, pelo dia do pagamento · saldo à direita</p></header>
+      <div class="fi-leg"><span style="color:#2FA36B">recebido</span><span style="color:#E0565B">pago</span></div><div class="fi-meses">${meses}</div></article>`;
+}
+
+$('mes').onchange = desenha; $('busca').oninput = desenha;
+$('grade').addEventListener('click', e => { const b = e.target.closest('[data-mais]'); if (b) { abertos[b.dataset.mais] = true; desenha(); } });
+$('atualiza').onclick = async () => {
+  const b = $('atualiza'); b.disabled = true; b.textContent = 'Lendo o Omie…';
+  const antes = (await banco.from('fin_sync').select('ultima').maybeSingle()).data?.ultima;
+  await banco.rpc('financeiro_atualizar');
+  for (let i = 0; i < 24; i++) { await new Promise(r => setTimeout(r, 5000));
+    const u = (await banco.from('fin_sync').select('ultima').maybeSingle()).data?.ultima; if (u && u !== antes) break; }
+  await carrega(); b.disabled = false; b.textContent = 'Atualizar agora';
+};
+
+await carrega();
+document.body.classList.remove('carregando');
+</script>
+<script type="module" src="../chat-canto.js?v=15"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>
