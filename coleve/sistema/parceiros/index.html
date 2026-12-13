@@ -99,7 +99,7 @@ const I = {
 const chefe = ['admin', 'gestor'].includes(P.papel);
 const hoje = new Date(); const ym = (a, m) => `${a}-${String(m).padStart(2, '0')}`;
 const MES = ym(hoje.getFullYear(), hoje.getMonth() + 1), PROX = hoje.getMonth() === 11 ? ym(hoje.getFullYear() + 1, 1) : ym(hoje.getFullYear(), hoje.getMonth() + 2);
-const [{ data: ops }, { data: etapas }, { data: rec }, { data: emps }, { data: fin }] = await Promise.all([
+const [{ data: ops }, { data: etapas }, { data: rec0 }, { data: emps }, { data: fin }] = await Promise.all([
   banco.from('crm_oportunidade').select('id,empresa_id,empresa_nome,contato_nome,cidade,uf,parceiro,parceiro_resp,origem_detalhe,etapa,indicado_em,criado_em,valor_proposta,repasse_pct').eq('ativo', true),
   banco.from('crm_etapa').select('codigo,nome,ordem,papel,cor').order('ordem'),
   banco.from('crm_recebimento').select('oportunidade_id,competencia,valor_repasse,repasse_pago_em'),
@@ -107,6 +107,7 @@ const [{ data: ops }, { data: etapas }, { data: rec }, { data: emps }, { data: f
   // 12/12 23h Emmanuel: painel do mês que compara o financeiro (Omie) com os leads do parceiro. fin_titulo só abre pra admin e gestor (RLS).
   chefe ? banco.from('fin_titulo').select('parceiro_doc,parceiro_nome,status,vencimento,pagamento,valor,pago,aberto').eq('natureza', 'R').neq('status', 'CANCELADO').gte('vencimento', MES + '-01').lt('vencimento', PROX + '-01') : Promise.resolve({ data: [] })
 ]);
+const rec = rec0 || [];
 const so = t => String(t || '').replace(/\D/g, '');
 const CNPJ = Object.fromEntries((emps || []).map(e => [e.id, so(e.cnpj)]));
 const nomeMes = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -140,8 +141,11 @@ function desenha() {
   // valores do mês: cada indicado que virou cliente x títulos a receber do Omie no mês, pelo CNPJ
   const linhas = ganhos.map(o => { const c = CNPJ[o.empresa_id]; const T = c ? (fin || []).filter(t => so(t.parceiro_doc) === c) : [];
     const prev = T.reduce((a, t) => a + Number(t.valor), 0), rcb = T.reduce((a, t) => a + Number(t.pago), 0), abe = T.reduce((a, t) => a + Number(t.aberto), 0);
-    const atr = T.some(t => t.status === 'ATRASADO'); const pct = Number(o.repasse_pct || 0);
-    return { o, c, n: T.length, prev, rcb, abe, atr, pct, rep: pct ? rcb * pct / 100 : 0 }; });
+    // 12/12 23h09 Emmanuel: repasse dos parceiros é 10%; o que o cliente pagou vira saldo do parceiro e o Alexandre transfere
+    const atr = T.some(t => t.status === 'ATRASADO'); const pct = o.repasse_pct == null ? 10 : Number(o.repasse_pct);
+    const rep = Math.round(rcb * pct) / 100;
+    const feito = (rec || []).filter(r => r.oportunidade_id === o.id && r.competencia?.slice(0, 7) === MES && r.repasse_pago_em).reduce((a, r) => a + Number(r.valor_repasse || 0), 0);
+    return { o, c, n: T.length, prev, rcb, abe, atr, pct, rep, feito, saldo: Math.max(0, Math.round((rep - feito) * 100) / 100) }; });
   const tot = k => linhas.reduce((a, l) => a + l[k], 0);
   const semFin = linhas.filter(l => !l.n);
   const stL = l => !l.c ? '<span class="pn-st pn-st--at">sem CNPJ no cadastro</span>' : !l.n ? '<span class="pn-st pn-st--at">sem cobrança no Omie</span>'
@@ -152,12 +156,13 @@ function desenha() {
         <div class="pc-dado" style="min-height:0;border-style:solid"><p>A receber no mês</p><b style="font-size:20px">${reais(tot('prev'))}</b><small>${linhas.filter(l => l.n).length} de ${ganhos.length} cliente${ganhos.length === 1 ? '' : 's'} indicados</small></div>
         <div class="pc-dado" style="min-height:0;border-style:solid"><p>Já recebido</p><b style="font-size:20px;color:#1B9E5A">${reais(tot('rcb'))}</b><small>${tot('prev') ? Math.round(tot('rcb') / tot('prev') * 100) : 0}% do previsto</small></div>
         <div class="pc-dado" style="min-height:0;border-style:solid"><p>Em aberto</p><b style="font-size:20px;color:${linhas.some(l => l.atr) ? '#D64545' : 'inherit'}">${reais(tot('abe'))}</b><small>${linhas.filter(l => l.atr).length} atrasado${linhas.filter(l => l.atr).length === 1 ? '' : 's'}</small></div>
-        <div class="pc-dado" style="min-height:0;border-style:solid"><p>Repasse ao parceiro</p><b style="font-size:20px">${reais(tot('rep'))}</b><small>${linhas.some(l => l.pct) ? 'sobre o recebido, % de cada indicação' : '% de repasse não preenchido no CRM'}</small></div>
+        <div class="pc-dado" style="min-height:0;border-style:solid;border-color:#1A71FF"><p>Saldo do parceiro a transferir</p><b style="font-size:20px;color:#1A71FF">${reais(tot('saldo'))}</b><small>10% do que os clientes pagaram · ${reais(tot('feito'))} já transferido</small>
+          ${tot('saldo') > 0 ? `<button class="ui-btn" id="transf" type="button" style="margin-top:6px;align-self:flex-start">Registrar transferência feita</button>` : ''}</div>
       </div>
       ${linhas.length ? `<div style="overflow-x:auto"><table class="ui-tab" style="width:100%;font-size:12.5px;border-collapse:collapse">
-        <thead><tr style="text-align:left;color:var(--ui-txt-3)"><th style="padding:6px 8px">Cliente indicado</th><th>Previsto</th><th>Recebido</th><th>Em aberto</th><th>Repasse</th><th>Situação</th></tr></thead>
+        <thead><tr style="text-align:left;color:var(--ui-txt-3)"><th style="padding:6px 8px">Cliente indicado</th><th>Previsto</th><th>Recebido</th><th>Em aberto</th><th>Repasse</th><th>Saldo a transferir</th><th>Situação</th></tr></thead>
         <tbody>${linhas.map(l => `<tr style="border-top:1px solid var(--ui-linha)"><td style="padding:8px"><b>${esc(l.o.empresa_nome)}</b></td>
-          <td>${reais(l.prev)}</td><td>${reais(l.rcb)}</td><td>${reais(l.abe)}</td><td>${l.pct ? reais(l.rep) + ` <small>(${l.pct}%)</small>` : '<small>sem %</small>'}</td><td>${stL(l)}</td></tr>`).join('')}</tbody></table></div>`
+          <td>${reais(l.prev)}</td><td>${reais(l.rcb)}</td><td>${reais(l.abe)}</td><td>${reais(l.rep)} <small>(${l.pct}%)</small></td><td><b>${reais(l.saldo)}</b></td><td>${stL(l)}</td></tr>`).join('')}</tbody></table></div>`
         : '<p class="pn-vazio">Nenhuma indicação deste parceiro virou cliente ainda.</p>'}
       ${semFin.length ? `<p style="margin:10px 0 0;font-size:12px;color:var(--ui-txt-3)">${semFin.length} cliente${semFin.length === 1 ? '' : 's'} convertido${semFin.length === 1 ? '' : 's'} no CRM sem cobrança no Omie neste mês: vale conferir.</p>` : ''}
     </article>`;
@@ -199,6 +204,16 @@ function desenha() {
         <dl class="pc-kv"><dt>Quem</dt><dd>${esc(p.resp)} (${esc(p.nome)})</dd><dt>Vê</dt><dd style="font-weight:400">os leads e clientes que indicou, a etapa e a próxima ação</dd>
           <dt>Não vê</dt><dd style="font-weight:400">indicações de outros parceiros, dados fiscais e financeiros da Coleve</dd><dt>Situação</dt><dd><span class="pn-st pn-st--at">a criar</span></dd></dl></article>
     </section>`;
+  const bt = $('transf'); if (bt) bt.onclick = async () => {
+    const pend = linhas.filter(l => l.saldo > 0);
+    if (!confirm(`Registrar a transferência de ${reais(tot('saldo'))} para ${p.nome}?`)) return;
+    bt.disabled = true; bt.textContent = 'Registrando…';
+    const hojeD = new Date().toLocaleDateString('sv-SE');
+    const linhasRec = pend.map(l => ({ oportunidade_id: l.o.id, competencia: MES + '-01', valor_recebido: Math.round(l.saldo / l.pct * 10000) / 100, repasse_pct: l.pct, repasse_pago_em: hojeD, observacao: 'Transferência do saldo do mês (Financeiro x CRM)' }));
+    const { data: novos, error } = await banco.from('crm_recebimento').insert(linhasRec).select('oportunidade_id,competencia,valor_repasse,repasse_pago_em');
+    if (error) { bt.disabled = false; bt.textContent = 'Erro, tentar de novo'; return; }
+    rec.push(...novos); desenha();
+  };
 }
 desenha();
 document.body.classList.remove('carregando');
