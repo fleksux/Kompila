@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotinas fiscais · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icones/apple_180.png">
+<link rel="icon" href="../../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../sistema.css?v=30">
+<link rel="stylesheet" href="../../ui.css?v=5">
+<link rel="stylesheet" href="../../moldura.css?v=4">
+<link rel="stylesheet" href="../../painel.css?v=2">
+<style>
+/* Rotinas fiscais (Emmanuel, 13/12/2026): as guias e obrigações fixas numa linha do tempo do dia 1 ao 31.
+   Cada obrigação é um tópico no dia do prazo; clicar abre os clientes que têm de cumprir, com a tarefa do motor
+   (a mesma de Tarefas). Pode ser feita antes do prazo. Anexou = Conferência (0063); Aprovar e enviar = vai ao cliente. */
+.rf-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.rf-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px}
+.rf-seg button{height:28px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--ui-txt-2);cursor:pointer}
+.rf-seg button[aria-pressed=true]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.rf-linha{display:grid;grid-template-columns:repeat(31,minmax(64px,1fr));gap:0;overflow-x:auto;background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px;padding-bottom:4px}
+.rf-dia{min-height:150px;border-right:1px solid var(--ui-linha-2);display:flex;flex-direction:column;gap:5px;padding:0 4px 8px}
+.rf-dia:last-child{border-right:0}
+.rf-dia>b{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;font-size:13px;font-weight:600;border-bottom:1px solid var(--ui-linha-2);margin:0 -4px 2px}
+.rf-dia>b small{font-size:10px;font-weight:500;color:var(--ui-txt-3);text-transform:uppercase}
+.rf-dia[data-fds]{background:var(--ui-sup-2)}
+.rf-dia[data-hoje]>b{color:#1A71FF;box-shadow:inset 0 -2px 0 #1A71FF}
+.rf-top{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:7px;padding:5px 6px;font:inherit;font-size:11px;line-height:1.25;cursor:pointer;background:#E8F0FF;color:#1453B8}
+.rf-top:hover{border-color:currentColor}
+.rf-top[aria-pressed=true]{outline:2px solid #1A71FF;outline-offset:1px}
+.rf-top b{display:block;font-weight:600}
+.rf-top small{display:block;opacity:.85;margin-top:2px}
+.rf-top[data-s=ok]{background:#E7F6EE;color:#1E7A4C}
+.rf-top[data-s=atr]{background:#FDECEC;color:#B4262C}
+.rf-top[data-s=gerar]{background:#EEF1F4;color:#4A5563;border-style:dashed;border-color:#C7CDD4}
+.rf-cel{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:6px;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.rf-cel::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.rf-cel[data-s=a_fazer]{background:#EEF1F4;color:#4A5563}.rf-cel[data-s=fazendo]{background:#E8F0FF;color:#1453B8}
+.rf-cel[data-s=conferencia]{background:#FDF3E3;color:#8A5A12}.rf-cel[data-s=pronto]{background:#F1ECFC;color:#5B3FB0}
+.rf-cel[data-s=enviado]{background:#E7F6EE;color:#1E7A4C}.rf-cel[data-atr]{background:#FDECEC;color:#B4262C}
+.rf-ok{display:flex;gap:6px;flex:none}
+.rf-fonte{font-size:12px;color:var(--ui-txt-3);margin:0 0 10px}
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../../" class="barra__marca"><img src="../../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab">
+    <div><small>Área interna · tarefas</small><h1>Rotinas fiscais</h1>
+      <p><span id="sub">Carregando…</span></p></div>
+    <div class="pn-acoes"><a class="ui-btn" href="../">Abrir Tarefas</a><button class="ui-btn" id="gerar" type="button" hidden>Gerar tarefas do mês</button></div>
+  </div>
+  <section class="pn-kpis" id="kpis" aria-label="Resumo"></section>
+  <div class="rf-filtros">
+    <select class="ui-in" id="mes" aria-label="Mês dos prazos"></select>
+    <div class="rf-seg" id="regime" role="group" aria-label="Regime">
+      <button type="button" data-r="" aria-pressed="true">Todos</button><button type="button" data-r="simples" aria-pressed="false">Simples Nacional</button><button type="button" data-r="outros" aria-pressed="false">Presumido e Real</button><button type="button" data-r="mei" aria-pressed="false">MEI</button></div>
+  </div>
+  <div class="rf-linha" id="linha" aria-label="Linha do tempo do mês"></div>
+  <section class="pn-grade" style="margin-top:14px">
+    <article class="pn-c pn-c--12" id="clientes"><header><h2>Clientes da obrigação</h2><p>clique num tópico da linha do tempo</p></header><p class="pn-vazio">Escolha uma obrigação na linha do tempo para ver quem precisa cumprir, o prazo e enviar ao cliente.</p></article>
+    <article class="pn-c pn-c--12" id="aprovar"><header><h2>Aguardando aprovação</h2><p>anexou, conferiu, envia ao cliente</p></header><p class="pn-vazio">Carregando…</p></article>
+  </section>
+  <p class="nota" style="margin-top:14px">Pode fazer antes do prazo. Abra a tarefa, anexe a guia ou o recibo e ela vai sozinha para <b>Conferência</b>. Quem aprova clica em <b>Aprovar e enviar</b>: o documento aparece na Área do cliente e o cliente é avisado. Prazo em fim de semana ou feriado já vem no dia útil certo de cada obrigação (prorroga ou antecipa, conforme a regra).</p>
+</main>
+
+<script type="module">
+import { banco, quemSou } from '../../conexao.js?v=2';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../../entrar/'); throw 0; }
+const P = eu.pessoa;
+if (P.area === 'marketing' && !['admin', 'gestor'].includes(P.papel)) { location.replace('../../'); throw 0; }
+const APROVA = ['admin', 'gestor'].includes(P.papel);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('nome').textContent = P.nome;
+$('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+$('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
+$('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../../entrar/'); };
+$('gerar').hidden = !APROVA;
+
+const ST = { a_fazer: 'A fazer', fazendo: 'Fazendo', conferencia: 'Conferência', pronto: 'Aprovado', enviado: 'Enviado', cancelado: 'Cancelado' };
+const REG = { mei: 'MEI', simples: 'Simples Nacional', presumido: 'Lucro Presumido', real: 'Lucro Real' };
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const ym = (a, m) => `${a}-${String(m).padStart(2, '0')}`;
+const somaMes = (s, n) => { const [a, m] = s.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return ym(d.getFullYear(), d.getMonth() + 1); };
+const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const nomeE = e => e.nome_fantasia || e.razao_social;
+let regime = '', sel = null, T = [], E = [], O = [], EO = [], PREV = [], docs = new Map();
+
+// meses: o atual, 2 antes e 3 depois
+const mAtual = hoje.slice(0, 7);
+$('mes').innerHTML = [-2, -1, 0, 1, 2, 3].map(n => somaMes(mAtual, n)).map(m => `<option value="${m}"${m === mAtual ? ' selected' : ''}>Prazos de ${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}</option>`).join('');
+
+async function carrega() {
+  const mes = $('mes').value, ini = mes + '-01', fim = somaMes(mes, 1) + '-01';
+  const [t, e, o, eo] = await Promise.all([
+    banco.from('tarefa').select('id,empresa_id,obrigacao,competencia,status,prazo,titulo').in('area', ['fiscal', 'contabil']).neq('status', 'cancelado').not('obrigacao', 'is', null),
+    banco.from('empresa').select('id,nome_fantasia,razao_social,regime,municipio,uf,teste').eq('ativo', true),
+    banco.from('obrigacao_tipo').select('codigo,nome,area,periodicidade,mes_vencimento,meses_apos,regra_dia_util,fonte_prazo,descricao').in('area', ['fiscal', 'contabil']).eq('ativo', true),
+    banco.from('empresa_obrigacao').select('empresa_id,obrigacao').eq('ativa', true)]);
+  T = t.data || []; E = e.data || []; O = o.data || []; EO = eo.data || [];
+  // previsão: em qual dia deste mês vence cada obrigação (para as que ainda não viraram tarefa)
+  const mesN = +mes.slice(5);
+  const cand = O.flatMap(o => {
+    if (o.periodicidade === 'mensal') return [{ o, comp: somaMes(mes, -o.meses_apos) + '-01' }];
+    if (o.periodicidade === 'trimestral' && [1, 4, 7, 10].includes(mesN)) return [{ o, comp: somaMes(mes, -1) + '-01' }];
+    if (o.periodicidade === 'anual' && o.mes_vencimento === mesN) return [{ o, comp: somaMes(mes, -1) + '-01' }];
+    return [];
+  });
+  PREV = (await Promise.all(cand.map(async c => {
+    const { data } = await banco.rpc('prazo_obrigacao', { p_obrigacao: c.o.codigo, p_competencia: c.comp });
+    return data && data >= ini && data < fim ? { ...c, prazo: data } : null;
+  }))).filter(Boolean);
+  const conf = T.filter(x => x.status === 'conferencia').map(x => x.id);
+  docs = new Map();
+  if (conf.length) {
+    const { data: d } = await banco.from('documento').select('id,tarefa_id,nome').in('tarefa_id', conf);
+    for (const x of d || []) (docs.get(x.tarefa_id) || docs.set(x.tarefa_id, []).get(x.tarefa_id)).push(x);
+  }
+  desenha();
+}
+
+const passaRegime = e => !regime || (regime === 'outros' ? ['presumido', 'real'].includes(e.regime) : e.regime === regime);
+const atrasada = x => x.prazo && x.prazo < hoje && !['enviado', 'pronto'].includes(x.status);
+
+// um tópico = obrigação + competência; o dia é o prazo da tarefa (ou o previsto, se ainda não gerou)
+function topicos() {
+  const mes = $('mes').value;
+  const emp = Object.fromEntries(E.map(e => [e.id, e]));
+  const aplica = new Set(EO.map(x => x.empresa_id + '|' + x.obrigacao));
+  return PREV.map(p => {
+    const quem = E.filter(e => aplica.has(e.id + '|' + p.o.codigo) && passaRegime(e));
+    const tar = T.filter(x => x.obrigacao === p.o.codigo && x.competencia === p.comp && emp[x.empresa_id] && passaRegime(emp[x.empresa_id]));
+    const dias = tar.map(x => x.prazo).filter(d => d && d.startsWith(mes));
+    const dia = dias.length ? dias.sort()[0] : p.prazo;
+    return { ...p, dia, quem, tar };
+  }).filter(t => t.quem.length || t.tar.length);
+}
+
+function desenha() {
+  const mes = $('mes').value, [a, m] = mes.split('-').map(Number), nd = new Date(a, m, 0).getDate();
+  const TOP = topicos();
+  const todas = TOP.flatMap(t => t.tar);
+  const n = s => todas.filter(x => x.status === s).length;
+  const gerar = TOP.reduce((s, t) => s + Math.max(0, t.quem.length - t.tar.length), 0);
+  $('sub').innerHTML = `<span>${TOP.length} obrigaç${TOP.length === 1 ? 'ão' : 'ões'} com prazo em ${MESES[m - 1]}</span><span>guias e obrigações acessórias</span>`;
+  $('kpis').innerHTML = `
+    <div class="pn-kpi"><small>Tarefas no mês</small><strong>${todas.length}</strong><span>${gerar ? gerar + ' ainda a gerar' : 'todas geradas'}</span></div>
+    <div class="pn-kpi"><small>A fazer ${todas.filter(atrasada).length ? `<span class="pn-st pn-st--ruim">${todas.filter(atrasada).length} atrasada${todas.filter(atrasada).length > 1 ? 's' : ''}</span>` : ''}</small><strong>${n('a_fazer') + n('fazendo')}</strong><span>${n('fazendo')} em andamento</span></div>
+    <div class="pn-kpi"><small>Aguardando aprovação</small><strong>${n('conferencia')}</strong><span>guia anexada, falta conferir</span></div>
+    <div class="pn-kpi"><small>Enviadas ao cliente</small><strong>${n('enviado')}<sub>de ${todas.length}</sub></strong><span>${todas.length ? Math.round(n('enviado') / todas.length * 100) : 0}% do mês</span></div>`;
+
+  const porDia = {};
+  for (const t of TOP) (porDia[+t.dia.slice(8, 10)] ||= []).push(t);
+  $('linha').innerHTML = Array.from({ length: nd }, (_, i) => {
+    const d = i + 1, data = `${mes}-${String(d).padStart(2, '0')}`, w = new Date(a, m - 1, d).getDay();
+    const L = (porDia[d] || []).sort((x, y) => x.o.nome.localeCompare(y.o.nome));
+    return `<div class="rf-dia"${w === 0 || w === 6 ? ' data-fds' : ''}${data === hoje ? ' data-hoje' : ''}><b>${d}<small>${SEM[w]}</small></b>
+      ${L.map(t => {
+        const env = t.tar.filter(x => ['enviado', 'pronto'].includes(x.status)).length;
+        const s = !t.tar.length ? 'gerar' : t.tar.some(atrasada) ? 'atr' : env === t.tar.length ? 'ok' : '';
+        const k = t.o.codigo + '|' + t.comp;
+        return `<button type="button" class="rf-top" data-k="${k}" data-s="${s}" aria-pressed="${sel === k}" title="${esc(t.o.nome)}"><b>${esc(t.o.nome)}</b><small>${t.tar.length ? `${env}/${t.tar.length} enviadas` : `${t.quem.length} a gerar`}</small></button>`;
+      }).join('')}</div>`;
+  }).join('');
+  const hj = $('linha').querySelector('[data-hoje]'); if (hj && !sel) $('linha').scrollLeft = Math.max(0, hj.offsetLeft - 80);
+
+  desenhaClientes(TOP);
+  // aguardando aprovação (fiscal e contábil, todos os meses)
+  const emp = Object.fromEntries(E.map(e => [e.id, e]));
+  const conf = T.filter(x => x.status === 'conferencia');
+  $('aprovar').querySelector('header + *')?.remove();
+  $('aprovar').insertAdjacentHTML('beforeend', conf.length ? `<ul class="pn-lista">${conf.map(x => `<li>
+      <span class="t"><b><a href="../#${x.id}" style="color:inherit;text-decoration:none">${esc(x.titulo)}</a></b>
+        <small>${esc(emp[x.empresa_id] ? nomeE(emp[x.empresa_id]) : '')}${(docs.get(x.id) || []).length ? ' · ' + docs.get(x.id).map(d => esc(d.nome)).join(', ') : ' · sem anexo'}</small></span>
+      <span class="rf-ok"><a class="ui-btn" href="../#${x.id}">Abrir</a>${APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></li>`).join('')}</ul>`
+    : '<p class="pn-ok"><span class="pn-st pn-st--ok">em dia</span>Nada esperando aprovação.</p>');
+}
+
+function desenhaClientes(TOP) {
+  const box = $('clientes'), t = TOP.find(x => x.o.codigo + '|' + x.comp === sel);
+  box.querySelector('header').innerHTML = t ? `<h2>${esc(t.o.nome)}</h2><p>prazo ${dm(t.dia)} · competência ${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)} · ${t.o.regra_dia_util === 'antecipa' ? 'dia não útil antecipa' : 'dia não útil prorroga'}</p>`
+    : '<h2>Clientes da obrigação</h2><p>clique num tópico da linha do tempo</p>';
+  [...box.children].slice(1).forEach(x => x.remove());
+  if (!t) { box.insertAdjacentHTML('beforeend', '<p class="pn-vazio">Escolha uma obrigação na linha do tempo para ver quem precisa cumprir, o prazo e enviar ao cliente.</p>'); return; }
+  const emp = Object.fromEntries(E.map(e => [e.id, e]));
+  const ids = [...new Set([...t.quem.map(e => e.id), ...t.tar.map(x => x.empresa_id)])].map(id => emp[id]).filter(Boolean)
+    .sort((a, b) => (a.teste - b.teste) || nomeE(a).localeCompare(nomeE(b)));
+  box.insertAdjacentHTML('beforeend', `<p class="rf-fonte">${esc(t.o.descricao || '')} <br>Base do prazo: ${esc(t.o.fonte_prazo || 'a conferir')}</p>
+    <ul class="pn-lista">${ids.map(e => {
+      const x = t.tar.find(y => y.empresa_id === e.id);
+      const sub = [REG[e.regime] || e.regime, [e.municipio, e.uf].filter(Boolean).join('/'), e.teste ? 'teste' : ''].filter(Boolean).map(esc).join(' · ');
+      if (!x) return `<li><span class="t"><b>${esc(nomeE(e))}</b><small>${sub}</small></span><span class="rf-cel" data-s="a_fazer" title="A tarefa ainda não foi gerada">a gerar</span></li>`;
+      const ok = x.status === 'conferencia' && APROVA;
+      return `<li><span class="t"><b>${esc(nomeE(e))}</b><small>${sub}</small></span>
+        <span class="rf-ok"><span class="rf-cel" data-s="${x.status}"${atrasada(x) ? ' data-atr' : ''}>${ST[x.status]} · ${dm(x.prazo)}</span>
+        <a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>
+        ${ok ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></li>`;
+    }).join('')}</ul>`);
+}
+
+$('linha').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = sel === b.dataset.k ? null : b.dataset.k; desenha(); if (sel) $('clientes').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('mes').onchange = () => { sel = null; carrega(); };
+$('regime').onclick = e => { const b = e.target.closest('button'); if (!b) return; regime = b.dataset.r;
+  $('regime').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenha(); };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-env]'); if (!b) return;
+  b.disabled = true; b.textContent = 'Enviando…';
+  const { error } = await banco.rpc('entregar_documentos', { p_tarefa: b.dataset.env });
+  if (error) { b.disabled = false; b.textContent = 'Aprovar e enviar'; b.title = error.message; return; }
+  await carrega();
+});
+// gera as tarefas das competências cujo prazo cai neste mês (o que já existe não duplica)
+$('gerar').onclick = async () => {
+  const comps = [...new Set(PREV.map(p => p.comp))];
+  $('gerar').disabled = true; $('gerar').textContent = 'Gerando…';
+  let tot = 0;
+  for (const c of comps) { const { data, error } = await banco.rpc('gerar_tarefas_mes', { p_competencia: c }); if (error) { $('gerar').textContent = 'Erro: ' + error.message; return; } tot += data || 0; }
+  $('gerar').textContent = tot ? `${tot} tarefa${tot === 1 ? '' : 's'} nova${tot === 1 ? '' : 's'}` : 'Nada novo a gerar';
+  setTimeout(() => { $('gerar').disabled = false; $('gerar').textContent = 'Gerar tarefas do mês'; }, 4000);
+  await carrega();
+};
+
+await carrega();
+document.body.classList.remove('carregando');
+</script>
+<script type="module" src="../../chat-canto.js?v=16"></script>
+<script type="module" src="../../avisos.js?v=1"></script>
+</body>
+</html>
