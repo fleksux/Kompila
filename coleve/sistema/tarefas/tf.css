@@ -246,3 +246,8 @@ tr.is-feita .tf-nome__t{color:var(--ui-txt-3);text-decoration:line-through}
 .tl-chip{display:inline-flex;align-items:center;gap:6px;max-width:320px;height:26px;padding:0 9px;border:1px solid var(--ui-linha);border-radius:var(--ui-r);background:var(--ui-sup);font:400 12px var(--ui-fonte);color:var(--ui-txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-chip:hover{border-color:var(--ui-azul)}
 @media (max-width:860px){.tl-nome small{display:none}.tl-grade{min-width:760px}.tl-cab,.tl-lin,.tl-hoje-cam{grid-template-columns:180px 1fr}}
+/* 13/12 Emmanuel: atalho para as rotinas fixas do mês, separadas das avulsas */
+.tf-listas a.tf-rotinas{display:flex;align-items:center;gap:8px;width:100%;height:32px;margin-top:4px;padding:0 8px;border-radius:var(--ui-r);background:#E8F0FF;font-size:13px;font-weight:600;color:#1453B8;text-decoration:none}
+.tf-listas a.tf-rotinas:hover{background:#D9E6FF}
+.tf-listas a.tf-rotinas svg{width:16px;height:16px;flex:none}
+.tf-listas a.tf-rotinas b{margin-left:auto;font-size:12px}

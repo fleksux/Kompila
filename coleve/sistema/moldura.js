@@ -67,6 +67,7 @@ export function menuEquipe(p) {
       { id: 'paralegal', nome: 'Abertura e alterações', href: 'paralegal/', ico: 'docs' },
       { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' }] },
     mk ? null : { titulo: 'Rotina do mês', itens: [
+      { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },

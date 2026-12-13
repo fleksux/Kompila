@@ -113,7 +113,9 @@ async function carrega() {
 }
 
 // ===== lateral =====
-const naLista = (t, l) => l === 'todas' ? true : l === 'minhas' ? (t.responsavel_id === P.id || (acompanha.get(t.id)?.has(P.id))) : l === 'atrasadas' ? t.atrasada && !t.empresa_teste : t.area === l;
+// 13/12 Emmanuel: as rotinas fixas do mês (guias e obrigações do fiscal e contábil geradas pelo calendário) ficam em Rotinas fiscais, fora das listas de tarefas avulsas
+const FIXA = t => t.origem === 'calendario' && ['fiscal', 'contabil'].includes(t.area);
+const naLista = (t, l) => !FIXA(t) && (l === 'todas' ? true : l === 'minhas' ? (t.responsavel_id === P.id || (acompanha.get(t.id)?.has(P.id))) : l === 'atrasadas' ? t.atrasada && !t.empresa_teste : t.area === l);
 const abertasDe = l => tarefas.filter(t => !t.pai_id && !t.empresa_teste && !FECHADO(t.status) && naLista(t, l)).length;   // só principal, igual ao Painel (subtarefa aparece dentro do pai)
 const ICO_V = {
   todas: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="4.5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
@@ -122,7 +124,9 @@ const ICO_V = {
 };
 function desenhaLado() {
   const it = (k, nome, ico) => `<li><button type="button" data-l="${k}" class="${lista === k ? 'is-on' : ''}">${ico}<span>${nome}</span><b>${abertasDe(k) || ''}</b></button></li>`;
-  $('visoes').innerHTML = it('minhas', 'Minhas tarefas', ICO_V.minhas) + it('todas', 'Todas', ICO_V.todas) + it('atrasadas', 'Atrasadas', ICO_V.atrasadas);
+  const fixas = tarefas.filter(t => FIXA(t) && !t.empresa_teste && !FECHADO(t.status)).length;
+  $('visoes').innerHTML = it('minhas', 'Minhas tarefas', ICO_V.minhas) + it('todas', 'Todas', ICO_V.todas) + it('atrasadas', 'Atrasadas', ICO_V.atrasadas)
+    + `<li><a href="fiscal/" class="tf-rotinas"><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5.5 1.8v2.4M10.5 1.8v2.4M5 9.5h2M9 9.5h2M5 11.8h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Rotinas fiscais</span><b>${fixas || ''}</b></a></li>`;
   $('listas').innerHTML = LISTAS.map(([k, n, c]) => it(k, n, `<span class="ui-ponto" style="--cor:${c}"></span>`)).join('');
   $('lista-cel').innerHTML = [['minhas', 'Minhas tarefas'], ['todas', 'Todas'], ['atrasadas', 'Atrasadas'], ...LISTAS].map(([k, n]) => `<option value="${k}">${n} (${abertasDe(k)})</option>`).join('');
   $('lista-cel').value = lista;
