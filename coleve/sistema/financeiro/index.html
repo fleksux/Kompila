@@ -50,6 +50,7 @@
     <select class="ui-in" id="mes" aria-label="Mês"></select>
     <input class="ui-in" id="busca" type="search" placeholder="Procurar cliente ou fornecedor" aria-label="Procurar">
   </div>
+  <section class="pn-kpis" id="caixa" aria-label="Saldo de caixa" style="grid-template-columns:minmax(0,1fr);margin-bottom:12px"></section>
   <section class="pn-kpis" id="kpis" aria-label="Resumo do mês"></section>
   <section class="pn-grade" id="grade"></section>
 </main>
@@ -82,6 +83,11 @@ async function carrega() {
     banco.from('fin_sync').select('*').maybeSingle()]);
   T = t.data || [];
   const sy = s.data;
+  // 13/12 Emmanuel: saldo de caixa do momento, das contas ativas no Omie
+  const C = sy?.caixa || [];
+  $('caixa').innerHTML = sy?.caixa_total == null ? '' : `<div class="pn-kpi" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px">
+    <div><small>Saldo em caixa agora</small><strong style="color:${sy.caixa_total < 0 ? '#B4262C' : '#1A71FF'}">${reais(sy.caixa_total)}</strong><span>soma das contas ativas no Omie</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:12.5px">${C.map(c => `<span><span style="color:var(--ui-txt-3)">${esc(c.conta)}</span> <b style="font-variant-numeric:tabular-nums">${reais(c.saldo)}</b></span>`).join('')}</div></div>`;
   $('sync').textContent = sy?.ultima ? `atualizado ${new Date(sy.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}${sy.ok ? '' : ' · falhou: ' + sy.erro}` : 'ainda não leu o Omie';
   const meses = [...new Set(T.flatMap(x => [x.pagamento, x.vencimento]).filter(Boolean).map(d => d.slice(0, 7)))].filter(m => m <= hoje.slice(0, 7)).sort().reverse();
   const sel = $('mes').value || hoje.slice(0, 7);
