@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico">
+<title>Atendimento Analu e D'Luxo · 30/11 a 14/12 · Kompila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --carbono:#0A0B0E; --carbono2:#14161B; --linha-esc:#262A31;
+  --off:#E9EBEE; --off-mu:#9AA0A8;
+  --papel:#F2F3EF; --papel2:#E6E8E2; --tinta:#14171C; --tinta-mu:#5B616A; --linha-cla:#D4D7CF;
+  --verde:#2FD67B; --verde-esc:#12803F; --ambar:#FFB224; --ambar-esc:#A8650A;
+  --f-txt:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--carbono);color:var(--off);font-family:var(--f-txt);font-size:16px;line-height:1.55;margin:0;position:relative}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.faixa{padding-block:72px}
+.faixa.clara{background:var(--papel);color:var(--tinta)}
+.faixa.meio{background:var(--carbono2)}
+.marca{font-family:var(--f-num);font-weight:600;font-size:14px;letter-spacing:.04em;color:var(--off-mu);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.marca b{color:var(--verde);font-weight:600}
+.br{font-family:var(--f-num);font-weight:600;white-space:nowrap}
+.br::before{content:"[ ";color:var(--verde)}
+.br::after{content:" ]";color:var(--verde)}
+.clara .br::before,.clara .br::after{color:var(--verde-esc)}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(38px,7vw,78px);font-weight:800;line-height:1.03;margin-top:48px}
+h1 em{font-style:normal;color:var(--verde)}
+.lead{font-size:clamp(18px,2.2vw,21px);color:var(--off-mu);max-width:62ch;margin:24px 0 0}
+.lead b{color:var(--off);font-weight:700}
+.hero-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--linha-esc);border:1px solid var(--linha-esc);border-radius:14px;overflow:hidden;margin-top:56px}
+.hero-num div{background:var(--carbono);padding:24px 22px;min-width:0}
+.k{font-family:var(--f-num);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--off-mu)}
+.clara .k{color:var(--tinta-mu)}
+.v{font-family:var(--f-num);font-weight:600;font-size:clamp(26px,3.6vw,40px);line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s{font-size:14px;color:var(--off-mu);margin-top:6px}
+.clara .s{color:var(--tinta-mu)}
+.eyebrow{font-family:var(--f-num);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--verde)}
+.clara .eyebrow{color:var(--verde-esc)}
+.eyebrow.amb{color:var(--ambar)}
+.clara .eyebrow.amb{color:var(--ambar-esc)}
+h2{font-size:clamp(28px,4.2vw,44px);font-weight:800;line-height:1.1;margin-top:12px}
+.sub{color:var(--off-mu);max-width:64ch;margin:14px 0 0;font-size:17px}
+.clara .sub{color:var(--tinta-mu)}
+
+/* bons */
+.bons{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--linha-esc);border:1px solid var(--linha-esc);border-radius:14px;overflow:hidden}
+.bons>div{background:var(--carbono2);padding:24px;min-width:0}
+.bons h3{font-size:19px;font-weight:700;margin-top:10px}
+.bons p{margin:6px 0 0;color:var(--off-mu);font-size:15px}
+.bons p b{color:var(--off)}
+
+/* gráfico */
+.graf{margin-top:36px;overflow-x:auto}
+.graf svg{display:block;width:100%;min-width:620px;height:auto}
+.leg{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--tinta-mu)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+
+/* melhorias */
+.melh{list-style:none;margin:44px 0 0;padding:0;counter-reset:m}
+.melh li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:28px;padding:30px 0;border-top:1px solid var(--linha-cla);counter-increment:m}
+.melh li:last-child{border-bottom:1px solid var(--linha-cla)}
+.melh li::before{content:counter(m,decimal-leading-zero);font-family:var(--f-num);font-weight:600;font-size:22px;color:var(--ambar-esc)}
+.melh h3{font-size:20px;font-weight:700}
+.melh .num{overflow-wrap:anywhere;font-family:var(--f-num);font-weight:600;font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
+.melh p{margin:8px 0 0;color:var(--tinta-mu);font-size:15px}
+.melh p b{color:var(--tinta)}
+.fazer{background:#FAFBF8;border:1px solid var(--linha-cla);border-radius:12px;padding:18px 20px;min-width:0;align-self:start}
+.fazer .k{color:var(--verde-esc)}
+.fazer p{color:var(--tinta);margin-top:6px}
+.balao{margin-top:12px;display:block;max-width:420px;border-radius:12px;padding:10px 13px;font-size:14px;line-height:1.45}
+.balao .q{display:block;font-family:var(--f-num);font-size:11px;letter-spacing:.06em;margin-bottom:3px;text-transform:uppercase}
+.balao.cli{background:#fff;border:1px solid var(--linha-cla);border-radius:12px 12px 12px 4px;color:var(--tinta)}
+.balao.cli .q{color:var(--tinta-mu)}
+.balao.loja{background:#DDF3E5;border-radius:12px 12px 4px 12px;color:#0C3B22;margin-left:auto}
+.balao.loja .q{color:var(--verde-esc)}
+
+/* funil */
+.funil{margin-top:40px;display:grid;gap:12px}
+.etapa{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px;gap:18px;align-items:center}
+.etapa .nm{font-weight:700}
+.etapa .nm span{display:block;font-weight:400;font-size:13px;color:var(--off-mu)}
+.trilho{height:30px;background:var(--linha-esc);border-radius:6px;overflow:hidden}
+.barra{height:100%;background:var(--verde);border-radius:6px}
+.barra.amb{background:var(--ambar)}
+.barra.vazio{background:repeating-linear-gradient(45deg,#3a3f48 0 6px,transparent 6px 12px)}
+.etapa .rs{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.etapa .rs small{display:block;font-weight:500;font-size:12px;color:var(--off-mu)}
+
+/* próximos */
+.prox{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prox>div{border:1px solid var(--linha-esc);border-radius:12px;padding:20px;min-width:0}
+.prox .k{color:var(--verde)}
+.prox h3{font-size:18px;font-weight:700;margin-top:8px}
+.prox p{color:var(--off-mu);font-size:15px;margin:6px 0 0}
+
+/* limites */
+.lim{margin:28px 0 0;padding:0 0 0 20px;color:var(--tinta-mu);max-width:74ch}
+.lim li{margin:8px 0}
+.lim b{color:var(--tinta)}
+
+.fonte{margin-top:40px;font-size:13px;color:var(--off-mu);max-width:74ch;border-top:1px solid var(--linha-esc);padding-top:20px}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ambar);margin-right:8px;vertical-align:1px}
+.volta{position:absolute;top:20px;right:max(16px,env(safe-area-inset-right,0px));font-family:var(--f-num);font-size:13px;color:var(--off-mu);text-decoration:none}.volta:hover{color:var(--verde)}
+
+@media (max-width:760px){
+  .faixa{padding-block:52px}
+  .hero-num,.bons,.prox{grid-template-columns:1fr}
+  .melh li{grid-template-columns:1fr;gap:10px}
+  .etapa{grid-template-columns:minmax(0,1fr) auto}
+  .etapa .trilho{grid-column:1 / -1;grid-row:2}
+  .volta{position:static;display:block;padding:16px max(16px,env(safe-area-inset-left,0px)) 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .barra{animation:cresce .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes cresce{from{transform:scaleX(.02);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+}
+</style>
+<style>
+.lado{margin-top:40px;width:100%;border-collapse:collapse;font-size:15px}
+.lado th,.lado td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--linha-cla);vertical-align:top}
+.lado th{font-family:var(--f-num);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-mu);font-weight:600}
+.lado td:first-child{color:var(--tinta-mu);width:30%}
+.lado td b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.amb-t{color:var(--ambar-esc)}
+.tabw{overflow-x:auto}
+.dias{margin-top:36px;width:100%;min-width:560px;border-collapse:collapse;font-family:var(--f-num);font-size:14px;font-variant-numeric:tabular-nums}
+.dias th,.dias td{padding:9px 10px;border-bottom:1px solid var(--linha-esc);text-align:right}
+.dias th:first-child,.dias td:first-child{text-align:left}
+.dias th{color:var(--off-mu);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.dias tr.pico td{color:var(--ambar)}
+@media (max-width:760px){.lado td:first-child{width:auto}}
+</style>
+</head>
+<body>
+<a class="volta" href="/relatorio/espacoanalu/">← Todos os relatórios</a>
+
+<section class="faixa">
+  <div class="wrap">
+    <div class="marca"><span><b>[</b> kompila <b>]</b> · atendimento</span><span>Analu e D'Luxo · 30/11 a 14/12/2026</span></div>
+    <h1>Duas lojas, dois jeitos de atender no <em>WhatsApp</em>.</h1>
+    <p class="lead">Contamos cada conversa dos dois números: Espaço Analu (varejo, Silvia) e D'Luxo (atacado, Monica). Também entram as noites e os fins de semana em que o atendimento da Kompila cobriu a loja. <b>De dia as duas respondem em 1 a 2 minutos. A diferença está na noite, no anúncio e em quem é a cliente.</b></p>
+    <div class="hero-num">
+      <div><div class="k">Clientes que escreveram</div><div class="v br">413</div><div class="s">244 na Analu e 169 na D'Luxo; 315 deles eram contatos novos</div></div>
+      <div><div class="k">Resposta de dia</div><div class="v br">1 a 2 min</div><div class="s">mediana de seg a sex, 8h às 18h; 3 em cada 4 respondidas em até 10 min</div></div>
+      <div><div class="k">Cobertura Kompila</div><div class="v br">116</div><div class="s">conversas atendidas à noite e no fim de semana (99 Analu, 17 D'Luxo)</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa meio">
+  <div class="wrap">
+    <div class="eyebrow">O que está bom</div>
+    <h2>Com a vendedora no celular, ninguém espera.</h2>
+    <div class="bons">
+      <div><div class="k">Velocidade</div><h3>Mediana de 1 minuto na D'Luxo, 2 na Analu</h3><p>De dia, <b>1.126 de 1.522</b> vezes em que a cliente escreveu foram respondidas em até 10 minutos. Na D'Luxo o ritmo continua à noite: a Monica responde em 1 minuto mesmo depois das 18h.</p></div>
+      <div><div class="k">Quase nada para trás</div><h3>Poucas conversas ficaram sem resposta</h3><p>Em 15 dias e mais de 2.100 vezes em que uma cliente escreveu, encontramos <b>cerca de 10 casos reais</b> sem resposta, fora "ok" e "obrigada". O que mais escapa é mensagem de visualização única.</p></div>
+      <div><div class="k">Noite da Analu</div><h3>A cobertura pegou o buraco da noite</h3><p>Depois das 18h a Analu leva 10 minutos de mediana. O atendimento da Kompila respondeu <b>89 de 251</b> dessas vezes, e em <b>70 das 99 conversas</b> a loja continuou de onde ele parou.</p></div>
+      <div><div class="k">Varejo aceita bem</div><h3>Só 2 de 99 clientes da Analu souberam que era IA</h3><p>As duas eram conhecidas da Silvia. A consumidora que vem do anúncio quer resposta rápida, tamanho e preço, e recebeu isso.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa clara">
+  <div class="wrap">
+    <div class="eyebrow">Lado a lado</div>
+    <h2>Varejo e atacado não são a mesma cliente.</h2>
+    <div class="tabw"><table class="lado">
+      <tr><th></th><th>Analu · varejo</th><th>D'Luxo · atacado</th></tr>
+      <tr><td>Clientes que escreveram</td><td><b>244</b> (205 novos)</td><td><b>169</b> (110 novos)</td></tr>
+      <tr><td>Quem é a cliente</td><td>Consumidora final, vem do anúncio, compra um conjunto e recebe pelos Correios</td><td>Lojista que já compra, mínimo de 4 peças, vem ao Brás ou manda motoboy</td></tr>
+      <tr><td>Resposta de dia (seg a sex, 8h às 18h)</td><td>mediana <b>2 min</b> · 71% em até 10 min</td><td>mediana <b>1 min</b> · 76% em até 10 min</td></tr>
+      <tr><td>Resposta à noite (seg a sex)</td><td class="amb-t">mediana <b>10 min</b> · 44% em até 10 min</td><td>mediana <b>1 min</b> · 70% em até 10 min</td></tr>
+      <tr><td>Fim de semana</td><td>mediana <b>3 min</b> · 20 vezes com mais de 1 h</td><td>mediana <b>1 min</b> · 13 vezes com mais de 1 h</td></tr>
+      <tr><td>O que mais perguntam</td><td>Tamanho, cor, preço, foto, frete e prazo</td><td>Foto e vídeo, tamanho e grade, cor, endereço da loja</td></tr>
+      <tr><td>Cobertura Kompila</td><td><b>99</b> conversas · 2 souberam que era IA</td><td><b>17</b> conversas · <span class="amb-t">7 souberam que era IA</span></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="faixa">
+  <div class="wrap">
+    <div class="eyebrow">Anúncio dos conjuntos · Analu</div>
+    <h2>82 clientes chamaram pelo Roseli e pelo Lilian. A venda não aparece no WhatsApp.</h2>
+    <p class="sub">O pico foi em 07/12 (124 clientes na Analu) e 08/12 (101). Outras 24 pessoas chegaram nesses dois dias com uma mensagem que o WhatsApp não mostra para a empresa, provavelmente do mesmo anúncio.</p>
+    <div class="funil">
+      <div class="etapa"><div class="nm">Chamaram pelo anúncio<span>Roseli 72 · Lilian 10</span></div><div class="trilho"><div class="barra" style="width:100%"></div></div><div class="rs">82<small>100%</small></div></div>
+      <div class="etapa"><div class="nm">Seguiram conversando<span>depois da primeira resposta</span></div><div class="trilho"><div class="barra" style="width:41.5%"></div></div><div class="rs">34<small>41%</small></div></div>
+      <div class="etapa"><div class="nm">Mandaram CEP<span>sinal de que vão fechar</span></div><div class="trilho"><div class="barra amb" style="width:3.7%"></div></div><div class="rs">3<small>4%</small></div></div>
+      <div class="etapa"><div class="nm">Comprovante no WhatsApp<span>pode ter fechado por link ou na loja</span></div><div class="trilho"><div class="barra vazio" style="width:100%"></div></div><div class="rs">?<small>conferir</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa meio">
+  <div class="wrap">
+    <div class="eyebrow">Dia a dia</div>
+    <h2>Clientes por dia e quem respondeu.</h2>
+    <p class="sub">"Loja" são as mensagens da Silvia e da Monica. "Kompila" são as do atendimento de cobertura.</p>
+    <div class="tabw"><table class="dias">
+      <tr><th>Dia</th><th>Analu clientes</th><th>Analu loja</th><th>Analu Kompila</th><th>D'Luxo clientes</th><th>D'Luxo loja</th><th>D'Luxo Kompila</th></tr>
+      <tr><td>30/11 seg</td><td>13</td><td>415</td><td>0</td><td>33</td><td>192</td><td>0</td></tr>
+      <tr><td>01/12 ter</td><td>11</td><td>324</td><td>0</td><td>43</td><td>217</td><td>0</td></tr>
+      <tr><td>02/12 qua</td><td>12</td><td>502</td><td>0</td><td>27</td><td>291</td><td>0</td></tr>
+      <tr><td>03/12 qui</td><td>8</td><td>266</td><td>0</td><td>30</td><td>462</td><td>0</td></tr>
+      <tr><td>04/12 sex</td><td>12</td><td>594</td><td>0</td><td>23</td><td>439</td><td>0</td></tr>
+      <tr><td>05/12 sáb</td><td>9</td><td>361</td><td>0</td><td>15</td><td>65</td><td>0</td></tr>
+      <tr><td>06/12 dom</td><td>3</td><td>9</td><td>6</td><td>8</td><td>16</td><td>2</td></tr>
+      <tr class="pico"><td>07/12 seg</td><td>124</td><td>766</td><td>199</td><td>22</td><td>501</td><td>29</td></tr>
+      <tr class="pico"><td>08/12 ter</td><td>101</td><td>1.091</td><td>63</td><td>18</td><td>325</td><td>14</td></tr>
+      <tr><td>09/12 qua</td><td>11</td><td>309</td><td>6</td><td>17</td><td>240</td><td>9</td></tr>
+      <tr><td>10/12 qui</td><td>10</td><td>346</td><td>0</td><td>30</td><td>818</td><td>0</td></tr>
+      <tr><td>11/12 sex</td><td>10</td><td>221</td><td>2</td><td>26</td><td>382</td><td>0</td></tr>
+      <tr><td>12/12 sáb</td><td>8</td><td>333</td><td>2</td><td>13</td><td>48</td><td>4</td></tr>
+      <tr><td>13/12 dom</td><td>5</td><td>21</td><td>0</td><td>12</td><td>43</td><td>0</td></tr>
+      <tr><td>14/12 seg, até 10h</td><td>4</td><td>169</td><td>0</td><td>11</td><td>87</td><td>0</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="faixa clara">
+  <div class="wrap">
+    <div class="eyebrow amb">O que pode melhorar</div>
+    <h2>Seis pontos, do que mais custa venda ao que menos custa.</h2>
+    <ol class="melh">
+      <li>
+        <div><h3>Cliente pronta para fechar ficou sem resposta</h3>
+          <div class="num">D'Luxo · 08/12, 12:14 · "Fecho!" · Analu · 08/12, 10:39 · "Vai até que numeração?"</div>
+          <p>São poucos casos, mas são os mais caros: uma lojista disse que fechava e uma cliente perguntou o tamanho, e nenhuma das duas teve retorno. Na mesma lista: duas lojistas que mandaram foto de peça (04/12 e 11/12) e uma que prometeu visitar a loja (07/12).</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Retomar essas conversas hoje, pela própria vendedora. A Kompila manda o nome e o número de cada uma para o Tiago.</p></div>
+      </li>
+      <li>
+        <div><h3>No atacado, a cliente percebe a IA</h3>
+          <div class="num">D'Luxo · 7 de 17 conversas · 6 avisadas pela loja, 1 percebeu sozinha</div>
+          <p>A lojista do atacado conhece a voz da Monica e conversa por áudio. Quando a resposta vem diferente, ela nota ("respondeu de um jeito diferente, falei: não é a Mônica"), e a Monica prefere avisar.</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Na D'Luxo, a cobertura atende só contato novo. Quem já compra fica com a Monica, e o Tiago recebe aviso quando ela estiver esperando.</p></div>
+      </li>
+      <li>
+        <div><h3>Noite da Analu ainda depende da cobertura</h3>
+          <div class="num">Analu · noite seg a sex · mediana 10 min · 19 vezes com mais de 1 h</div>
+          <p>Depois das 18h a Silvia sai, e a cliente do anúncio costuma chamar justamente à noite. Sem cobertura, ela espera até a manhã seguinte.</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Manter a cobertura da noite e do fim de semana na Analu, entrando só quando a loja está quieta há 10 minutos.</p></div>
+      </li>
+      <li>
+        <div><h3>Mensagem que só aparece no celular</h3>
+          <div class="num">10 casos nas duas lojas · mais 24 na chegada do anúncio</div>
+          <p>Foto de visualização única, enquete e alguns formatos novos não chegam ao CRM. Quem olha só o computador acha que a cliente não disse nada.</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Quando aparecer o aviso no CRM, olhar no celular na hora. Se não der, pedir: "não abriu aqui, me manda de novo?".</p></div>
+      </li>
+      <li>
+        <div><h3>Foto feita por IA atrapalha a venda no atacado</h3>
+          <div class="num">D'Luxo · 4 lojistas reclamaram ou pediram "sem ser IA"</div>
+          <p>Uma delas disse que "o povo não compra quando vê que é foto de inteligência artificial". Outra não sabia o comprimento do vestido, porque não dava para saber a altura da modelo. Houve confusão entre a cor da foto e a cor real.</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Nos lançamentos, mandar foto real ou vídeo da arara junto com a imagem feita por IA, com a medida escrita. "Manda pra eu ver" é o pedido mais comum da D'Luxo (88 clientes).</p></div>
+      </li>
+      <li>
+        <div><h3>A venda não fica marcada</h3>
+          <div class="num">3 links do Mercado Pago em 15 dias · nenhum comprovante do anúncio no WhatsApp</div>
+          <p>A maior parte das vendas fecha por Pix combinado em áudio ou na loja. Sem marcar no CRM, não dá para saber quanto o anúncio do Roseli vendeu.</p></div>
+        <div class="fazer"><div class="k">O que fazer</div><p>Ao fechar, mover a cliente para "fechado" com o valor. Com isso o próximo relatório mostra a venda por anúncio.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="faixa meio">
+  <div class="wrap">
+    <div class="eyebrow">Por onde começar</div>
+    <h2>Três passos para a próxima semana.</h2>
+    <div class="prox">
+      <div><div class="k">Hoje</div><h3>Retomar quem ficou sem resposta</h3><p>A lojista que disse "Fecho!", a cliente que perguntou a numeração e as que mandaram foto.</p></div>
+      <div><div class="k">Toda venda</div><h3>Marcar no CRM</h3><p>Fechado e valor, para medir o anúncio por venda, não por mensagem.</p></div>
+      <div><div class="k">Lançamento</div><h3>Foto real junto</h3><p>Vídeo da arara e medida escrita, principalmente no atacado.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa clara">
+  <div class="wrap">
+    <div class="eyebrow">Como medimos e o que ficou de fora</div>
+    <h2>Os limites deste relatório.</h2>
+    <ul class="lim">
+      <li><b>Período:</b> 30/11/2026, 00h, a 14/12/2026, 10h (horário de Brasília). Os dois números da loja, cada conversa no número em que aconteceu.</li>
+      <li><b>Vez em que a cliente escreveu:</b> mensagens seguidas da cliente contam uma vez. O tempo vai da primeira delas até a próxima resposta da loja ou da cobertura. Reações e mensagens apagadas ficaram de fora.</li>
+      <li><b>Sem resposta:</b> tiramos "ok", "obrigada", emojis e respostas automáticas de outras empresas (o disparo de 30/11 gerou 20 delas na D'Luxo).</li>
+      <li><b>Assuntos:</b> contados por palavra na mensagem e na transcrição do áudio. Uma cliente pode entrar em mais de um assunto.</li>
+      <li><b>Vendas:</b> o CRM não tem venda marcada. Comprovante e CEP foram contados pelo texto da conversa e não substituem o caixa da loja.</li>
+      <li><b>Não medimos:</b> ligações, conversas fora destes dois números, Instagram e vendas no balcão.</li>
+    </ul>
+    <p class="fonte" style="color:var(--tinta-mu);border-color:var(--linha-cla)">Fonte: banco do CRM da Kompila, consultado em 14/12/2026. Nomes de clientes foram omitidos.</p>
+  </div>
+</section>
+</body>
+</html>
