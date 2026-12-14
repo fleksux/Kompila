@@ -48,6 +48,9 @@ dialog.nt-dlg{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-he
 dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
 .nt-dlg form{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-height:92vh}
 .nt-dlg .ed{padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.nt-dlg .vista{display:inline-flex;align-self:flex-start}
+.nt-dlg .vista button{height:28px;padding:0 12px;border:0;background:none;color:var(--ui-txt-2);cursor:pointer;font-family:inherit}
+.nt-dlg .vista button.is-ativo{background:var(--ui-sup);color:var(--ui-txt);box-shadow:var(--ui-sombra)}
 .nt-dlg h2{font-size:17px;font-weight:600;margin:0}
 .nt-dlg label{font-size:12px;font-weight:600;color:var(--ui-txt-2);display:flex;flex-direction:column;gap:5px}
 .nt-dlg input[type=text],.nt-dlg textarea{font:inherit;font-size:13.5px;border:1px solid var(--ui-linha);border-radius:8px;padding:9px 11px;background:var(--ui-sup);color:var(--ui-txt)}
@@ -102,10 +105,11 @@ dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
 <dialog class="nt-dlg" id="dlg">
   <form method="dialog" id="dlg-f">
     <div class="ed">
-      <h2>Enviar ao cliente como informe da Coleve</h2>
+      <h2>Enviar como informe da Coleve</h2>
       <label>Título do informe<input type="text" id="i-tit" maxlength="200" required></label>
       <label>Texto (escreva com as palavras da Coleve: o que mudou e o que o cliente precisa fazer)<textarea id="i-txt" maxlength="4000" required></textarea></label>
-      <label>Clientes<input type="text" id="i-busca" placeholder="Procurar cliente"></label>
+      <div class="vista" role="tablist" aria-label="Para quem" id="i-quem"><button type="button" class="is-ativo" data-quem="cli">Clientes</button><button type="button" data-quem="lead">Leads do CRM</button></div>
+      <label><span id="i-busca-l">Clientes</span><input type="text" id="i-busca" placeholder="Procurar cliente"></label>
       <div class="cli" id="i-cli"></div>
       <p class="aviso" id="i-aviso" hidden></p>
       <div class="bts"><button type="button" class="ui-btn" id="i-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="i-ok">Colocar na fila</button></div>
@@ -200,7 +204,8 @@ $('lista').addEventListener('click', async e => {
 const alertaCurto = t => { $('resumo').textContent = t; setTimeout(() => carrega(), 5000); };
 
 // ===== informe para o cliente =====
-let empresas = null, atual = null;
+let empresas = null, leads = null, quem = 'cli', atual = null;
+const marcados = { cli: new Set(), lead: new Set() };
 async function abreInforme(n) {
   if (!n) return;
   atual = n;
@@ -214,33 +219,54 @@ async function abreInforme(n) {
       banco.from('empresa').select('id,razao_social,nome_fantasia,teste,ativo').eq('ativo', true).order('nome_fantasia'),
       banco.from('envio_config').select('canal,ativo')]);
     empresas = es || [];
+    // leads do CRM com contato (Manu 14/12): o informe vai para o WhatsApp ou e-mail de quem ainda não é cliente
+    const { data: ls } = await banco.from('crm_oportunidade').select('id,empresa_nome,contato_nome,telefone,email,etapa')
+      .eq('ativo', true).is('empresa_id', null).not('etapa', 'in', '(convertido,perdido)').order('empresa_nome');
+    leads = (ls || []).filter(l => l.telefone || l.email);
     const zap = (cfg || []).find(c => c.canal === 'whatsapp');
     if (!zap?.ativo) { $('i-aviso').hidden = false;
       $('i-aviso').textContent = 'O WhatsApp da Coleve ainda não está conectado ao sistema. O informe fica pronto e entra na fila de Envios; sai para o cliente assim que o celular for conectado.'; }
   }
-  $('i-busca').value = ''; listaCli(); pv();
+  marcados.cli.clear(); marcados.lead.clear(); trocaQuem('cli'); pv();
   $('dlg').showModal(); $('i-txt').focus();
 }
 const nomeE = e => e.nome_fantasia || e.razao_social;
+function guardaMarcados() {
+  document.querySelectorAll('#i-cli input').forEach(i => i.checked ? marcados[quem].add(i.value) : marcados[quem].delete(i.value));
+}
+function trocaQuem(q) {
+  quem = q;
+  document.querySelectorAll('#i-quem button').forEach(b => b.classList.toggle('is-ativo', b.dataset.quem === q));
+  $('i-busca-l').textContent = q === 'cli' ? 'Clientes' : 'Leads do CRM';
+  $('i-busca').placeholder = q === 'cli' ? 'Procurar cliente' : 'Procurar lead';
+  $('i-busca').value = ''; listaCli();
+}
 function listaCli() {
-  const q = sem($('i-busca').value.trim()), marcados = new Set([...document.querySelectorAll('#i-cli input:checked')].map(i => i.value));
-  $('i-cli').innerHTML = empresas.filter(e => !q || sem(nomeE(e)).includes(q)).map(e =>
-    `<label><input type="checkbox" value="${e.id}"${marcados.has(e.id) ? ' checked' : ''}>${esc(nomeE(e))}${e.teste ? '<small>teste</small>' : ''}</label>`).join('')
-    || '<p class="pn-vazio" style="padding:8px 11px">Nenhum cliente com esse nome.</p>';
+  const q = sem($('i-busca').value.trim()), m = marcados[quem];
+  $('i-cli').innerHTML = quem === 'cli'
+    ? empresas.filter(e => !q || sem(nomeE(e)).includes(q)).map(e =>
+      `<label><input type="checkbox" value="${e.id}"${m.has(e.id) ? ' checked' : ''}>${esc(nomeE(e))}${e.teste ? '<small>teste</small>' : ''}</label>`).join('')
+      || '<p class="pn-vazio" style="padding:8px 11px">Nenhum cliente com esse nome.</p>'
+    : leads.filter(l => !q || sem(l.empresa_nome + ' ' + (l.contato_nome || '')).includes(q)).map(l =>
+      `<label><input type="checkbox" value="${l.id}"${m.has(l.id) ? ' checked' : ''}>${esc(l.empresa_nome)}${l.contato_nome ? '<small>' + esc(l.contato_nome) + '</small>' : ''}</label>`).join('')
+      || '<p class="pn-vazio" style="padding:8px 11px">Nenhum lead com contato e esse nome.</p>';
 }
 const pv = () => { $('pv-tit').textContent = $('i-tit').value; $('pv-txt').textContent = $('i-txt').value; };
-$('i-tit').oninput = pv; $('i-txt').oninput = pv; $('i-busca').oninput = listaCli;
+$('i-tit').oninput = pv; $('i-txt').oninput = pv; $('i-busca').oninput = () => { guardaMarcados(); listaCli(); };
+$('i-cli').onchange = guardaMarcados;
+$('i-quem').onclick = e => { const b = e.target.closest('[data-quem]'); if (b) { guardaMarcados(); trocaQuem(b.dataset.quem); } };
 $('i-cancela').onclick = () => $('dlg').close();
 $('dlg-f').onsubmit = async e => {
   e.preventDefault();
-  const ids = [...document.querySelectorAll('#i-cli input:checked')].map(i => i.value);
-  if (!ids.length) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Escolha pelo menos um cliente.'; return; }
+  guardaMarcados();
+  const ids = [...marcados.cli], lds = [...marcados.lead];
+  if (!ids.length && !lds.length) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Escolha pelo menos um cliente ou lead.'; return; }
   const b = $('i-ok'); b.disabled = true; b.textContent = 'Colocando…';
-  const { data, error } = await banco.rpc('informe_enviar', { p_noticia: atual.id, p_titulo: $('i-tit').value, p_texto: $('i-txt').value, p_empresas: ids });
+  const { data, error } = await banco.rpc('informe_enviar', { p_noticia: atual.id, p_titulo: $('i-tit').value, p_texto: $('i-txt').value, p_empresas: ids, p_leads: lds });
   b.disabled = false; b.textContent = 'Colocar na fila';
   if (error) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Não deu: ' + error.message; return; }
   $('dlg').close();
-  $('resumo').innerHTML = `Informe criado: <a href="${esc(data.link)}" target="_blank" rel="noopener" style="color:#1A71FF">ver a página</a> · ${data.na_fila} envio${data.na_fila === 1 ? '' : 's'} na fila${data.na_fila ? '' : ' (o cliente não tem contato com WhatsApp autorizado)'} · <a href="../envios/" style="color:#1A71FF">abrir Envios</a>`;
+  $('resumo').innerHTML = `Informe criado: <a href="${esc(data.link)}" target="_blank" rel="noopener" style="color:#1A71FF">ver a página</a> · ${data.na_fila} envio${data.na_fila === 1 ? '' : 's'} na fila${data.na_fila ? '' : ' (sem contato com WhatsApp autorizado)'} · <a href="../envios/" style="color:#1A71FF">abrir Envios</a>`;
 };
 
 $('atualizar').onclick = async () => {

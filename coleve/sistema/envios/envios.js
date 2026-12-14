@@ -98,7 +98,7 @@ function desenhaFila() {
     ${lista.map(e => `<tr class="tf-lin" data-id="${e.id}" tabindex="0">
       <td class="c-chk"><input type="checkbox" data-chk="${e.id}" ${sel.has(e.id) ? 'checked' : ''} aria-label="Marcar"></td>
       <td class="c-data"><span class="tf-prazo">${hora(e.criado_em)}</span></td>
-      <td class="c-emp"><span class="tf-emp">${esc(e.empresa_nome || '')}</span>${e.empresa_teste ? ' <span class="tf-tag tf-tag--teste">teste</span>' : ''}</td>
+      <td class="c-emp"><span class="tf-emp">${esc(e.empresa_nome || (e.variaveis?.empresa ? e.variaveis.empresa + ' · lead do CRM' : ''))}</span>${e.empresa_teste ? ' <span class="tf-tag tf-tag--teste">teste</span>' : ''}</td>
       <td class="c-dest"><span class="ev-dest"><b>${esc(e.contato_nome || e.destino)}</b><small>${e.erro && ['falhou', 'pendente', 'cancelado'].includes(e.status) ? `<span class="ev-erro">${esc(e.erro)}</span>` : esc(e.destino)}</small></span></td>
       <td class="c-canal">${CANAL[e.canal]}</td>
       <td class="c-mod"><span class="tf-emp">${esc(e.modelo_nome || 'Texto livre')}</span></td>
@@ -144,7 +144,7 @@ $('cancelar').onclick = () => cancelar([...sel]);
 async function abre(id) {
   const e = fila.find(x => x.id === id); if (!e) return;
   const { data: prots } = await banco.from('protocolo').select('id,canal,status,destinatario,enviado_em,entregue_em,lido_em,documento:documento_id(nome)').eq('envio_id', id);
-  $('g-onde').innerHTML = `${esc(e.empresa_nome || '')} · ${CANAL[e.canal]}`;
+  $('g-onde').innerHTML = `${esc(e.empresa_nome || (e.variaveis?.empresa ? e.variaveis.empresa + ' · lead do CRM' : ''))} · ${CANAL[e.canal]}`;
   const linha = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
   $('g-miolo').innerHTML = `
     <h2 class="tf-gav__titulo" id="g-titulo">${esc(e.modelo_nome || 'Texto livre')}</h2>
