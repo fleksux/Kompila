@@ -98,9 +98,11 @@ body.modo-doc .cc-bot,body.modo-doc .cc-painel{display:none!important}
 .doc .ad{color:#a35a00;font-weight:600}
 @media (max-width:860px){.doc__pe{grid-template-columns:1fr}}
 
-/* abas internas × comerciais (Manu 14/12) */
-.rn-tipo{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--nevoa);margin:0 0 18px}
-.rn-tipo a{padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--cinza);text-decoration:none}
-.rn-tipo a[aria-current]{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(20,33,61,.12)}
+/* abas internas × comerciais (Manu 14/12): mesmo seletor .vista do projeto (ui.css), com links */
+.rn-tipo{display:inline-flex;margin:0 0 16px}
+.rn-tipo a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;font:700 14px Gabarito,sans-serif;color:var(--cinza);text-decoration:none}
+.rn-tipo a[aria-current]{background:var(--azul);color:#fff}
+body.ui .rn-tipo a{height:auto;min-height:26px;padding:0 10px;border-radius:5px;font-size:12px;font-weight:500;color:var(--ui-txt-2)}
+body.ui .rn-tipo a[aria-current]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:var(--ui-sombra)}
 .rn-botoes--c{flex-wrap:wrap}
 .rn-card__tel{font-weight:700;color:var(--grafite)}
