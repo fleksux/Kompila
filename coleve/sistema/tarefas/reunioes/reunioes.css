@@ -97,3 +97,10 @@ body.modo-doc .cc-bot,body.modo-doc .cc-painel{display:none!important}
 .rn-pubtag{align-self:flex-start;font-size:11px;font-weight:600;color:#1E7A4C;background:#E7F6EE;border-radius:4px;padding:2px 7px;margin-top:4px}
 .doc .ad{color:#a35a00;font-weight:600}
 @media (max-width:860px){.doc__pe{grid-template-columns:1fr}}
+
+/* abas internas × comerciais (Manu 14/12) */
+.rn-tipo{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--nevoa);margin:0 0 18px}
+.rn-tipo a{padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--cinza);text-decoration:none}
+.rn-tipo a[aria-current]{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(20,33,61,.12)}
+.rn-botoes--c{flex-wrap:wrap}
+.rn-card__tel{font-weight:700;color:var(--grafite)}

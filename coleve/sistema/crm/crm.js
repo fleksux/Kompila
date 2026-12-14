@@ -298,7 +298,7 @@ function desenhaGaveta(tudo) {
   const tel = String(o.telefone || '').replace(/\D/g, '');
   $('a-whats').hidden = tel.length < 10;
   $('a-whats').href = tel.length >= 10 ? `https://wa.me/${tel.length <= 11 ? '55' + tel : tel}` : '#';
-  $('a-proposta').href = '../propostas/?nova=1&' + new URLSearchParams({ razao: o.empresa_nome, contato: o.contato_nome || '', tel: o.telefone || '', email: o.email || '', municipio: o.cidade || '', uf: o.uf || '' });
+  $('a-proposta').href = '../propostas/?nova=1&' + new URLSearchParams({ ...(o.proposta_id ? {} : { op: o.id }), razao: o.empresa_nome, contato: o.contato_nome || '', tel: o.telefone || '', email: o.email || '', municipio: o.cidade || '', uf: o.uf || '' });
   const dentro = el => el.contains(document.activeElement) && document.activeElement.dataset?.col;
   if (tudo || !dentro($('d-props'))) $('d-props').innerHTML = CAMPOS.map(c => campoHTML(o, c)).join('');
   if (tudo || !dentro($('d-prox'))) $('d-prox').innerHTML = PROX.map(c => campoHTML(o, c)).join('');

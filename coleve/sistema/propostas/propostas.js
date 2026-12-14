@@ -163,6 +163,7 @@ function campos() {
 
 // salva sozinho: o banco recalcula plano e preço e a tela mostra o que voltou
 let timer;
+let opLiga = new URLSearchParams(location.search).get('op');  // ao enviar, o banco passa o lead para Proposta (0064)
 function agenda() { clearTimeout(timer); $('g-salvo').textContent = ''; timer = setTimeout(salva, 450); }
 async function salva() {
   if (salvando) { pendente = true; return; }
@@ -176,6 +177,7 @@ async function salva() {
     if (error) { $('g-salvo').textContent = 'Não salvou: ' + error.message; return; }
     const { data: v } = await banco.from('v_proposta').select('*').eq('id', data.id).single();
     atual = v; history.replaceState(null, '', '#' + v.id);
+    if (opLiga) { await banco.from('crm_oportunidade').update({ proposta_id: v.id }).eq('id', opLiga); opLiga = null; }  // lead do CRM ou reunião comercial
     mostra(v); $('g-salvo').textContent = 'Salvo';
   })();
   await salvando; salvando = null;

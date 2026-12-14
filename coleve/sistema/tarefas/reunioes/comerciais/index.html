@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reuniões comerciais · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1A71FF">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../../icones/apple_180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coleve">
+<link rel="icon" href="../../../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../sistema.css?v=30">
+<link rel="stylesheet" href="../../tarefas.css?v=10"><link rel="stylesheet" href="../reunioes.css?v=3">
+<link rel="stylesheet" href="../../../ui.css?v=5">
+</head>
+<body class="ui carregando">
+
+<header class="barra">
+  <a href="../../../" class="barra__marca"><img src="../../../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <nav class="barra__nav" aria-label="Sistema">
+    <a href="../../../">Área interna</a>
+    <a href="../../../feed/">Feed</a>
+    <a href="../../../tarefas/" aria-current="page">Tarefas</a><a href="../../../paralegal/">Paralegal</a><a href="../../../regularidade/">Regularidade</a>
+    <a href="../../../marketing/">Marketing</a>
+    <a href="../../../conversas/">Conversas</a>
+  <a href="../../../clientes/">Clientes</a><a href="../../../propostas/">Propostas</a></nav>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="quadro-pg rn-pg">
+  <nav class="abas-cl" aria-label="Tarefas"><a href="../../">Tarefas</a><a href="../" aria-current="page">Reuniões</a><a href="../../meu-dia/">Meu dia</a></nav>
+  <nav class="rn-tipo" aria-label="Tipo de reunião"><a href="../">Internas e com clientes</a><a href="./" aria-current="page">Comerciais</a></nav>
+  <div class="rn-topo">
+    <div>
+      <p class="sec">Área interna · reuniões</p>
+      <h1 class="h1">Reuniões comerciais <b id="total"></b></h1>
+      <p class="sub">Com quem ainda não é cliente. Cada reunião é um lead no CRM: reunião feita, o que foi tratado no WhatsApp da pessoa e a proposta.</p>
+    </div>
+    <button class="btn-lima-q" id="nova" type="button">+ Reunião comercial</button>
+  </div>
+  <p class="aviso-q" id="aviso" role="status"></p>
+  <section class="rn-lista" id="lista"></section>
+</main>
+
+<div class="gaveta gaveta--rn" id="gaveta" hidden>
+  <div class="gaveta__fundo" data-fecha></div>
+  <aside class="gaveta__painel" role="dialog" aria-modal="true" aria-labelledby="c-h">
+    <button class="gaveta__x" data-fecha aria-label="Fechar">×</button>
+    <p class="d-empresa" id="c-etapa">Reunião comercial</p>
+    <h2 id="c-h">Nova reunião comercial</h2>
+    <form id="f-c" class="rn-form">
+      <div class="cp-2"><label class="cp-t">Empresa<input id="c-empresa" required minlength="2" placeholder="Nome da empresa ou da pessoa"></label><label class="cp-t">Data e horário<input type="datetime-local" id="c-quando" required></label></div>
+      <div class="cp-2"><label class="cp-t">Com quem tratou<input id="c-contato" required placeholder="Nome da pessoa"></label><label class="cp-t">Cargo<input id="c-cargo" placeholder="Ex.: sócio, gerente financeiro"></label></div>
+      <div class="cp-2"><label class="cp-t">WhatsApp<input id="c-tel" type="tel" inputmode="tel" required placeholder="(11) 99999-9999"></label><label class="cp-t">E-mail<input id="c-email" type="email" placeholder="opcional"></label></div>
+      <div class="cp-2"><label class="cp-t">Cidade<input id="c-cidade"></label><label class="cp-t">Responsável<select id="c-resp"></select></label></div>
+      <h3><span class="n">1</span>O que foi tratado <small class="h3-dica">é o texto que vai para o WhatsApp da pessoa</small></h3>
+      <textarea id="c-resumo" rows="7" placeholder="Um ponto por linha: o que a empresa precisa, o que a Coleve propôs, próximos passos e prazos."></textarea>
+      <p class="h3-dica" id="c-enviado"></p>
+      <div class="rn-botoes rn-botoes--c">
+        <a class="sair" id="c-crm" hidden>Abrir no CRM</a>
+        <a class="sair" id="c-proposta" hidden>Fazer proposta</a>
+        <button class="sair" type="button" id="c-whats" hidden>Enviar o que foi tratado pelo WhatsApp</button>
+        <button class="btn-a" type="submit" id="c-salva">Salvar</button>
+      </div>
+    </form>
+  </aside>
+</div>
+
+
+<script type="module" src="comerciais.js?v=1"></script>
+<script type="module" src="../../../chat-canto.js?v=17"></script>
+<script type="module" src="../../../avisos.js?v=1"></script>
+</body>
+</html>
