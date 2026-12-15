@@ -205,6 +205,7 @@ window.MAEDA = {
           { n: 'Original cheesecake de frutas vermelhas', d: 'Aro 20. Calda à parte.', p: 263.00, f: 'r-original-cheesecake-de-frutas-vermelhas.webp' },
           { n: 'Max palha italiana', d: '20 cm · aprox. 1 kg', p: 235.00, f: 'r-max-palha-italiana.webp' },
           { n: 'Merengue de morango com mousse de chocolate branco', d: '1 kg', p: 248.00 },
+          { n: 'Tiramisù', d: '1 kg', p: 248.00 },
           { n: 'Trifle Oreo, Leite Ninho e Nutella', v: [['1 kg', 235.00], ['500 g', 141.00]], f: 'r-trifle-oreo-leite-ninho-e-nutella.webp' },
           { n: 'Banoffee desconstruída', d: 'Castanhas, doce de leite caseiro, chantilly e banana.', v: [['1 kg', 176.00], ['500 g', 106.00]], f: 'r-banoffee-desconstruida.webp' },
           { n: 'Taça de verrine de frutas vermelhas com ganache de chocolate', v: [['1 kg', 176.00], ['500 g', 106.00]], f: 'r-taca-de-verrine-de-frutas-vermelhas.webp' },
@@ -364,7 +365,7 @@ window.MAEDA = {
       { t: 'Sobremesas', itens: [
         { n: 'Doce de tabuleiro Pé de moça', d: '1,5 kg', p: 295.00 },
         { n: 'Pavê de abacaxi com coco', d: '1 kg', p: 160.00 },
-        { n: 'Tiramisù', d: '1 kg', p: 225.00 },
+        { n: 'Tiramisù', d: '1 kg', p: 248.00 },
         { n: 'Torta de chocolate intenso com macadâmia e arabescos de chocolate', p: 239.00 }
       ] }
     ]
