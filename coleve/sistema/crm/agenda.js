@@ -148,5 +148,28 @@ $('c-apagar').onclick = async () => {
   $('dlg-comp').close(); carrega();
 };
 
+// Google Agenda do dono da agenda (0068): o ocupado no Google trava o horário do cliente; a reunião do cliente vai pro Google
+let G = null;
+async function statusGoogle() {
+  const { data } = await banco.functions.invoke('agenda_google', { body: { acao: 'status' } });
+  G = data || null;
+  const b = $('g-agenda');
+  b.hidden = !G?.pode_conectar && !G?.conectado;
+  b.textContent = G?.conectado ? 'Google Agenda ligada' : 'Conectar Google Agenda';
+  b.title = G?.conectado ? `${G.email || ''}${G.ocupado_em ? ' · lida às ' + hm(G.ocupado_em) : ''}${G.erro ? ' · erro: ' + G.erro : ''}` : 'O que estiver ocupado no seu Google fica indisponível para o cliente';
+}
+$('g-agenda').onclick = async () => {
+  if (G?.conectado) {
+    if (!G.pode_conectar || !confirm(`Google Agenda ligada (${G.email || ''}). Desligar?`)) return;
+    await banco.functions.invoke('agenda_google', { body: { acao: 'desconectar' } }); return statusGoogle();
+  }
+  const { data, error } = await banco.functions.invoke('agenda_google', { body: { acao: 'url', volta: location.href.split('?')[0] } });
+  if (error || !data?.url) return avisa('Não deu: ' + (data?.erro || error?.message || ''));
+  location.href = data.url;
+};
+const voltaG = new URLSearchParams(location.search).get('google');
+if (voltaG) { avisa(voltaG === 'ok' ? 'Google Agenda ligada.' : 'Google Agenda não ligou: ' + (new URLSearchParams(location.search).get('motivo') || '')); history.replaceState(null, '', location.pathname); }
+statusGoogle();
+
 desenhaLado();
 await carrega();
