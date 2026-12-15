@@ -62,11 +62,34 @@ const ajusta = () => {
   $('campo-mes').hidden = !t?.pede_competencia;
   $('arq-obr').textContent = t?.precisa_anexo ? '(obrigatório)' : '(opcional)';
   $('desc-obr').textContent = t?.grupo === 'outro' ? '(obrigatório)' : '(opcional)';
-  $('tipo-ajuda').textContent = t?.explica || '';
+  $('tipo-ajuda').textContent = t?.codigo === 'reuniao' ? 'Diga o assunto da reunião.' : t?.explica || '';
+  $('campo-hora').hidden = t?.codigo !== 'reuniao';
+  if (t?.codigo === 'reuniao') carregaHorarios();
   $('erro').textContent = '';
 };
 $('tipos').addEventListener('change', ajusta);
 $('arq').onchange = () => { $('arq-nome').textContent = $('arq').files[0]?.name || 'Nenhum arquivo'; };
+
+// reunião: blocos livres da tarde na agenda da Coleve (reuniao_horarios, 0067)
+let horarios = [], diaSel = null, horaSel = null;
+const diaLocal = d => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+async function carregaHorarios() {
+  const { data, error } = await banco.rpc('reuniao_horarios');
+  horarios = error ? [] : (data || []);
+  const dias = [...new Set(horarios.map(h => diaLocal(h.inicio)))];
+  if (!dias.includes(diaSel)) { diaSel = dias[0] || null; horaSel = null; }
+  $('dias').innerHTML = dias.map(d => { const x = new Date(d + 'T12:00');
+    return `<button type="button" class="pd-dia" role="radio" aria-checked="${d === diaSel}" data-dia="${d}">${x.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}<b>${x.getDate()}</b>${x.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</button>`; }).join('')
+    || '<p class="pd-ajuda">Nenhum horário livre nas próximas semanas. Envie o pedido que a equipe combina com você.</p>';
+  desenhaHoras();
+}
+function desenhaHoras() {
+  $('horas').innerHTML = horarios.filter(h => diaLocal(h.inicio) === diaSel).map(h =>
+    `<button type="button" class="pd-hora" role="radio" aria-checked="${h.inicio === horaSel}" data-hora="${h.inicio}">${new Date(h.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}</button>`).join('');
+}
+$('dias').addEventListener('click', e => { const b = e.target.closest('[data-dia]'); if (!b) return; diaSel = b.dataset.dia; horaSel = null;
+  $('dias').querySelectorAll('[data-dia]').forEach(x => x.setAttribute('aria-checked', x === b)); desenhaHoras(); });
+$('horas').addEventListener('click', e => { const b = e.target.closest('[data-hora]'); if (!b) return; horaSel = b.dataset.hora; desenhaHoras(); });
 
 // manda o arquivo direto do navegador pra pasta da empresa no Drive (Recebidos do cliente)
 async function sobeArquivo(empresaId, competencia, arquivo, progresso) {
@@ -92,6 +115,8 @@ $('form').addEventListener('submit', async ev => {
   if (t.pede_competencia && !$('mes').value) return erro('Diga de qual mês é a guia.');
   if (t.grupo === 'outro' && !desc) return erro('Conte o que você precisa.');
   if (t.precisa_anexo && !arq) return erro('Este pedido precisa de um arquivo anexado.');
+  const temHorario = t.codigo === 'reuniao' && horarios.length;
+  if (temHorario && !horaSel) return erro('Escolha o dia e o horário da reunião.');
   const bt = $('enviar'); bt.disabled = true; erro('');
   const comp = t.pede_competencia ? $('mes').value + '-01' : null;
   try {
@@ -101,6 +126,15 @@ $('form').addEventListener('submit', async ev => {
       arquivo = await sobeArquivo(empresa, comp || hojeISO.slice(0, 8) + '01', arq, x => { bt.textContent = 'Enviando ' + Math.round(x * 100) + '%'; });
     }
     bt.textContent = 'Enviando pedido';
+    if (temHorario) {
+      const { data: r, error } = await banco.rpc('reuniao_agendar', { p_empresa: empresa, p_inicio: horaSel, p_assunto: desc || null });
+      if (error) { await carregaHorarios(); throw error; }
+      const box = $('resultado'); box.hidden = false;
+      box.innerHTML = `<div class="pd-ok">${ICO_OK}<div><b>Reunião marcada para ${esc(r.quando)}</b><p>Já está na agenda da Coleve. Você acompanha o pedido aqui embaixo.</p></div></div>`;
+      $('form').reset(); horaSel = null; $('arq-nome').textContent = 'Nenhum arquivo'; ajusta();
+      await carregaAndamento();
+      return;
+    }
     const { data: r, error } = await banco.rpc('abrir_pedido', {
       p_empresa: empresa, p_tipo: t.codigo, p_descricao: desc || null, p_urgente: $('urgente').checked, p_competencia: comp,
       p_arquivo: arquivo, p_nome_arquivo: arq?.name || null, p_mime: arq?.type || null, p_tamanho: arq?.size || null

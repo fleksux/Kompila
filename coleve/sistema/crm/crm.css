@@ -48,7 +48,7 @@
 
 /* agenda (página) */
 .ag-semana{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;padding-top:12px;overflow-x:auto;min-height:0}
-.ag-dia{border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup);min-height:220px;display:flex;flex-direction:column}
+.ag-dia{border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup);min-height:220px;display:flex;flex-direction:column;overflow:hidden}
 .ag-dia header{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border-bottom:1px solid var(--ui-linha-2);font-size:12px;color:var(--ui-txt-2)}
 .ag-dia header b{font-size:16px;font-weight:600;color:var(--ui-txt)}
 .ag-dia.is-hoje{border-color:var(--ui-azul)}
@@ -67,5 +67,15 @@
 .ag-lista ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .ag-atrasadas{margin-top:12px;padding:10px 12px;border-radius:var(--ui-r2);background:#FEF2F2;color:#991B1B;font-size:12px}
 .ag-atrasadas b{font-weight:600}
+/* time box de 1 hora (Manu 15/12): manhã travada para cliente, tarde livre para o cliente marcar */
+.ag-dia ul.ag-todo{padding:6px 6px 0}
+.ag-dia ul.ag-todo:empty{display:none}
+.ag-horas{list-style:none;margin:6px 0 0;padding:0}
+.ag-h{display:grid;grid-template-columns:30px 1fr;min-height:40px;border-top:1px solid var(--ui-linha-2)}
+.ag-h time{font-size:10px;color:var(--ui-txt-3);padding:4px 0 0 6px}
+.ag-h ul{padding:3px 6px 3px 0}
+.ag-h.is-trava{background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--ui-sup-2) 6px 12px)}
+.ag-h.is-cli{background:color-mix(in srgb,var(--ui-azul) 4%,#fff)}
+.ag-livre{font-size:10.5px;color:var(--ui-txt-3);padding:4px 2px}
 @media (max-width:900px){.ag-semana{display:none}}
 @media (min-width:901px){.ag-lista.so-cel{display:none}}

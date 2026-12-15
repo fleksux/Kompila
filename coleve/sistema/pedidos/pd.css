@@ -127,3 +127,13 @@ body.carregando .pd{opacity:0}
   .pd-tab td.c-st{margin:4px 0}
   .pd-rolagem{max-height:none}
 }
+
+/* reunião: o cliente escolhe dia e hora na agenda da Coleve (Manu 15/12) */
+.pd-dias,.pd-horas{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.pd-horas{flex-wrap:wrap;margin-top:8px}
+.pd-dia,.pd-hora{flex:none;display:grid;place-items:center;gap:1px;min-width:56px;padding:6px 10px;border:1px solid var(--ui-linha);border-radius:var(--ui-r);background:var(--ui-sup);font:inherit;font-size:12px;color:var(--ui-txt-2);cursor:pointer;text-transform:capitalize}
+.pd-dia b{font-size:15px;font-weight:600;color:var(--ui-txt)}
+.pd-hora{min-width:64px;font-size:13px;color:var(--ui-txt)}
+.pd-dia:hover,.pd-hora:hover{background:var(--ui-sup-2)}
+.pd-dia[aria-checked=true],.pd-hora[aria-checked=true]{border-color:var(--ui-azul);background:var(--ui-sel);color:var(--ui-azul)}
+.pd-dia[aria-checked=true] b{color:var(--ui-azul)}

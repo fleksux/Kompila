@@ -23,6 +23,9 @@ const [{ data: equipe }, { data: opsT }] = await Promise.all([
   banco.from('crm_oportunidade').select('id,empresa_nome,etapa').eq('ativo', true).order('empresa_nome')
 ]);
 const ops = opsT || [];
+// agenda que o cliente marca (0067): de quem é e a janela da tarde; o resto do dia fica travado para cliente
+const { data: AC } = await banco.from('agenda_cliente').select('pessoa_id,hora_ini,hora_fim').maybeSingle();
+const H_INI = 8, H_FIM = 19;   // time box de 1 hora, 8h às 19h
 $('c-op').insertAdjacentHTML('beforeend', ops.map(o => `<option value="${o.id}">${esc(o.empresa_nome)}</option>`).join(''));
 const optsPes = sel => '<option value="">Ninguém</option>' + (equipe || []).map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.nome)}</option>`).join('');
 
@@ -74,9 +77,17 @@ function desenha() {
   const f = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
   $('semana').textContent = `${f(dias[0])} a ${f(dias[6])}`;
   const doDia = d => itens.filter(x => diaDe(x) === iso(d));
-  const semana = `<div class="ag-semana">${dias.map(d => `<section class="ag-dia${iso(d) === hoje ? ' is-hoje' : ''}${d.getDay() % 6 === 0 ? ' is-fds' : ''}">
+  const horaDe = x => new Date(x.inicio).getHours();
+  const noGrid = x => x.origem === 'compromisso' && horaDe(x) >= H_INI && horaDe(x) < H_FIM;
+  const dela = AC && (quem === AC.pessoa_id || (quem === 'eu' && P.id === AC.pessoa_id));
+  const horas = [...Array(H_FIM - H_INI)].map((_, i) => H_INI + i);
+  const semana = `<div class="ag-semana">${dias.map(d => { const l = doDia(d), util = d.getDay() % 6 !== 0;
+    return `<section class="ag-dia${iso(d) === hoje ? ' is-hoje' : ''}${util ? '' : ' is-fds'}">
       <header><b>${d.getDate()}</b>${d.toLocaleDateString('pt-BR', { weekday: 'short' })}</header>
-      <ul>${doDia(d).map(itHTML).join('')}</ul></section>`).join('')}</div>`;
+      <ul class="ag-todo">${l.filter(x => !noGrid(x)).map(itHTML).join('')}</ul>
+      <ol class="ag-horas">${horas.map(h => { const aqui = l.filter(x => noGrid(x) && horaDe(x) === h);
+        const cli = dela && util && h >= AC.hora_ini && h < AC.hora_fim;
+        return `<li class="ag-h${cli ? ' is-cli' : ''}${dela && util && !cli ? ' is-trava' : ''}"><time>${String(h).padStart(2, '0')}h</time><ul>${aqui.map(itHTML).join('')}${!aqui.length && cli ? '<li class="ag-livre">livre para cliente</li>' : ''}</ul></li>`; }).join('')}</ol></section>`; }).join('')}</div>`;
   const prox = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; })
     .map(d => [d, doDia(d)]).filter(([, l]) => l.length);
   const lista = `<div class="ag-lista so-cel">${prox.map(([d, l]) => `<div><h3>${iso(d) === hoje ? 'Hoje' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}</h3><ul>${l.map(itHTML).join('')}</ul></div>`).join('') || '<p class="tf-nada">Nada marcado nos próximos 14 dias.</p>'}</div>`;

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
 <link rel="stylesheet" href="../moldura.css?v=4">
-<link rel="stylesheet" href="pd.css?v=1">
+<link rel="stylesheet" href="pd.css?v=2">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -54,6 +54,12 @@
         <label class="pd-rot" for="mes">De qual mês é a guia?</label>
         <input class="ui-in" type="month" id="mes">
         <p class="pd-ajuda">Se a guia já estiver pronta, ela aparece na hora para você baixar.</p>
+      </div>
+      <div class="pd-campo" id="campo-hora" hidden>
+        <span class="pd-rot">Escolha o dia e o horário</span>
+        <div class="pd-dias" id="dias" role="radiogroup" aria-label="Dia"></div>
+        <div class="pd-horas" id="horas" role="radiogroup" aria-label="Horário"></div>
+        <p class="pd-ajuda">Reuniões à tarde, por vídeo, com 1 hora. O horário fica reservado na hora em que você envia.</p>
       </div>
       <div class="pd-campo">
         <label class="pd-rot" for="desc">Conte um pouco mais <small id="desc-obr">(opcional)</small></label>
@@ -96,7 +102,7 @@
 <div class="ui-aviso" id="aviso" role="status"></div>
 
 <script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=14'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
-<script type="module" src="cliente.js?v=1"></script>
+<script type="module" src="cliente.js?v=2"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
 </html>
