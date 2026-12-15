@@ -87,7 +87,7 @@ function desenha() {
       <ul class="ag-todo">${l.filter(x => !noGrid(x)).map(itHTML).join('')}</ul>
       <ol class="ag-horas">${horas.map(h => { const aqui = l.filter(x => noGrid(x) && horaDe(x) === h);
         const cli = dela && util && h >= AC.hora_ini && h < AC.hora_fim;
-        return `<li class="ag-h${cli ? ' is-cli' : ''}${dela && util && !cli ? ' is-trava' : ''}"><time>${String(h).padStart(2, '0')}h</time><ul>${aqui.map(itHTML).join('')}${!aqui.length && cli ? '<li class="ag-livre">livre para cliente</li>' : ''}</ul></li>`; }).join('')}</ol></section>`; }).join('')}</div>`;
+        return `<li class="ag-h${cli ? ' is-cli' : ''}${dela && util && !cli ? ' is-trava' : ''}" data-dia="${iso(d)}" data-h="${h}" title="Marcar às ${h}h"><time>${String(h).padStart(2, '0')}h</time><ul>${aqui.map(itHTML).join('')}${!aqui.length && cli ? '<li class="ag-livre">livre para cliente</li>' : ''}</ul></li>`; }).join('')}</ol></section>`; }).join('')}</div>`;
   const prox = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; })
     .map(d => [d, doDia(d)]).filter(([, l]) => l.length);
   const lista = `<div class="ag-lista so-cel">${prox.map(([d, l]) => `<div><h3>${iso(d) === hoje ? 'Hoje' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}</h3><ul>${l.map(itHTML).join('')}</ul></div>`).join('') || '<p class="tf-nada">Nada marcado nos próximos 14 dias.</p>'}</div>`;
@@ -104,12 +104,13 @@ $('hoje').onclick = () => { inicio = segunda(new Date()); carrega(); };
 // diálogo
 let editando = null;
 document.querySelectorAll('[data-fecha-dlg]').forEach(b => b.onclick = () => b.closest('dialog').close());
-function abreDlg(x, dia) {
+function abreDlg(x, dia, hora) {
   editando = x; $('f-comp').reset();
   $('c-cab').textContent = x ? 'Compromisso' : 'Marcar na agenda';
-  $('c-resp').innerHTML = optsPes(x?.responsavel_id || P.id);
+  $('c-resp').innerHTML = optsPes(x?.responsavel_id || (quem !== 'eu' && quem !== 'todos' ? quem : P.id));
   const d = x ? new Date(x.inicio) : dia || new Date(Date.now() + 864e5);
-  $('c-dia').value = iso(d); $('c-hora').value = x ? hm(x.inicio) : '10:00';
+  $('c-dia').value = iso(d); $('c-hora').value = x ? hm(x.inicio) : hora != null ? String(hora).padStart(2, '0') + ':00' : '10:00';
+  if (!x && hora != null) $('c-tipo').value = 'reuniao';
   if (x) {
     $('c-titulo').value = x.titulo; $('c-tipo').value = x.tipo; $('c-op').value = x.oportunidade_id || '';
     $('c-local').value = x.local || ''; $('c-obs').value = x.observacao || ''; $('c-feito').checked = x.feito;
@@ -121,7 +122,9 @@ function abreDlg(x, dia) {
 }
 $('novo').onclick = () => abreDlg(null);
 $('corpo').addEventListener('click', e => {
-  const b = e.target.closest('[data-k]'); if (!b) return;
+  const b = e.target.closest('[data-k]');
+  // time box editável (Manu 15/12): clicar no espaço da hora marca ali; compromisso do Manu na tarde tira o horário do cliente
+  if (!b) { const h = e.target.closest('.ag-h[data-h]'); if (h) abreDlg(null, new Date(h.dataset.dia + 'T12:00'), +h.dataset.h); return; }
   const x = itens.find(i => i.chave === b.dataset.k); if (!x) return;
   if (x.origem === 'acao') location.href = './#' + x.oportunidade_id; else abreDlg(x);
 });

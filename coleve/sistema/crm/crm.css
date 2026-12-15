@@ -77,5 +77,8 @@
 .ag-h.is-trava{background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--ui-sup-2) 6px 12px)}
 .ag-h.is-cli{background:color-mix(in srgb,var(--ui-azul) 4%,#fff)}
 .ag-livre{font-size:10.5px;color:var(--ui-txt-3);padding:4px 2px}
+.ag-h{cursor:pointer}
+.ag-h:hover{background:color-mix(in srgb,var(--ui-azul) 9%,#fff)}
+.ag-h:hover time{color:var(--ui-azul)}
 @media (max-width:900px){.ag-semana{display:none}}
 @media (min-width:901px){.ag-lista.so-cel{display:none}}
