@@ -7,7 +7,7 @@
 - Conversa em linguagem natural, entende áudio e responde só com o que a empresa aprovou; não inventa preço nem condição.
 - Qualifica, marca reunião ou visita e avisa o vendedor da vez, com o resumo da conversa.
 - Guardião: nenhum lead fica mais de 5 minutos sem uma pessoa; se o vendedor não responde, o lead vai para o próximo da fila e a Liz segura a conversa.
-- Retoma quem sumiu em 1, 3, 7 e 14 dias.
+- Programa a retomada de quem sumiu em 1, 3, 7 e 14 dias, dentro das regras do WhatsApp e com a autorização do contato.
 - Move o pipeline e registra quem moveu; relatório para o gestor.
 - Devolve a conversão para Meta Ads e Google Ads.
 
@@ -42,7 +42,8 @@
 ## Quanto custa
 - kompila .pedidos: mensalidade fixa, sem taxa por pedido. Start R$ 578/mês (até 3 mil respostas da Liz), Movimento R$ 978/mês (até 8 mil), Alta demanda R$ 1.478/mês (até 15 mil). Passou do pacote: R$ 60 a cada mil respostas; acima de 20 mil, plano sob medida.
 - kompila loja: mensalidade fixa, sem taxa por venda. Start R$ 578/mês, Movimento R$ 978/mês (vídeo da peça, stories, provador virtual), Alta demanda R$ 1.478/mês (migração do catálogo, loja otimizada).
-- CRM, IA de atendimento, design e tráfego: depende do que a gente monta pro negócio; o escopo é escrito antes, com data.
+- IA de atendimento (Liz) com CRM: a partir de R$ 578/mês por número de WhatsApp. Cada número a mais soma R$ 578/mês. Implantação, integrações e o envio da Meta são à parte. Sem multa e sem fidelidade. https://kompila.com.br/quanto-custa-chatbot-com-ia/
+- Design e tráfego: depende do que a gente monta pro negócio; o escopo é escrito antes, com data.
 
 ## Para quem
 - Dono de pequena e média empresa que tem gente fazendo trabalho repetitivo (responder cliente, cadastrar pedido, conferir, montar relatório) e ainda não sabe como usar a IA: clínica, loja, imobiliária, restaurante, contabilidade, prestador de serviço e quem vende por WhatsApp.
