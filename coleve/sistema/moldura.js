@@ -68,6 +68,7 @@ export function menuEquipe(p) {
       { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' }] },
     mk ? null : { titulo: 'Rotina do mês', itens: [
       { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
+      { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },

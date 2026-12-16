@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guias para aprovar · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="guias.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf gu">
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo"><h1>Guias para aprovar</h1><span class="tf-conta" id="total"></span></div>
+      <div class="tf-vistas" role="group" aria-label="Situação">
+        <button type="button" data-v="aguardando" class="is-on" aria-pressed="true">Aguardando</button>
+        <button type="button" data-v="devolvida" aria-pressed="false">Devolvidas</button>
+        <button type="button" data-v="aprovada" aria-pressed="false">Aprovadas</button>
+      </div>
+    </header>
+    <div class="tf-corpo">
+      <label class="gu-solta" id="solta">
+        <input type="file" id="arquivos" accept="application/pdf,.pdf" multiple>
+        <b>Solte aqui os PDFs do Domínio, ou clique para escolher</b>
+        <span>O sistema lê o CNPJ, separa por cliente e preenche o que encontrar. Nada vai para o cliente antes da aprovação.</span>
+      </label>
+      <p class="gu-sobe" id="sobe" role="status" aria-live="polite"></p>
+      <div id="lista"></div>
+    </div>
+  </main>
+</div>
+
+<dialog class="gu-dlg gu-dlg--pdf" id="d-pdf" aria-label="Documento">
+  <header><b id="pdf-nome"></b><button class="ui-btn" type="button" data-fecha>Fechar</button></header>
+  <iframe id="pdf-ver" title="Documento"></iframe>
+</dialog>
+
+<dialog class="gu-dlg" id="d-aprova" aria-labelledby="a-t">
+  <form method="dialog" id="f-aprova">
+    <h2 id="a-t"></h2>
+    <div id="a-corpo"></div>
+    <label class="tf-chk" id="a-zap-l"><input type="checkbox" id="a-zap" checked> Avisar no WhatsApp</label>
+    <p class="gu-obs" id="a-para"></p>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="a-ok">Aprovar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="gu-dlg" id="d-devolve" aria-labelledby="v-t">
+  <form method="dialog" id="f-devolve">
+    <h2 id="v-t">Devolver para a equipe</h2>
+    <p class="gu-obs" id="v-nome"></p>
+    <label for="v-obs">O que precisa corrigir</label>
+    <textarea class="ui-txt" id="v-obs" rows="3" required minlength="3"></textarea>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="v-ok">Devolver</button></footer>
+  </form>
+</dialog>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="guias.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=18"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>
