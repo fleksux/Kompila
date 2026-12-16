@@ -110,7 +110,7 @@ dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
       <label>Texto (escreva com as palavras da Coleve: o que mudou e o que o cliente precisa fazer)<textarea id="i-txt" maxlength="4000" required></textarea></label>
       <div class="vista" role="tablist" aria-label="Para quem" id="i-quem"><button type="button" class="is-ativo" data-quem="cli">Clientes</button><button type="button" data-quem="lead">Leads do CRM</button></div>
       <label><span id="i-busca-l">Clientes</span><input type="text" id="i-busca" placeholder="Procurar cliente"></label>
-      <div id="i-marca" style="display:flex;gap:8px;flex-wrap:wrap" hidden><button type="button" class="ui-btn" data-m="todos"></button><button type="button" class="ui-btn" data-m="inicio"></button></div>
+      <div id="i-marca" style="display:flex;gap:8px;flex-wrap:wrap" hidden><button type="button" class="ui-btn" data-m="crm"></button><button type="button" class="ui-btn" data-m="todos"></button><button type="button" class="ui-btn" data-m="inicio"></button></div>
       <div class="cli" id="i-cli"></div>
       <p class="aviso" id="i-aviso" hidden></p>
       <div class="bts"><button type="button" class="ui-btn" id="i-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="i-ok">Colocar na fila</button></div>
@@ -159,9 +159,9 @@ const sem = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 async function carrega() {
   const [{ data, error }, { data: sv }] = await Promise.all([
-    banco.from('noticia').select('id,titulo,link,resumo,fonte,area,publicado_em').eq('painel', PAINEL)
+    banco.from('noticia').select('id,titulo,link,resumo,texto_cliente,fonte,area,publicado_em').eq('painel', PAINEL)
       .gte('publicado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('publicado_em', { ascending: false }).limit(600),
-    banco.from('noticia_salva').select('noticia_id,drive_link,noticia(id,titulo,link,resumo,fonte,area,publicado_em,painel)')]);
+    banco.from('noticia_salva').select('noticia_id,drive_link,noticia(id,titulo,link,resumo,texto_cliente,fonte,area,publicado_em,painel)')]);
   salvas = new Map((sv || []).map(x => [x.noticia_id, x.drive_link]));
   // guardada de mais de 7 dias continua aparecendo em Guardadas
   const ids = new Set((data || []).map(n => n.id));
@@ -205,7 +205,7 @@ $('lista').addEventListener('click', async e => {
 const alertaCurto = t => { $('resumo').textContent = t; setTimeout(() => carrega(), 5000); };
 
 // ===== informe para o cliente =====
-let empresas = null, leads = null, quem = 'cli', atual = null;
+let empresas = null, leads = null, quem = 'cli', atual = null, textos = null;   // textos: guia tem um texto para cliente e outro para lead
 const marcados = { cli: new Set(), lead: new Set() };
 async function abreInforme(n) {
   if (!n) return;
@@ -214,11 +214,13 @@ async function abreInforme(n) {
   document.querySelector('.inf__topo img').src = EV ? '../../img/logo_ev_branco.png' : '../../img/logo_contabilidade.svg';
   $('i-tit').value = n.titulo;
   const guia = /\.pdf$/i.test(n.link);   // guia em PDF já vem com o texto pronto
-  $('i-txt').value = guia ? n.resumo || '' : (n.resumo ? n.resumo + '\n\n' : '') + 'O que isso muda para a sua empresa: ';
+  textos = guia ? { cli: n.texto_cliente || n.resumo || '', lead: n.resumo || '' } : null;
+  quem = 'cli';
+  $('i-txt').value = guia ? textos.cli : (n.resumo ? n.resumo + '\n\n' : '') + 'O que isso muda para a sua empresa: ';
   $('pv-fonte').textContent = 'Fonte: ' + n.fonte.replace(/ · via .*$/, '');
   if (!empresas) {
     const [{ data: es }, { data: cfg }] = await Promise.all([
-      banco.from('empresa').select('id,razao_social,nome_fantasia,teste,ativo').eq('ativo', true).order('nome_fantasia'),
+      banco.from('empresa').select('id,razao_social,nome_fantasia,teste,ativo,contato_whatsapp,crm_oportunidade(etapa,ativo)').eq('ativo', true).order('nome_fantasia'),
       banco.from('envio_config').select('canal,ativo')]);
     empresas = es || [];
     // leads do CRM com contato (Manu 14/12): o informe vai para o WhatsApp ou e-mail de quem ainda não é cliente
@@ -229,7 +231,7 @@ async function abreInforme(n) {
     if (!zap?.ativo) { $('i-aviso').hidden = false;
       $('i-aviso').textContent = 'O WhatsApp da Coleve ainda não está conectado ao sistema. O informe fica pronto e entra na fila de Envios; sai para o cliente assim que o celular for conectado.'; }
   }
-  marcados.cli.clear(); marcados.lead.clear(); trocaQuem(guia ? 'lead' : 'cli'); pv();
+  marcados.cli.clear(); marcados.lead.clear(); trocaQuem('cli'); pv();
   $('dlg').showModal(); $('i-txt').focus();
 }
 const nomeE = e => e.nome_fantasia || e.razao_social;
@@ -237,6 +239,7 @@ function guardaMarcados() {
   document.querySelectorAll('#i-cli input').forEach(i => i.checked ? marcados[quem].add(i.value) : marcados[quem].delete(i.value));
 }
 function trocaQuem(q) {
+  if (textos) { textos[quem] = $('i-txt').value; $('i-txt').value = textos[q]; pv(); }
   quem = q;
   document.querySelectorAll('#i-quem button').forEach(b => b.classList.toggle('is-ativo', b.dataset.quem === q));
   $('i-busca-l').textContent = q === 'cli' ? 'Clientes' : 'Leads do CRM';
@@ -244,17 +247,18 @@ function trocaQuem(q) {
   $('i-busca').value = ''; listaCli(); botaoInicio();
 }
 // marcar de uma vez: todos os não convertidos ou só o começo do CRM, Nova indicação e Contato feito (Manu 16/12)
-const GRUPOS = { todos: ['Marcar todos', () => leads], inicio: ['Só o começo do CRM', () => leads.filter(l => ['indicacao', 'contato_feito'].includes(l.etapa))] };
-const igual = L => L.length === marcados.lead.size && L.every(l => marcados.lead.has(l.id));
+const GRUPOS = { crm: ['Convertidos no CRM com WhatsApp', () => empresas.filter(e => !e.teste && e.contato_whatsapp && (e.crm_oportunidade || []).some(o => o.ativo && o.etapa === 'convertido'))],
+  todos: ['Marcar todos', () => leads], inicio: ['Só o começo do CRM', () => leads.filter(l => ['indicacao', 'contato_feito'].includes(l.etapa))] };
+const igual = L => L.length === marcados[quem].size && L.every(l => marcados[quem].has(l.id));
 function botaoInicio() {
-  $('i-marca').hidden = quem !== 'lead' || !leads.length;
-  $('i-marca').querySelectorAll('button').forEach(b => { const [t, f] = GRUPOS[b.dataset.m], L = f(); b.hidden = !L.length; b.textContent = L.length && igual(L) ? `Desmarcar os ${L.length}` : `${t} (${L.length})`; });
+  $('i-marca').hidden = false;
+  $('i-marca').querySelectorAll('button').forEach(b => { const [t, f] = GRUPOS[b.dataset.m], L = f(); b.hidden = !L.length || (b.dataset.m === 'crm') !== (quem === 'cli'); b.textContent = L.length && igual(L) ? `Desmarcar os ${L.length}` : `${t} (${L.length})`; });
 }
 $('i-marca').onclick = e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   guardaMarcados();
   const L = GRUPOS[b.dataset.m][1](), tira = igual(L);
-  marcados.lead.clear(); if (!tira) L.forEach(l => marcados.lead.add(l.id));
+  marcados[quem].clear(); if (!tira) L.forEach(l => marcados[quem].add(l.id));
   listaCli(); botaoInicio();
 };
 function listaCli() {
@@ -275,14 +279,15 @@ $('i-cancela').onclick = () => $('dlg').close();
 $('dlg-f').onsubmit = async e => {
   e.preventDefault();
   guardaMarcados();
-  const ids = [...marcados.cli], lds = [...marcados.lead];
+  // guia: cada texto vai só para o seu público, o da aba aberta
+  const ids = textos && quem !== 'cli' ? [] : [...marcados.cli], lds = textos && quem !== 'lead' ? [] : [...marcados.lead];
   if (!ids.length && !lds.length) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Escolha pelo menos um cliente ou lead.'; return; }
   const b = $('i-ok'); b.disabled = true; b.textContent = 'Colocando…';
   const { data, error } = await banco.rpc('informe_enviar', { p_noticia: atual.id, p_titulo: $('i-tit').value, p_texto: $('i-txt').value, p_empresas: ids, p_leads: lds });
   b.disabled = false; b.textContent = 'Colocar na fila';
   if (error) { $('i-aviso').hidden = false; $('i-aviso').textContent = 'Não deu: ' + error.message; return; }
   $('dlg').close();
-  $('resumo').innerHTML = `Informe criado: <a href="${esc(data.link)}" target="_blank" rel="noopener" style="color:#1A71FF">ver a página</a> · ${data.na_fila} envio${data.na_fila === 1 ? '' : 's'} na fila${data.na_fila ? '' : ' (sem contato com WhatsApp autorizado)'} · <a href="../envios/" style="color:#1A71FF">abrir Envios</a>`;
+  $('resumo').innerHTML = `Informe criado: <a href="${esc(data.link)}" target="_blank" rel="noopener" style="color:#1A71FF">ver a página</a> · ${data.na_fila} envio${data.na_fila === 1 ? '' : 's'} na fila${data.na_fila ? '' : textos ? ' (quem já recebeu este guia não recebe de novo)' : ' (sem contato com WhatsApp autorizado)'} · <a href="../envios/" style="color:#1A71FF">abrir Envios</a>`;
 };
 
 $('atualizar').onclick = async () => {
