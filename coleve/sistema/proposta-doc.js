@@ -11,13 +11,13 @@ const primeiro = n => (n || '').trim().split(/\s+/)[0] || '';
 export function deLinha(p, planos) {
   const pl = planos.find(x => x.codigo === p.plano_codigo) || {};
   return {
-    numero: p.numero, razao_social: p.razao_social, nome_fantasia: p.nome_fantasia, contato_nome: p.contato_nome,
+    numero: p.numero, cnpj: p.cnpj, usa_sugestao: p.usa_sugestao, razao_social: p.razao_social, nome_fantasia: p.nome_fantasia, contato_nome: p.contato_nome,
     municipio: p.municipio, uf: p.uf, segmento: p.segmento, abrir_empresa: p.abrir_empresa, abertura_gratis: p.abertura_gratis,
     qtd_cnpj: p.qtd_cnpj, motivo: p.motivo, observacao: p.observacao,
     preco_tabela: p.preco_tabela, desconto_pct: p.desconto_pct, preco_final: p.preco_final,
     validade: p.validade, status: p.status, aceita_em: p.aceita_em, aceite_nome: p.aceite_nome, vencida: p.vencida,
     plano: { codigo: pl.codigo, nome: pl.nome, resumo: pl.resumo, inclui: pl.inclui || [] },
-    outros: planos.filter(x => x.ativo && x.codigo !== p.plano_codigo).map(x => ({ nome: x.nome, preco: x.preco })),
+    outros: planos.filter(x => !p.usa_sugestao && x.ativo && x.codigo !== p.plano_codigo).map(x => ({ nome: x.nome, preco: x.preco })),
     todos: planos.filter(x => x.ativo).map(x => ({ codigo: x.codigo, nome: x.nome, preco: x.preco, resumo: x.resumo })),
     vendedor: p.vendedor_nome, emitida: p.enviada_em || p.criado_em
   };
@@ -63,7 +63,7 @@ export function pdfHTML(d, { raizImg = '../img/' } = {}) {
       <p class="pdf-pill">Proposta · ${empresa}</p>
       <p class="pdf-sec">${ev ? 'Contabilidade para eletromobilidade' : 'Proposta comercial'}</p>
       <h1>${ev ? 'O seu eletroposto merece uma contabilidade que <em>entende do assunto.</em>' : 'Contabilidade em dia e <em>número na mão</em> para decidir.'}</h1>
-      <p class="pdf-para">Preparada para <b>${esc(d.contato_nome || nomeEmpresa(d))}</b>${d.contato_nome ? `, da ${empresa}` : ''}${onde ? `, em ${esc(onde)}` : ''}.</p>
+      <p class="pdf-para">Preparada para <b>${esc(d.contato_nome || nomeEmpresa(d))}</b>${d.contato_nome ? `, da ${empresa}` : ''}${onde ? `, em ${esc(onde)}` : ''}.${d.cnpj ? `<br>CNPJ ${esc(d.cnpj)}` : ''}</p>
       <div class="pdf-capa__plano">
         <div><span>Plano recomendado</span><b>${esc(d.plano.nome)}</b></div>
         <strong>${reais(d.preco_final)}<small>/mês${mais}</small></strong>
@@ -103,7 +103,7 @@ export function pdfHTML(d, { raizImg = '../img/' } = {}) {
   ].filter(Boolean);
   const todos = (d.todos && d.todos.length) ? d.todos : [{ codigo: d.plano.codigo, nome: d.plano.nome, preco: d.preco_final, resumo: d.plano.resumo }];
   const fiscais = todos.filter(x => !/completa/.test(x.codigo || '')), completas = todos.filter(x => /completa/.test(x.codigo || ''));
-  const card = x => { const r = x.codigo === d.plano.codigo; return `<div class="pdf-pl${r ? ' pdf-pl--rec' : ''}">${r ? `<em>Recomendado para você</em>` : ''}<b>${esc(String(x.nome).replace('Contabilidade Completa · ', ''))}</b><p>${esc(x.resumo || '')}</p><strong>${reais(r ? d.preco_final : x.preco)}<small>/mês</small>${r && desconto ? `<s>${reais(x.preco)}</s>` : ''}</strong></div>`; };
+  const card = x => { const r = x.codigo === d.plano.codigo; return `<div class="pdf-pl${r ? ' pdf-pl--rec' : ''}">${r ? `<em>Recomendado para você</em>` : ''}<b>${esc(String(x.nome).replace('Contabilidade Completa · ', ''))}</b><p>${esc(x.resumo || '')}</p>${r || !d.usa_sugestao ? `<strong>${reais(r ? d.preco_final : x.preco)}<small>/mês</small>${r && desconto ? `<s>${reais(d.preco_tabela)}</s>` : ''}</strong>` : ''}</div>`; };   // valor pela sugestão: os outros planos vão sem preço, porque a tabela deles é outra
   const vantagens = [
     d.abrir_empresa && d.abertura_gratis ? ['Abertura sem custo', 'A constituição da empresa fica por nossa conta.'] : null,
     d.abrir_empresa ? null : ['Troca sem dor de cabeça', 'Falamos com o contador atual e trazemos tudo.'],
@@ -210,7 +210,7 @@ export function docHTML(d, { raizImg = '../img/', aceite = false } = {}) {
   </header>
 
   <section class="pc-abre">
-    <p class="pc-sec">Proposta para ${esc(nomeEmpresa(d))}</p>
+    <p class="pc-sec">Proposta para ${esc(nomeEmpresa(d))}${d.cnpj ? ` · CNPJ ${esc(d.cnpj)}` : ''}</p>
     <h1>${primeiro(d.contato_nome) ? esc(primeiro(d.contato_nome)) + ', este' : 'Este'} é o plano certo para ${d.abrir_empresa ? 'começar' : 'vocês'}.</h1>
   </section>
 

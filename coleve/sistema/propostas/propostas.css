@@ -113,3 +113,29 @@ body.modo-doc .cc-bot,body.modo-doc .cc-painel,body:has(.gaveta:not([hidden])) .
 
 /* contrato no Autentique */
 .pp-pdf{flex:1 1 260px}
+
+/* sugestão de valor (Manu 16/12) */
+.pp-sug{display:grid;gap:4px;border:1.5px solid rgb(185 252 1 / .45);border-radius:14px;padding:12px 14px}
+.pp-sug[hidden]{display:none}
+.pp-sug p{margin:0;font-size:13px;font-weight:700;color:#DCE6FA}
+.pp-sug strong{font-size:22px;font-weight:800;color:#fff;line-height:1.2}
+.pp-sug small{font-size:13px;color:#C9D6F2}
+.pp-sug button{margin-top:6px;height:44px;border:0;border-radius:999px;background:var(--lima);color:var(--grafite);font:800 14px Gabarito,sans-serif;cursor:pointer}
+.pp-sug button:disabled{opacity:.5;cursor:default}
+.pp-sug button.is-volta{background:none;border:1.5px solid rgb(255 255 255 / .4);color:#fff}
+/* painel do plano é branco no visual novo: textos no tom escuro, que no azul-marinho eram claros */
+body.ui .pp-res{color:var(--navy)}
+body.ui .pp-motivo,body.ui .pp-sug small,body.ui .pp-valor span{color:#4B5563}
+body.ui .pp-motivo--vazio{color:#A35A00}
+body.ui .pp-valor{border-top-color:var(--linha)}
+body.ui .pp-valor s{color:#6B7280}
+body.ui .pp-valor strong{color:var(--azul)}
+body.ui .pp-valor em{background:#E8F1FF;color:#1257C9}
+body.ui .pp-ajuste summary{color:var(--azul)}
+body.ui .pp-sug{border-color:#BFD7FF;background:#F3F8FF}
+body.ui .pp-sug p{color:#1257C9}
+body.ui .pp-sug strong{color:var(--navy)}
+body.ui .pp-sug button{background:var(--azul);color:#fff;font-weight:700}
+body.ui .pp-sug button.is-volta{background:#fff;border-color:var(--linha);color:var(--navy)}
+body.ui .pp-res__vazio{color:#4B5563}
+.pp-form .cp-2{align-items:start}

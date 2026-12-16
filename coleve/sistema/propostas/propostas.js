@@ -4,7 +4,7 @@
 import { banco, quemSou, raiz } from '../conexao.js?v=2';
 import { consultaCnpj } from '../cnpj.js?v=1';
 import { barrasDeitadas } from '../graficos.js?v=4';
-import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=5';
+import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=6';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -104,6 +104,7 @@ function card(p) {
 }
 
 // ===== gaveta: montar a proposta =====
+let usaSug = false;   // valor da proposta: preço do plano ou sugestão da tabela ASSCON
 let atual = null, salvando = null, pendente = false;
 const CAMPOS_TXT = ['cnpj', 'razao_social', 'nome_fantasia', 'municipio', 'uf', 'contato_nome', 'contato_telefone', 'contato_email', 'observacao', 'motivo', 'validade'];
 const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value;
@@ -126,6 +127,8 @@ function preenche(p) {
   marca('funcionario', String(!!p?.funcionario)); marca('prolabore', String(!!p?.prolabore));
   marca('acompanhamento', p?.acompanhamento || 'nao'); marca('regime', p?.regime || 'simples');
   $('qtd_cnpj').value = p?.qtd_cnpj || 1;
+  marca('ramo', p?.ramo || 'servico'); $('faixa').value = p?.faixa || 1; $('vinculos').value = p?.vinculos ?? '';
+  usaSug = !!p?.usa_sugestao; $('desconto').value = '';
   $('ev').checked = p?.segmento === 'ev';
   $('abertura_gratis').checked = p ? p.abertura_gratis : true;
   $('reuniao_id').value = p?.reuniao_id || '';
@@ -153,6 +156,9 @@ function campos() {
     acompanhamento: radio('acompanhamento'),
     regime: radio('regime'),
     qtd_cnpj: Math.min(50, Math.max(1, parseInt($('qtd_cnpj').value) || 1)),
+    ramo: radio('ramo'), faixa: +$('faixa').value,
+    vinculos: $('vinculos').value.trim() === '' ? null : Math.min(5000, Math.max(0, parseInt($('vinculos').value) || 0)),
+    usa_sugestao: usaSug,
     segmento: $('ev').checked ? 'ev' : 'geral',
     abertura_gratis: $('abertura_gratis').checked,
     reuniao_id: $('reuniao_id').value || null,
@@ -184,6 +190,26 @@ async function salva() {
   if (pendente) { pendente = false; salva(); }
 }
 
+function mostraSug(p) {
+  const g = p.sugestao; usaSug = !!p.usa_sugestao;
+  $('sug').hidden = !g; if (!g) return;
+  $('vinculos').placeholder = g.vinculos ?? '';
+  $('sug-valor').textContent = g.valor != null ? reais(g.valor) + ' por mês' : 'Valor à mão';
+  $('sug-conta').textContent = g.valor == null
+    ? `Acima de R$ 4,8 milhões a tabela não dá valor.${g.piso ? ` Referência mínima: ${reais(g.piso)}.` : ''}`
+    : [`${p.plano_codigo.startsWith('completa') ? 'Contábil e fiscal' : 'Só fiscal (60% da tabela)'} ${reais(g.base)}`, g.vinculos ? `folha de ${g.vinculos} ${reais(g.folha)}` : ''].filter(Boolean).join(' + ');
+  const trava = ['aceita', 'assinada', 'perdida'].includes(p.status), b = $('sug-usa');
+  b.hidden = g.valor == null || trava; b.classList.toggle('is-volta', usaSug);
+  b.textContent = usaSug ? 'Voltar ao preço do plano' : 'Usar este valor';
+  if (document.activeElement !== $('desconto')) $('desconto').value = p.preco_combinado != null && Number(p.desconto_pct) > 0 ? String(Number(p.desconto_pct)).replace('.', ',') : '';
+}
+// usar (ou largar) a sugestão recomeça do preço cheio; o desconto é dado depois, em cima dele
+$('sug-usa').onclick = async () => { await salvando; usaSug = !usaSug; $('preco_combinado').value = ''; $('desconto').value = ''; if (usaSug) $('ajuste').open = true; clearTimeout(timer); salva(); };
+$('desconto').addEventListener('input', () => {
+  const t = $('desconto').value.trim(), d = parseFloat(t.replace(',', '.'));
+  $('preco_combinado').value = t && atual && d > 0 && d <= 100 ? (Number(atual.preco_tabela) * (1 - d / 100)).toFixed(2).replace('.', ',') : '';
+});
+
 function mostra(p) {
   $('res-vazio').hidden = !!p; $('res-cheio').hidden = !p;
   $('g-num').textContent = p ? `${p.numero} · ${({ rascunho: 'rascunho', enviada: 'enviada', vista: 'o cliente abriu', aceita: 'aceita', assinada: 'contrato assinado', perdida: 'perdida' })[p.status]}` : 'Nova proposta';
@@ -197,6 +223,7 @@ function mostra(p) {
     $('res-final').textContent = reais(p.preco_final);
     $('res-mes').textContent = p.qtd_cnpj > 1 ? `por mês, por empresa (${p.qtd_cnpj})` : 'por mês';
     $('res-desc').textContent = desc ? `${Number(p.desconto_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% de desconto` : '';
+    mostraSug(p);
     $('plano_codigo').value = p.plano_codigo;
     const manual = p.plano_codigo !== p.plano_recomendado;
     if (document.activeElement !== $('motivo')) $('motivo').value = manual ? (p.motivo || '') : '';
@@ -355,7 +382,12 @@ $('cnpj').addEventListener('input', async () => {
     poe('razao_social', d.razao_social); poe('nome_fantasia', d.nome_fantasia ? d.nome_fantasia.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : '');
     poe('municipio', d.municipio ? d.municipio.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : ''); poe('uf', d.uf);
     if (d.opcao_pelo_mei) marca('regime', 'mei'); else if (d.opcao_pelo_simples) marca('regime', 'simples');
-    $('cnpj-dica').textContent = d.situacao_cadastral === 2 || /ATIVA/i.test(d.descricao_situacao_cadastral || '') ? 'Empresa ativa na Receita.' : 'Atenção: situação na Receita ' + (d.descricao_situacao_cadastral || 'não ativa') + '.';
+    // a Receita diz que não está no Simples: a proposta da Liv saiu como Simples por faltar isto (16/12)
+    const fora = !d.opcao_pelo_mei && d.opcao_pelo_simples === false;
+    if (fora && radio('regime') !== 'real') marca('regime', 'presumido');
+    const div = +String(d.cnae_fiscal || '').padStart(7, '0').slice(0, 2);
+    if (div) marca('ramo', div >= 5 && div <= 33 ? 'industria' : div >= 45 && div <= 47 ? 'comercio' : 'servico');
+    $('cnpj-dica').textContent = d.situacao_cadastral === 2 || /ATIVA/i.test(d.descricao_situacao_cadastral || '') ? 'Empresa ativa na Receita.' + (fora ? ' Não está no Simples: marquei Presumido, confira.' : '') : 'Atenção: situação na Receita ' + (d.descricao_situacao_cadastral || 'não ativa') + '.';
     agenda();
   } catch { $('cnpj-dica').textContent = 'Não achei na Receita agora. Preencha à mão.'; }
 });

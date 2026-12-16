@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=10">
 <link rel="stylesheet" href="../proposta-doc.css?v=5">
 <link rel="stylesheet" href="../painel.css?v=3">
-<link rel="stylesheet" href="propostas.css?v=3">
+<link rel="stylesheet" href="propostas.css?v=4">
 <link rel="stylesheet" href="../ui.css?v=5">
 </head>
 <body class="ui carregando">
@@ -86,6 +86,13 @@
         <div class="pp-perg"><p>O sócio tira uma retirada mensal?</p><div class="pp-chips" data-campo="prolabore"><label><input type="radio" name="prolabore" value="false" checked><span>Não</span></label><label><input type="radio" name="prolabore" value="true"><span>Sim</span></label></div></div>
         <div class="pp-perg pp-perg--col"><p>Quer ver o resultado da empresa (lucro ou prejuízo)?</p><div class="pp-chips" data-campo="acompanhamento"><label><input type="radio" name="acompanhamento" value="nao" checked><span>Não precisa</span></label><label><input type="radio" name="acompanhamento" value="anual"><span>Por ano</span></label><label><input type="radio" name="acompanhamento" value="trimestral"><span>A cada 3 meses</span></label><label><input type="radio" name="acompanhamento" value="mensal"><span>Todo mês</span></label></div></div>
         <div class="pp-perg pp-perg--col"><p>Regime de impostos</p><div class="pp-chips" data-campo="regime"><label><input type="radio" name="regime" value="simples" checked><span>Simples</span></label><label><input type="radio" name="regime" value="mei"><span>MEI</span></label><label><input type="radio" name="regime" value="presumido"><span>Presumido</span></label><label><input type="radio" name="regime" value="real"><span>Real</span></label></div></div>
+
+        <h3><span class="n">3</span>Para sugerir o valor</h3>
+        <div class="pp-perg pp-perg--col"><p>Ramo</p><div class="pp-chips"><label><input type="radio" name="ramo" value="servico" checked><span>Serviço</span></label><label><input type="radio" name="ramo" value="comercio"><span>Comércio</span></label><label><input type="radio" name="ramo" value="industria"><span>Indústria</span></label><label><input type="radio" name="ramo" value="multi"><span>Mais de um</span></label></div></div>
+        <div class="cp-2">
+          <label class="cp-t">Faturamento por ano<select id="faixa"><option value="1">Até R$ 180 mil</option><option value="2">De R$ 180 mil a R$ 360 mil</option><option value="3">De R$ 360 mil a R$ 720 mil</option><option value="4">De R$ 720 mil a R$ 1,8 milhão</option><option value="5">De R$ 1,8 a R$ 3,6 milhões</option><option value="6">De R$ 3,6 a R$ 4,8 milhões</option><option value="7">Acima de R$ 4,8 milhões</option></select></label>
+          <label class="cp-t">Pessoas na folha<input id="vinculos" type="number" min="0" max="5000" inputmode="numeric"><small class="pp-dica">Funcionários e sócios com retirada.</small></label>
+        </div>
       </form>
 
       <aside class="pp-res" id="res" aria-live="polite">
@@ -96,10 +103,17 @@
           <p class="pp-motivo" id="res-motivo"></p>
           <div class="pp-valor"><s id="res-tab"></s><strong id="res-final"></strong><span id="res-mes">por mês</span><em id="res-desc"></em></div>
 
+          <div class="pp-sug" id="sug" hidden>
+            <p>Sugestão pela tabela ASSCON 2026</p>
+            <strong id="sug-valor"></strong>
+            <small id="sug-conta"></small>
+            <button type="button" id="sug-usa"></button>
+          </div>
+
           <details class="pp-ajuste" id="ajuste">
             <summary>Ajustar plano ou preço</summary>
             <label class="cp-t">Plano<select id="plano_codigo"></select></label>
-            <label class="cp-t">Fecha em (R$ por mês)<input id="preco_combinado" inputmode="decimal" placeholder="Vazio = preço da tabela"></label>
+            <div class="cp-2"><label class="cp-t">Desconto (%)<input id="desconto" inputmode="decimal" placeholder="0"></label><label class="cp-t">Fecha em (R$ por mês)<input id="preco_combinado" inputmode="decimal" placeholder="Preço cheio"></label></div>
             <label class="cp-t">Motivo (aparece pro cliente)<input id="motivo" placeholder="Só quando você troca o plano"></label>
           </details>
           <label class="cp-t">Recado pro cliente (opcional)<input id="observacao" placeholder="Uma linha, ex.: começamos em dezembro"></label>
@@ -115,7 +129,7 @@
 <!-- prévia / PDF -->
 <div id="doc" hidden></div>
 
-<script type="module" src="propostas.js?v=9"></script>
+<script type="module" src="propostas.js?v=10"></script>
 <script type="module" src="../chat-canto.js?v=17"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
