@@ -14,7 +14,7 @@
 - CRM com IA pra vender pelo WhatsApp: junta numa tela o WhatsApp oficial, o Instagram, o Facebook e os pixels dos anúncios.
 - Mostra quem atendeu, quem ficou sem resposta e de qual anúncio veio cada venda; devolve a conversão pra Meta Ads e Google Ads.
 - Pipeline com as fases da venda de cada empresa; cada empresa num espaço isolado.
-- Preço: CRM com a IA organizando a partir de R$ 578/mês; com a Liz atendendo e operando (WhatsApp, Instagram) a partir de R$ 2.000/mês.
+- Preço: a partir de R$ 578/mês por número de WhatsApp, com a Liz atendendo e o CRM junto. Cada número a mais soma R$ 578/mês. Implantação, integrações e o envio da Meta são à parte. Sem multa e sem fidelidade.
 - Página: https://kompila.com.br/crm/
 - Por segmento: equipe de vendas (caso P1LED, CRM e app de orçamentos) https://kompila.com.br/crm/crm-para-equipe-de-vendas/ ; buffet, casamento e evento corporativo (caso Maeda) https://kompila.com.br/crm/atendimento-por-ia-para-buffet/ ; loja de moda feminina (Maslu e Espaço Analu) https://kompila.com.br/crm/atendimento-whatsapp-loja-de-moda/
 
@@ -53,6 +53,17 @@
 - Design: marca, site e criativo. https://kompila.com.br/design/
 - Tráfego: anúncio com a conversão rastreada até a venda. https://kompila.com.br/trafego/
 - Trabalhos feitos pra empresas reais: https://kompila.com.br/trabalhos/
+
+## Guias por assunto
+- [IA para WhatsApp](https://kompila.com.br/ia-para-whatsapp/): IA para WhatsApp é um atendimento que lê a mensagem do cliente, entende o que ele precisa e responde com as informações aprovadas pela empresa. A da Kompila se chama Liz: atende 24 horas pela API oficial da Meta, entende áudio, anota tudo no CRM e chama uma pessoa quando precisa. Custa a partir de R$ 578 por mês, por número.
+- [Agente de IA para WhatsApp](https://kompila.com.br/agente-de-ia-para-whatsapp/): Agente de IA para WhatsApp é uma IA que conversa com o cliente e também executa tarefas: registra o contato, qualifica, marca reunião conforme as regras da empresa, avisa o vendedor e move a venda no CRM. A diferença para o chatbot de menu é que o cliente escreve do jeito dele, sem opção numerada.
+- [Quanto custa um chatbot com IA](https://kompila.com.br/quanto-custa-chatbot-com-ia/): Na Kompila, a IA atendendo no WhatsApp com o CRM junto custa a partir de R$ 578 por mês, por número de WhatsApp. Cada número a mais soma R$ 578 por mês. Implantação, integração com outros sistemas e o custo de envio da Meta são à parte. Não tem multa nem fidelidade.
+- [CRM com WhatsApp](https://kompila.com.br/crm/crm-com-whatsapp/): CRM com WhatsApp integrado é um sistema em que as conversas do WhatsApp da empresa viram fichas de cliente, com responsável e fase da venda. O kompila .crm usa a API oficial da Meta, junta WhatsApp e Instagram numa tela e tem uma IA que responde, registra e cobra a equipe. Custa a partir de R$ 578 por mês.
+- [WhatsApp API oficial](https://kompila.com.br/whatsapp-api-oficial/): A API oficial do WhatsApp é o acesso da Meta que permite ligar o número da empresa a um CRM, a uma IA e a vários atendentes. Quando o cliente escreve, a empresa responde livremente por 24 horas. Depois disso, para iniciar a conversa, precisa de um modelo de mensagem aprovado. A Meta cobra pelos envios conforme a tabela dela.
+- [WhatsApp com vários atendentes](https://kompila.com.br/whatsapp-com-varios-atendentes/): Para ter vários atendentes no mesmo WhatsApp há dois caminhos. No aplicativo WhatsApp Business, você conecta outros aparelhos ao celular da empresa. Com a API oficial ligada a um CRM, cada atendente tem o próprio login, cada conversa tem um responsável e o gerente vê quem está sem resposta.
+- [IA para clínicas](https://kompila.com.br/ia-para-clinicas/): IA para clínicas é um atendimento que responde os pacientes no WhatsApp com as informações aprovadas pela clínica: endereço, horários, convênios e preparo. Ela registra o pedido de consulta e passa para a recepção. Não dá diagnóstico nem orientação de tratamento. Na Kompila, custa a partir de R$ 578 por mês, por número.
+- [IA para imobiliárias](https://kompila.com.br/ia-para-imobiliarias/): IA para imobiliárias é um atendimento que responde o interessado no WhatsApp, entende o que ele procura e passa para o corretor da vez com o resumo. Na Kompila ela vem com CRM: cada lead tem dono, prazo e origem do anúncio. Se o corretor não responde em 5 minutos, o lead vai para o próximo. A partir de R$ 578 por mês.
+- [IA para advogados](https://kompila.com.br/ia-para-advogados/): IA para advogados no WhatsApp é um atendimento que recebe quem já procurou o escritório, pergunta a área e o assunto, organiza o que a pessoa tem de documento e passa para o advogado responsável. Ela não dá orientação jurídica, não promete resultado e não informa honorários sem autorização. Na Kompila, a partir de R$ 578 por mês.
 
 ## Contato
 - WhatsApp: +55 11 96734-2512

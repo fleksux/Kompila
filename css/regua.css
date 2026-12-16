@@ -45,6 +45,7 @@ body.kr h1 em,body.kr h2 em{font-style:normal}
 .kr-foot .kr-marca .kr-btn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:8px;font-weight:700;font-size:15px;background:#2FD67B;color:#0A0B0E;margin-top:20px}
 .kr-foot h4{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E9EBEE;margin-bottom:16px}
 .kr-foot .kr-col a{display:block;padding:6px 0;white-space:nowrap}
+.kr-foot .kr-temas{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:40px;font-size:14px}.kr-foot .kr-temas b{color:#E9EBEE;width:100%;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 .kr-foot .kr-base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:48px;padding-top:24px;border-top:1px solid #23262b;font-size:14px}
 @media(max-width:900px){.kr-foot .kr-rodape{grid-template-columns:1fr 1fr}.kr-foot .kr-marca{grid-column:1/-1}}
 /* página de texto (privacidade): subtítulo continua subtítulo */
