@@ -82,3 +82,6 @@
 .ag-h:hover time{color:var(--ui-azul)}
 @media (max-width:900px){.ag-semana{display:none}}
 @media (min-width:901px){.ag-lista.so-cel{display:none}}
+
+/* proposta direto do card */
+.crm-prop{display:flex;justify-content:center;width:100%;margin-top:8px;text-decoration:none}

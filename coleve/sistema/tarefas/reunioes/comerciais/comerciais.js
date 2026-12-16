@@ -69,7 +69,7 @@ function abre(o) {
     $('c-crm').href = '../../../crm/#' + o.id;
     $('c-proposta').textContent = o.proposta_id ? 'Ver proposta' : 'Fazer proposta';
     $('c-proposta').href = o.proposta_id ? '../../../propostas/#' + o.proposta_id
-      : '../../../propostas/?nova=1&' + new URLSearchParams({ op: o.id, razao: o.empresa_nome, contato: o.contato_nome || '', tel: o.telefone || '', email: o.email || '', municipio: o.cidade || '', uf: o.uf || '' });
+      : '../../../propostas/?lead=' + o.id;
   }
   $('gaveta').hidden = false;
   $('c-empresa').focus();

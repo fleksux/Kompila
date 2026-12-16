@@ -139,3 +139,9 @@ body.ui .pp-sug button{background:var(--azul);color:#fff;font-weight:700}
 body.ui .pp-sug button.is-volta{background:#fff;border-color:var(--linha);color:var(--navy)}
 body.ui .pp-res__vazio{color:#4B5563}
 .pp-form .cp-2{align-items:start}
+/* anotações do lead no CRM */
+.pp-notas{border:1px solid var(--linha);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.pp-notas[hidden]{display:none}
+.pp-notas summary{cursor:pointer;font-weight:700;color:var(--azul)}
+.pp-notas b{display:block;margin-top:10px;font-size:13px}
+.pp-notas p{margin:2px 0 0;white-space:pre-line;color:#4B5563}

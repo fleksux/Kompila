@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=10">
 <link rel="stylesheet" href="../proposta-doc.css?v=5">
 <link rel="stylesheet" href="../painel.css?v=3">
-<link rel="stylesheet" href="propostas.css?v=4">
+<link rel="stylesheet" href="propostas.css?v=5">
 <link rel="stylesheet" href="../ui.css?v=5">
 </head>
 <body class="ui carregando">
@@ -56,6 +56,7 @@
 
     <div class="pp-grade">
       <form class="pp-form" id="f" autocomplete="off">
+        <details class="pp-notas" id="lead-notas" hidden><summary>O que já sabemos deste lead</summary><div id="lead-txt"></div></details>
         <h3><span class="n">1</span>Cliente</h3>
         <div class="pp-chips" role="radiogroup" aria-label="Situação da empresa">
           <label><input type="radio" name="tem" value="tem" checked><span>Já tem CNPJ</span></label>
@@ -129,7 +130,7 @@
 <!-- prévia / PDF -->
 <div id="doc" hidden></div>
 
-<script type="module" src="propostas.js?v=10"></script>
+<script type="module" src="propostas.js?v=11"></script>
 <script type="module" src="../chat-canto.js?v=17"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

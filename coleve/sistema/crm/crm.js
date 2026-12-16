@@ -129,6 +129,10 @@ function rosto(o) {
   const id = o.responsavel_id;
   return id ? `<span class="ui-mini" title="${esc(nomeDe(id))}">${iniciais(nomeDe(id))}</span>` : '<span class="ui-mini ui-mini--vazio" title="Sem responsável">+</span>';
 }
+// proposta do lead: já existe, abre a mesma; senão nasce preenchida com os dados do card (Manu 16/12)
+const linkProposta = o => o.proposta_id ? '../propostas/#' + o.proposta_id : '../propostas/?lead=' + o.id;
+const textoProposta = o => o.proposta_id ? 'Ver proposta' : 'Fazer proposta';
+const botaoProposta = o => o.proposta_id || o.etapa_papel !== 'ganho' ? `<a class="ui-btn crm-prop" draggable="false" href="${linkProposta(o)}">${textoProposta(o)}</a>` : '';
 function cardHTML(o) {
   return `<article class="tf-card${o.atrasada ? ' tf-card--atraso' : ''}" draggable="true" data-id="${o.id}" tabindex="0">
     ${o.etiqueta ? `<div class="pl-card__top">${etiqHTML(o)}</div>` : ''}
@@ -136,6 +140,7 @@ function cardHTML(o) {
     <p class="tf-card__emp">${esc([o.contato_nome, ondeHTML(o)].filter(Boolean).join(' · '))}</p>
     ${o.proxima_acao && o.etapa_papel !== 'ganho' ? `<p class="pl-prox"><b>Próxima:</b> ${esc(o.proxima_acao)}</p>` : ''}
     <div class="tf-card__pe">${acaoHTML(o)}${o.materiais ? `<span class="pl-docs-mini" title="Materiais">${ICO.clip}${o.materiais}</span>` : ''}${o.parceiro ? `<span class="crm-parc">${esc(o.parceiro)}</span>` : ''}<span class="pl-dias${o.dias_na_etapa > 14 && o.etapa_papel === 'aberto' ? ' is-muito' : ''}" title="Dias nesta etapa">${o.dias_na_etapa}d</span><div class="tf-resp">${rosto(o)}</div></div>
+    ${botaoProposta(o)}
   </article>`;
 }
 
@@ -202,9 +207,10 @@ function desenha() {
 $('corpo').addEventListener('click', e => {
   const t = e.target.closest('[data-painel]');
   if (t) { visao = t.dataset.painel; guarda('visao', visao); vista = 'lista'; guarda('vista', vista); desenhaLado(); desenha(); return; }
+  if (e.target.closest('.crm-prop')) return;
   const c = e.target.closest('[data-id]'); if (c) abre(c.dataset.id);
 });
-$('corpo').addEventListener('keydown', e => { if (e.key === 'Enter') { const c = e.target.closest('[data-id]'); if (c) abre(c.dataset.id); } });
+$('corpo').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('.crm-prop')) { const c = e.target.closest('[data-id]'); if (c) abre(c.dataset.id); } });
 
 // arrastar: muda a etapa na hora; o histórico grava sozinho
 let arrastando = null;
@@ -298,7 +304,7 @@ function desenhaGaveta(tudo) {
   const tel = String(o.telefone || '').replace(/\D/g, '');
   $('a-whats').hidden = tel.length < 10;
   $('a-whats').href = tel.length >= 10 ? `https://wa.me/${tel.length <= 11 ? '55' + tel : tel}` : '#';
-  $('a-proposta').href = '../propostas/?nova=1&' + new URLSearchParams({ ...(o.proposta_id ? {} : { op: o.id }), razao: o.empresa_nome, contato: o.contato_nome || '', tel: o.telefone || '', email: o.email || '', municipio: o.cidade || '', uf: o.uf || '' });
+  $('a-proposta').href = linkProposta(o); $('a-proposta').textContent = textoProposta(o);
   const dentro = el => el.contains(document.activeElement) && document.activeElement.dataset?.col;
   if (tudo || !dentro($('d-props'))) $('d-props').innerHTML = CAMPOS.map(c => campoHTML(o, c)).join('');
   if (tudo || !dentro($('d-prox'))) $('d-prox').innerHTML = PROX.map(c => campoHTML(o, c)).join('');

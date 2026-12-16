@@ -169,7 +169,7 @@ function campos() {
 
 // salva sozinho: o banco recalcula plano e preço e a tela mostra o que voltou
 let timer;
-let opLiga = new URLSearchParams(location.search).get('op');  // ao enviar, o banco passa o lead para Proposta (0064)
+let opLiga = null, nomeLead = '';  // ao enviar, o banco passa o lead para Proposta (0064)
 function agenda() { clearTimeout(timer); $('g-salvo').textContent = ''; timer = setTimeout(salva, 450); }
 async function salva() {
   if (salvando) { pendente = true; return; }
@@ -183,7 +183,7 @@ async function salva() {
     if (error) { $('g-salvo').textContent = 'Não salvou: ' + error.message; return; }
     const { data: v } = await banco.from('v_proposta').select('*').eq('id', data.id).single();
     atual = v; history.replaceState(null, '', '#' + v.id);
-    if (opLiga) { await banco.from('crm_oportunidade').update({ proposta_id: v.id }).eq('id', opLiga); opLiga = null; }  // lead do CRM ou reunião comercial
+    if (opLiga) { const { error: er } = await banco.from('crm_oportunidade').update({ proposta_id: v.id }).eq('id', opLiga); if (er) avisa('A proposta salvou, mas não ligou ao lead: ' + er.message); else opLiga = null; }  // lead do CRM ou reunião comercial
     mostra(v); $('g-salvo').textContent = 'Salvo';
   })();
   await salvando; salvando = null;
@@ -379,6 +379,7 @@ $('cnpj').addEventListener('input', async () => {
   try {
     const d = await consultaCnpj(c);
     const poe = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+    if (nomeLead && $('razao_social').value.trim() === nomeLead) $('razao_social').value = '';   // nome do card dá lugar à razão social da Receita
     poe('razao_social', d.razao_social); poe('nome_fantasia', d.nome_fantasia ? d.nome_fantasia.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : '');
     poe('municipio', d.municipio ? d.municipio.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : ''); poe('uf', d.uf);
     if (d.opcao_pelo_mei) marca('regime', 'mei'); else if (d.opcao_pelo_simples) marca('regime', 'simples');
@@ -392,10 +393,41 @@ $('cnpj').addEventListener('input', async () => {
   } catch { $('cnpj-dica').textContent = 'Não achei na Receita agora. Preencha à mão.'; }
 });
 
+// o que já foi anotado no card do CRM, para consultar enquanto monta
+function notasLead(o) {
+  const l = [['Demanda', o?.demanda], ['Contexto', o?.contexto], ['Resumo da reunião', o?.reuniao_resumo]].filter(x => (x[1] || '').trim());
+  $('lead-notas').hidden = !l.length; $('lead-notas').open = false;
+  $('lead-txt').innerHTML = l.map(([t, x]) => `<b>${t}</b><p>${esc(x.trim())}</p>`).join('');
+}
+// vindo do CRM ou da reunião comercial (?lead=): abre a proposta do lead ou monta uma com o que o card já tem
+async function doLead(id) {
+  history.replaceState(null, '', location.pathname);
+  const { data: o } = await banco.from('crm_oportunidade').select('*').eq('id', id).maybeSingle();
+  if (!o) return avisa('Não achei este lead no CRM.');
+  if (o.proposta_id && lista.some(p => p.id === o.proposta_id)) return abre(o.proposta_id);
+  await abre(null);
+  opLiga = o.id;
+  const nome = o.empresa_nome.replace(/\s*\([^)]*(empresa|cnpj|contador|abrir)[^)]*\)\s*$/i, '').trim() || o.empresa_nome;
+  nomeLead = nome;
+  const abrir = /\babertura\b|\babrir\b|em cria[çc][ãa]o|em processo/i.test(`${o.empresa_nome} ${o.demanda || ''}`);
+  const cnpj = `${o.demanda || ''} ${o.contexto || ''}`.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/)?.[0];
+  marca('tem', abrir && !cnpj ? 'abrir' : 'tem'); ajustaTem();
+  Object.entries({ razao_social: nome, nome_fantasia: nome, contato_nome: o.contato_nome, contato_telefone: o.telefone, contato_email: o.email, municipio: o.cidade, uf: o.uf })
+    .forEach(([k, v]) => { if (v) $(k).value = v; });
+  $('ev').checked = true;
+  if (Number(o.valor_proposta) > 0) $('preco_combinado').value = String(o.valor_proposta).replace('.', ',');
+  if (cnpj && cnpjOk(cnpj)) { $('cnpj').value = mascaraCnpj(cnpj); $('cnpj').dispatchEvent(new Event('input')); }
+  notasLead(o);
+  await salva();
+  if (atual) $('g-salvo').textContent = 'Preenchida com os dados do lead. Confira antes de enviar.';
+}
+
 async function abre(id) {
   atual = id ? lista.find(p => p.id === id) || null : null;
   history.replaceState(null, '', id ? '#' + id : location.pathname);
   $('ajuste').open = false; $('g-salvo').textContent = '';
+  opLiga = null; nomeLead = ''; notasLead(null);
+  if (id) banco.from('crm_oportunidade').select('demanda,contexto,reuniao_resumo').eq('proposta_id', id).limit(1).maybeSingle().then(({ data }) => { if (atual?.id === id) notasLead(data); });
   preenche(atual); mostra(atual);
   $('gaveta').hidden = false;
   (atual ? $('contato_nome') : $('cnpj')).focus();
@@ -409,13 +441,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta
 await carrega();
 const alvo = location.hash.slice(1);
 if (alvo && lista.some(p => p.id === alvo)) await abre(alvo);
-// vindo do CRM (botão "Fazer proposta"): abre nova já com os dados da oportunidade
-const vem = new URLSearchParams(location.search);
-if (vem.get('nova') === '1') {
-  await abre(null);
-  [['razao', 'razao_social'], ['contato', 'contato_nome'], ['tel', 'contato_telefone'], ['email', 'contato_email'], ['municipio', 'municipio'], ['uf', 'uf']]
-    .forEach(([k, id]) => { const v = vem.get(k); if (v && $(id)) $(id).value = v; });
-  $('ev').checked = true;
-  history.replaceState(null, '', location.pathname);
-}
+const lead = new URLSearchParams(location.search).get('lead');
+if (lead) await doLead(lead);
 document.body.classList.remove('carregando');
