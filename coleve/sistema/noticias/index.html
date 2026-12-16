@@ -110,6 +110,7 @@ dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
       <label>Texto (escreva com as palavras da Coleve: o que mudou e o que o cliente precisa fazer)<textarea id="i-txt" maxlength="4000" required></textarea></label>
       <div class="vista" role="tablist" aria-label="Para quem" id="i-quem"><button type="button" class="is-ativo" data-quem="cli">Clientes</button><button type="button" data-quem="lead">Leads do CRM</button></div>
       <label><span id="i-busca-l">Clientes</span><input type="text" id="i-busca" placeholder="Procurar cliente"></label>
+      <button type="button" class="ui-btn" id="i-inicio" style="align-self:flex-start" hidden></button>
       <div class="cli" id="i-cli"></div>
       <p class="aviso" id="i-aviso" hidden></p>
       <div class="bts"><button type="button" class="ui-btn" id="i-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="i-ok">Colocar na fila</button></div>
@@ -212,7 +213,8 @@ async function abreInforme(n) {
   document.querySelector('.inf').classList.toggle('inf--cont', !EV);
   document.querySelector('.inf__topo img').src = EV ? '../../img/logo_ev_branco.png' : '../../img/logo_contabilidade.svg';
   $('i-tit').value = n.titulo;
-  $('i-txt').value = (n.resumo ? n.resumo + '\n\n' : '') + 'O que isso muda para a sua empresa: ';
+  const guia = /\.pdf$/i.test(n.link);   // guia em PDF já vem com o texto pronto
+  $('i-txt').value = guia ? n.resumo || '' : (n.resumo ? n.resumo + '\n\n' : '') + 'O que isso muda para a sua empresa: ';
   $('pv-fonte').textContent = 'Fonte: ' + n.fonte.replace(/ · via .*$/, '');
   if (!empresas) {
     const [{ data: es }, { data: cfg }] = await Promise.all([
@@ -227,7 +229,7 @@ async function abreInforme(n) {
     if (!zap?.ativo) { $('i-aviso').hidden = false;
       $('i-aviso').textContent = 'O WhatsApp da Coleve ainda não está conectado ao sistema. O informe fica pronto e entra na fila de Envios; sai para o cliente assim que o celular for conectado.'; }
   }
-  marcados.cli.clear(); marcados.lead.clear(); trocaQuem('cli'); pv();
+  marcados.cli.clear(); marcados.lead.clear(); trocaQuem(guia ? 'lead' : 'cli'); pv();
   $('dlg').showModal(); $('i-txt').focus();
 }
 const nomeE = e => e.nome_fantasia || e.razao_social;
@@ -239,8 +241,21 @@ function trocaQuem(q) {
   document.querySelectorAll('#i-quem button').forEach(b => b.classList.toggle('is-ativo', b.dataset.quem === q));
   $('i-busca-l').textContent = q === 'cli' ? 'Clientes' : 'Leads do CRM';
   $('i-busca').placeholder = q === 'cli' ? 'Procurar cliente' : 'Procurar lead';
-  $('i-busca').value = ''; listaCli();
+  $('i-busca').value = ''; listaCli(); botaoInicio();
 }
+// começo do CRM: Nova indicação e Contato feito (Manu 16/12)
+const doInicio = () => leads.filter(l => ['indicacao', 'contato_feito'].includes(l.etapa));
+function botaoInicio() {
+  const L = quem === 'lead' ? doInicio() : [], todos = L.length && L.every(l => marcados.lead.has(l.id));
+  $('i-inicio').hidden = !L.length;
+  $('i-inicio').textContent = todos ? `Desmarcar os ${L.length} do começo do CRM` : `Marcar os ${L.length} do começo do CRM`;
+}
+$('i-inicio').onclick = () => {
+  guardaMarcados();
+  const L = doInicio(), todos = L.every(l => marcados.lead.has(l.id));
+  L.forEach(l => todos ? marcados.lead.delete(l.id) : marcados.lead.add(l.id));
+  listaCli(); botaoInicio();
+};
 function listaCli() {
   const q = sem($('i-busca').value.trim()), m = marcados[quem];
   $('i-cli').innerHTML = quem === 'cli'
@@ -253,7 +268,7 @@ function listaCli() {
 }
 const pv = () => { $('pv-tit').textContent = $('i-tit').value; $('pv-txt').textContent = $('i-txt').value; };
 $('i-tit').oninput = pv; $('i-txt').oninput = pv; $('i-busca').oninput = () => { guardaMarcados(); listaCli(); };
-$('i-cli').onchange = guardaMarcados;
+$('i-cli').onchange = () => { guardaMarcados(); botaoInicio(); };
 $('i-quem').onclick = e => { const b = e.target.closest('[data-quem]'); if (b) { guardaMarcados(); trocaQuem(b.dataset.quem); } };
 $('i-cancela').onclick = () => $('dlg').close();
 $('dlg-f').onsubmit = async e => {

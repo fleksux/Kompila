@@ -25,6 +25,7 @@ body{margin:0;font-family:Gabarito,system-ui,sans-serif;background:#EEF2F8;color
 .c small{display:block;font-size:13px;color:#8a919c;margin-bottom:10px}
 h1{font-size:clamp(24px,5vw,34px);line-height:1.15;font-weight:800;margin:0 0 18px;letter-spacing:-.01em}
 .txt{font-size:17px;line-height:1.65;color:#3a3f47;white-space:pre-line}
+.pdf{display:inline-block;margin-top:22px;background:#1A71FF;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:14px 24px;border-radius:99px}
 .fonte{border-top:1px solid #eef0f3;padding:16px 28px 22px;font-size:14px;color:#6b7280}
 .fonte a{color:#1A71FF}
 .cta{margin-top:22px;background:#282828;color:#fff;border-radius:20px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -48,13 +49,14 @@ else {
   const ev = i.painel === 'eletromobilidade';
   document.title = i.titulo + ' · Informe Coleve';
   const quando = new Date(i.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const pdf = /\.pdf$/i.test(i.fonte_link || '');   // guia em PDF (0071)
   const fonte = (i.fonte || '').replace(/ · via .*$/, '');
   pag.innerHTML = `<article class="inf${ev ? '' : ' inf--cont'}">
       <div class="topo"><img src="../img/${ev ? 'logo_ev_branco.png' : 'logo_contabilidade.svg'}" alt="Coleve ${ev ? 'eletromobilidade' : 'Contabilidade'}"><span>Informe Coleve</span></div>
-      <div class="c"><small>${quando}</small><h1>${esc(i.titulo)}</h1><div class="txt">${esc(i.texto)}</div></div>
+      <div class="c"><small>${quando}</small><h1>${esc(i.titulo)}</h1><div class="txt">${esc(i.texto)}</div>${pdf ? `<a class="pdf" href="${esc(i.fonte_link)}" target="_blank" rel="noopener">Abrir o guia em PDF</a>` : ''}</div>
       ${fonte ? `<div class="fonte">Fonte: ${i.fonte_link ? `<a href="${esc(i.fonte_link)}" target="_blank" rel="noopener">${esc(fonte)}</a>` : esc(fonte)}</div>` : ''}
     </article>
-    <aside class="cta"><p>Ficou com dúvida sobre como isso afeta a sua empresa? Fala com a Coleve.</p><a href="https://wa.me/5511920027321?text=${encodeURIComponent('Olá! Li o informe "' + i.titulo + '" e tenho uma dúvida.')}">Falar com a Coleve</a></aside>`;
+    <aside class="cta"><p>Ficou com dúvida sobre como isso afeta a sua empresa? Fala com a Coleve.</p><a href="https://wa.me/5511920027321?text=${encodeURIComponent('Olá! Li o ' + (pdf ? 'guia' : 'informe') + ' "' + i.titulo + '" e tenho uma dúvida.')}">Falar com a Coleve</a></aside>`;
 }
 </script>
 </body>
