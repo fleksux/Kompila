@@ -728,9 +728,11 @@ const HOJE = (() => {
 const FAIXA = FAIXAS_NATAL.find(f => HOJE >= f.de && HOJE <= f.ate) || null
 // 16/12/2026 (Simone: "para que não tenha essa questão da porcentagem", "para o perfil dos meus clientes melhor"): a aba de Natal mostra
 // o valor do Natal de hoje já pronto, e o site não fala mais em acréscimo, leva nem porcentagem. A conta do pedido não muda.
-const pN = v => FAIXA && v ? (x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10)(v * (100 + FAIXA.pct) / 100) : v
+// 16/12 (Alda, Ano Novo): link com ?anonovo mostra os valores do cardápio (Ano Novo: valor de tabela até 19/12), sem o valor do Natal
+const ANO_NOVO = new URLSearchParams(location.search).has('anonovo')
+const pN = v => FAIXA && !ANO_NOVO && v ? (x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10)(v * (100 + FAIXA.pct) / 100) : v
 const ddmm = d => d.slice(8, 10) + '/' + d.slice(5, 7)
-$('#aviso-natal').textContent = FAIXA ? FAIXA.aviso : HOJE <= '2026-12-10' ? AVISO_ATE_10_12 : ''
+$('#aviso-natal').textContent = ANO_NOVO ? (HOJE <= '2026-12-19' ? 'Valores para o Ano Novo (31/12) válidos para pedidos até 19/12.' : '') : FAIXA ? FAIXA.aviso : HOJE <= '2026-12-10' ? AVISO_ATE_10_12 : ''
 document.documentElement.dataset.faixa = String(FAIXA ? FAIXA.pct : 0)
 const D = montar(CARREGADO.c)
 document.documentElement.dataset.cardapio = CARREGADO.de   // banco | copia | reserva (pra conferir de onde veio)
