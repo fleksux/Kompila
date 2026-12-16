@@ -712,9 +712,9 @@ const CARREGADO = await carregar()
 // Rotisserie). A faixa vem da data em que o pedido é feito (São Paulo). Pedido até 10/12, ou para outro dia, ou sem o dia escolhido:
 // valor normal. Esta tabela é o único lugar do site; o servidor tem a mesma em supabase/functions/_shared/acrescimo_natal.ts (CRM) e confere de novo.
 const FAIXAS_NATAL = [
-  { de: '2026-12-11', ate: '2026-12-15', pct: 20, rot: '2ª leva de produção', aviso: 'Pedidos feitos de 11 a 15/12 para retirada ou entrega em 24 ou 25/12 têm acréscimo de 20% (2ª leva de produção).' },
-  { de: '2026-12-16', ate: '2026-12-20', pct: 30, rot: '3ª leva de produção', aviso: 'Pedidos feitos de 16 a 20/12 para retirada ou entrega em 24 ou 25/12 têm acréscimo de 30% (3ª leva de produção).' },
-  { de: '2026-12-21', ate: '2026-12-25', pct: 40, rot: 'produção emergencial', aviso: 'Pedidos feitos a partir de 21/12 para retirada ou entrega em 24 ou 25/12 têm acréscimo de 40% (produção emergencial, conforme disponibilidade).' }
+  { de: '2026-12-11', ate: '2026-12-15', pct: 20, rot: '2ª leva de produção', aviso: 'Valores de Natal (retirada ou entrega em 24 e 25/12) válidos para pedidos até 15/12.' },
+  { de: '2026-12-16', ate: '2026-12-20', pct: 30, rot: '3ª leva de produção', aviso: 'Valores de Natal (retirada ou entrega em 24 e 25/12) válidos para pedidos até 20/12.' },
+  { de: '2026-12-21', ate: '2026-12-25', pct: 40, rot: 'produção emergencial', aviso: 'Valores de Natal (retirada ou entrega em 24 e 25/12), conforme disponibilidade.' }
 ]
 // dias de retirada ou entrega que têm acréscimo. 26 a 31/12 ficam com valor normal "a princípio": para mudar, é só pôr o dia aqui (e no servidor)
 const DIAS_COM_ACRESCIMO = ['2026-12-24', '2026-12-25']
@@ -726,6 +726,9 @@ const HOJE = (() => {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 })()
 const FAIXA = FAIXAS_NATAL.find(f => HOJE >= f.de && HOJE <= f.ate) || null
+// 16/12/2026 (Simone: "para que não tenha essa questão da porcentagem", "para o perfil dos meus clientes melhor"): a aba de Natal mostra
+// o valor do Natal de hoje já pronto, e o site não fala mais em acréscimo, leva nem porcentagem. A conta do pedido não muda.
+const pN = v => FAIXA && v ? (x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10)(v * (100 + FAIXA.pct) / 100) : v
 const ddmm = d => d.slice(8, 10) + '/' + d.slice(5, 7)
 $('#aviso-natal').textContent = FAIXA ? FAIXA.aviso : HOJE <= '2026-12-10' ? AVISO_ATE_10_12 : ''
 document.documentElement.dataset.faixa = String(FAIXA ? FAIXA.pct : 0)
@@ -773,8 +776,8 @@ const marcaVivo = (k, esg, sid, gt) => esg ? k : marcaPR(k, sid, gt)
 function pratoHTML(i, sid, gt) {
   const fo = IMG(i.f), mini = fo ? `<button class="mini" data-luz="${esc(fo)}" data-leg="${esc(i.n)}" aria-label="Ver foto de ${esc(i.n)}"><img src="${esc(fo)}" alt="" loading="lazy"><i>${icCam}</i></button>` : ''
   let fim, todoEsg = false
-  if (i.v) { todoEsg = i.v.every(x => x[3]); fim = `<div class="vars">${i.v.map(([r, p, kk, esg]) => { const k = marcaVivo(reg(kk ?? `${sid}:${i.n}:${r}`, { n: i.n, det: r, p, min: i.min, f: i.f, d: i.d || '', esg }), esg, sid, gt); return `<div class="var${esg ? ' esg' : ''}"><span class="rot">${esc(r)}</span><span class="preco">${brl(p)}</span>${botaoAdd(k, esg)}</div>` }).join('')}</div>` }
-  else { todoEsg = !!i.esg; const k = marcaVivo(reg(i.k ?? `${sid}:${i.n}`, { n: i.n, det: i.d && i.d.length < 30 ? i.d : '', p: i.p, min: i.min, f: i.f, d: i.d || '', esg: i.esg }), i.esg, sid, gt); fim = `<div class="rodape-p"><span class="preco">${brl(i.p)}</span>${botaoAdd(k, i.esg)}</div>` }
+  if (i.v) { todoEsg = i.v.every(x => x[3]); fim = `<div class="vars">${i.v.map(([r, p, kk, esg]) => { const k = marcaVivo(reg(kk ?? `${sid}:${i.n}:${r}`, { n: i.n, det: r, p, min: i.min, f: i.f, d: i.d || '', esg }), esg, sid, gt); return `<div class="var${esg ? ' esg' : ''}"><span class="rot">${esc(r)}</span><span class="preco">${brl(sid === 'natal-avulso' ? pN(p) : p)}</span>${botaoAdd(k, esg)}</div>` }).join('')}</div>` }
+  else { todoEsg = !!i.esg; const k = marcaVivo(reg(i.k ?? `${sid}:${i.n}`, { n: i.n, det: i.d && i.d.length < 30 ? i.d : '', p: i.p, min: i.min, f: i.f, d: i.d || '', esg: i.esg }), i.esg, sid, gt); fim = `<div class="rodape-p"><span class="preco">${brl(sid === 'natal-avulso' ? pN(i.p) : i.p)}</span>${botaoAdd(k, i.esg)}</div>` }
   return `<article class="prato${todoEsg ? ' esg' : ''}"><div class="topo-p">${mini}<div class="n">${esc(i.n)}</div></div>${descHTML(i.d)}${fim}</article>`
 }
 const grupoHTML = (g, sid) => `${g.t ? `<div class="grupo-t">${esc(g.t)}${g.nota ? `<small>${esc(g.nota)}</small>` : ''}</div>` : ''}<div class="lista">${g.itens.map(i => pratoHTML(i, sid, g.t)).join('')}</div>`
@@ -804,10 +807,10 @@ $('#pacs').innerHTML = pacs.map(p => {
   return `<article class="pac" id="p-${esc(p.id)}"${p.esg ? '' : ` data-pac="${esc(base)}"`}>
     <div class="f${p.foto ? '' : ' vazia'}">${p.foto ? `<img src="${esc(IMG(p.foto))}" alt="${esc(p.n)}" loading="lazy">` : ''}</div>
     <div class="t">
-      <div class="topo-c"><h3>${esc(p.n)}</h3><span class="preco">${brl(p.p)}</span></div>
+      <div class="topo-c"><h3>${esc(p.n)}</h3><span class="preco">${brl(pN(p.p))}</span></div>
       <span class="quem">${esc(p.pessoas)}</span>
       <div class="pe">${p.esg ? '<button class="add" disabled>Esgotado</button>' : `<button class="add" data-add-direto="${esc(base)}">Adicionar ao pedido <span>+</span></button><button class="mudar" data-pac-btn="${esc(base)}">Mudar meu pacote</button>`}
-      <a class="zap-link" href="${zap(`Olá, Maeda! Tenho interesse no ${p.n} (${p.pessoas}), ${brl(p.p)}.`)}" target="_blank" rel="noopener">Tirar dúvida no WhatsApp</a></div>
+      <a class="zap-link" href="${zap(`Olá, Maeda! Tenho interesse no ${p.n} (${p.pessoas}), ${brl(pN(p.p))}.`)}" target="_blank" rel="noopener">Tirar dúvida no WhatsApp</a></div>
     </div></article>`
 }).join('')
 $('#lista-avulsos').innerHTML = D.avulsos.map(g => grupoHTML(g, 'natal-avulso')).join('')
@@ -822,7 +825,7 @@ $('#achar').addEventListener('submit', e => {
   if (!p) return
   $$('.pac').forEach(el => { el.classList.remove('alvo'); if (el.id === 'p-' + p.id) { void el.offsetWidth; el.classList.add('alvo') } })
   $('#pacs').classList.add('filtro')
-  $('#achar-msg').textContent = n > 30 ? `Pra ${n} pessoas: ${p.n} mais avulsos. A equipe ajuda a montar.` : `Pra ${n} pessoas: ${p.n} (${p.pessoas}), ${brl(p.p)}.`
+  $('#achar-msg').textContent = n > 30 ? `Pra ${n} pessoas: ${p.n} mais avulsos. A equipe ajuda a montar.` : `Pra ${n} pessoas: ${p.n} (${p.pessoas}), ${brl(pN(p.p))}.`
   $('#p-' + p.id).scrollIntoView({ behavior: 'smooth', block: 'start' })
 })
 
@@ -838,6 +841,8 @@ const rotHTML = pre => R.map(s => {
 }).join('')
 $('#lista-rot').innerHTML = rotHTML('r-')
 $('#lista-rot-natal').innerHTML = rotHTML('nr-')
+// 16/12 (Simone: "vamos supor que ela queira os avulsos da rotisserie pro dia 24"): dentro da aba de Natal, a rotisserie também mostra o valor do Natal de hoje
+if (FAIXA) document.querySelectorAll('#lista-rot-natal .preco').forEach(x => { const v = +x.textContent.replace(/[^\d,]/g, '').replace(',', '.'); if (v > 0) x.textContent = brl(pN(v)) })
 
 // ---------- linha de tags (17/11/2026, Alex: "é uma linha de tags com todas as categorias do Natal") ----------
 // Gerada do cardápio (banco ou dados.js), nunca escrita à mão. Natal: Kits de ceia, Avulsos e as categorias da Rotisserie
@@ -1122,12 +1127,12 @@ function voa(de) {
 // editor do pacote: abre na própria janela "Meu pedido". Cada prato tem − / quantidade / +, Trocar (pratos da mesma família, na linha)
 // e Ingredientes (tirar e pôr, sem mudar o preço). Cada parte do pacote tem "Acrescentar".
 let editando = null, aberto = null   // aberto: 'trocar:<linha>' | 'ing:<linha>' | 'acres:<grupo>'
-const precoTxt = k => k ? brl(CAT[k].p) + ' cada' : 'a equipe confirma o valor'
-const difTxt = (de, para) => { if (!de) return ''; const d = CAT[para].p - CAT[de].p; return d ? ` · ${d > 0 ? '+' : '−'} ${brl(Math.abs(d))}` : ' · mesmo valor' }
+const precoTxt = k => k ? brl(pN(CAT[k].p)) + ' cada' : 'a equipe confirma o valor'
+const difTxt = (de, para) => { if (!de) return ''; const d = pN(CAT[para].p) - pN(CAT[de].p); return d ? ` · ${d > 0 ? '+' : '−'} ${brl(Math.abs(d))}` : ' · mesmo valor' }
 function opcoesHTML(ks, atual, nomeAtual, attr) {
   // mesma família; primeiro os do mesmo tipo (mesma primeira palavra: arroz, salada, peru...)
   const tipo = semAc(nomeAtual).split(' ')[0], mesmo = ks.filter(k => k !== atual && semAc(CAT[k].n).split(' ').includes(tipo)), outros = ks.filter(k => k !== atual && !mesmo.includes(k))
-  const chip = (k, cl) => `<button type="button" class="opc ${cl}" ${attr}="${esc(k)}">${esc(nomeK(k))}<small>${brl(CAT[k].p)}${attr === 'data-ed-por' ? difTxt(atual, k) : ''}</small></button>`
+  const chip = (k, cl) => `<button type="button" class="opc ${cl}" ${attr}="${esc(k)}">${esc(nomeK(k))}<small>${brl(pN(CAT[k].p))}${attr === 'data-ed-por' ? difTxt(atual, k) : ''}</small></button>`
   return mesmo.map(k => chip(k, 'mesmo')).join('') + (mesmo.length && outros.length ? '<span class="sep">Outros</span>' : '') + outros.map(k => chip(k, '')).join('')
 }
 function ingHTML(k, prato, palavras) {
@@ -1144,7 +1149,7 @@ function editorHTML(k) {
   const c = compo(k), m = modPac(k), conta = contaPac(k), it = CAT[k], q = pedido[k]
   const linhaBase = x => {
     const id = 'b:' + x.nome, qq = m.q[x.nome] ?? x.n0
-    return `<div class="ed-it${qq ? '' : ' zero'}"><div><b>${esc(x.nome)}</b><small>${x.n0 ? `vem ${x.n0} no pacote · ` : ''}${!x.av && x.pao != null ? brl(x.pao) + ' cada' : precoTxt(x.av)}</small>${ingTags(m.ing[x.nome])}</div>
+    return `<div class="ed-it${qq ? '' : ' zero'}"><div><b>${esc(x.nome)}</b><small>${x.n0 ? `vem ${x.n0} no pacote · ` : ''}${!x.av && x.pao != null ? brl(pN(x.pao)) + ' cada' : precoTxt(x.av)}</small>${ingTags(m.ing[x.nome])}</div>
       <div class="qtd"><button data-ed-q="${esc(id)}" data-d="-1" aria-label="Menos">−</button><span>${qq}</span><button data-ed-q="${esc(id)}" data-d="1" aria-label="Mais">+</button></div>
       <div class="ed-ac"><button class="${aberto === 'trocar:' + id ? 'on' : ''}" data-ed-abre="trocar:${esc(id)}">Trocar</button></div>
       ${aberto === 'trocar:' + id ? `<div class="ed-opcs" data-ed-de="${esc(id)}">${opcoesHTML(familia(x.g), x.av, x.nome, 'data-ed-por')}</div>` : ''}
@@ -1165,12 +1170,12 @@ function editorHTML(k) {
     <button type="button" class="ed-mais" data-ed-abre="acres:${esc(g)}">+ Acrescentar em ${esc(g.toLowerCase())}</button>
     ${aberto === 'acres:' + g ? `<div class="ed-it"><div class="ed-opcs" data-ed-grupo="${esc(g)}">${opcoesHTML(familia(g), null, '', 'data-ed-novo')}</div></div>` : ''}`).join('')
   const d = conta.d
-  const tot = `<div class="ed-tot"><div class="linha-t"><span>Pacote ${brl(it.p)}${d ? ` ${d > 0 ? '+' : '−'} ${brl(Math.abs(d))}` : ''}</span><b>${brl(it.p + d)}</b></div>${conta.confirma ? '<span>Alguns pratos não têm preço avulso: a equipe confirma o valor.</span>' : ''}</div>`
+  const tot = `<div class="ed-tot"><div class="linha-t"><span>Pacote ${brl(pN(it.p))}${d ? ` ${d > 0 ? '+' : '−'} ${brl(Math.abs(pN(it.p + d) - pN(it.p)))}` : ''}</span><b>${brl(pN(it.p + d))}</b></div>${conta.confirma ? '<span>Alguns pratos não têm preço avulso: a equipe confirma o valor.</span>' : ''}</div>`
   // aberto pelo card: a janela do pacote (foto, nome, pessoas, composição editável e "Adicionar ao pedido" no rodapé)
   if (modoPac) {
     const mexeu = !!(conta.lin.length || conta.ing.length), fo = c.p.foto ? IMG(c.p.foto) : ''
     return `<header><h3>${esc(c.p.n)}</h3><button data-fecha>Fechar</button></header>
-    <div class="rola"><div class="pac-topo">${fo ? `<img src="${esc(fo)}" alt="${esc(c.p.n)}">` : ''}<div><b>${esc(c.p.n)}</b><span>${esc(c.p.pessoas)} · ${brl(it.p)}</span></div></div>
+    <div class="rola"><div class="pac-topo">${fo ? `<img src="${esc(fo)}" alt="${esc(c.p.n)}">` : ''}<div><b>${esc(c.p.n)}</b><span>${esc(c.p.pessoas)} · ${brl(pN(it.p))}</span></div></div>
     <p class="ed-nota">Este é o pacote como ele vem. Tire, aumente, troque ou acrescente pratos: o valor muda pelo preço avulso de cada prato.${q > 1 ? ` As alterações valem para cada um dos ${q} pacotes.` : ''}</p>${grupos}${c.p.nota ? `<p class="ed-nota">${esc(c.p.nota)}</p>` : ''}</div>
     <footer>${tot}${q ? '<button class="add" data-ed-fim>Pronto</button>' : '<button class="add" data-ed-add>Adicionar ao pedido <span>+</span></button>'}
     <div class="ed-links">${q ? '<button class="lnk" data-ed-lista>Ver meu pedido</button>' : ''}${mexeu ? '<button class="lnk" data-ed-zerar>Desfazer alterações</button>' : ''}</div></footer>`
@@ -1195,16 +1200,16 @@ function desenha() {
   editando = null; modoPac = false; $('#pedido').classList.remove('largo'); $('#pedido').setAttribute('aria-label', 'Meu pedido')
   const ks = Object.keys(pedido)
   const lista = ks.length ? ks.map(k => { const it = CAT[k], q = pedido[k], pac = ehPac(k)
-    return `<div class="ped"><div><b>${esc(it.n)}</b>${it.det ? `<small>${esc(it.det)}</small>` : ''}</div><div class="v">${brl(unitP(k) * q)}</div>${mudancasHTML(k)}
+    return `<div class="ped"><div><b>${esc(it.n)}</b>${it.det ? `<small>${esc(it.det)}</small>` : ''}</div><div class="v">${brl(comAcresc(unitP(k)) * q)}</div>${mudancasHTML(k)}
       <div class="acoes-l"><div class="qtd"><button data-q="${esc(k)}" data-d="-1" aria-label="Menos">−</button><span>${q}</span><button data-q="${esc(k)}" data-d="1" aria-label="Mais">+</button></div>
       ${pac ? `<button class="btn-ed" data-ed-pac="${esc(k)}">Editar itens</button>` : ''}</div></div>` }).join('')
     : `<div class="vazio"><p>Seu pedido está vazio.</p>Toque em "Adicionar" nos pacotes ou nos pratos.</div>`
   // 12/11 (Alex: "tira o formulário; fazer o pedido já vai pro WhatsApp e a Liz confirma o restante"): sem campos aqui.
   // 19/11/2026 (Simone): só o dia da retirada ou entrega, porque 24 e 25/12 mudam o valor depois de 10/12
   const ent = dados.entrega || '', chip = (v, t) => `<button class="opc${ent === v ? ' on' : ''}" data-entrega="${v}" aria-pressed="${ent === v}">${t}</button>`
-  const form = ks.length ? `<div class="dia-ent"><h4>Dia da retirada ou entrega</h4><div class="opcs">${chip('2026-12-24', '24/12')}${chip('2026-12-25', '25/12')}${chip('outro', 'Outro dia')}${chip('', 'Ainda não sei')}</div>${FAIXA && !DIAS_COM_ACRESCIMO.includes(ent) ? `<p>Para 24 ou 25/12, os pedidos feitos hoje têm acréscimo de ${FAIXA.pct}%.</p>` : ''}</div>` : ''
+  const form = ks.length ? `<div class="dia-ent"><h4>Dia da retirada ou entrega</h4><div class="opcs">${chip('2026-12-24', '24/12')}${chip('2026-12-25', '25/12')}${chip('outro', 'Outro dia')}${chip('', 'Ainda não sei')}</div>${FAIXA && !DIAS_COM_ACRESCIMO.includes(ent) ? `<p>Para 24 ou 25/12, valem os valores do Natal.</p>` : ''}</div>` : ''
   const pct = pctPedido()
-  const somas = pct ? `<div class="sub"><span>Subtotal</span><span>${brl(subtotal())}</span></div><div class="sub acr"><span>Acréscimo de ${pct}% (${FAIXA.rot}, pedido feito em ${ddmm(HOJE)} para ${ddmm(ent)})</span><span>+ ${brl(total() - subtotal())}</span></div>` : ''
+  const somas = ''   // 16/12 (Simone): sem subtotal e acréscimo; cada linha já vem com o valor do dia escolhido
   $('#pedido').innerHTML = `<header><h3>Meu pedido</h3><button data-fecha>Continuar escolhendo</button></header><div class="rola">${lista}${form}</div>
     ${ks.length ? `<footer>${somas}<div class="total"><span>Total estimado</span><b>${brl(total())}</b></div><button class="add" id="enviar">Fazer pedido pelo WhatsApp</button><p class="aviso">Você conclui pelo WhatsApp: lá a gente combina a data, a entrega ou retirada e confirma o valor final. Frete à parte e NF não inclusa.</p></footer>` : ''}`
   const r = $('#pedido .rola'); if (r) r.scrollTop = topo
@@ -1296,7 +1301,7 @@ function linhasZap() {
     const it = CAT[k]
     if (!ehPac(k)) {
       const pe = !it.det ? pesoTxt(it.d) : ''
-      const l = [`• ${q}× ${it.n}${it.det ? ' (' + it.det + ')' : pe ? ' (' + pe + ')' : ''} · ${brl(unitP(k) * q)}`]
+      const l = [`• ${q}× ${it.n}${it.det ? ' (' + it.det + ')' : pe ? ' (' + pe + ')' : ''} · ${brl(comAcresc(unitP(k)) * q)}`]
       if (temIng(mods[k])) l.push(`   ${[...mods[k].sem.map(x => 'SEM ' + x), ...mods[k].mais.map(x => '+ ' + x)].join(', ')} (a equipe confirma se tem custo)`)
       return l
     }
@@ -1315,7 +1320,7 @@ function linhasZap() {
       if (ex.length) l.push('Acrescentado:', ...ex.map(e => { const pe = e.k.split(':').length > 2 ? '' : pesoTxt(CAT[e.k].d); return `- ${e.q > 1 ? e.q + ' ' : ''}${nomeK(e.k)}${pe ? ' — ' + pe + (e.q > 1 && !/cada/.test(pe) ? ' cada' : '') : ''}` }))
       if (c.confirma || c.ing.length) l.push('(a equipe confirma o valor das mudanças)')
     }
-    l.push(`*Valor${c.lin.length || c.ing.length ? ' do pacote personalizado' : ''}: ${brl(unitP(k))}${q > 1 ? ` cada (${brl(unitP(k) * q)})` : ''}*`)
+    l.push(`*Valor${c.lin.length || c.ing.length ? ' do pacote personalizado' : ''}: ${brl(comAcresc(unitP(k)))}${q > 1 ? ` cada (${brl(comAcresc(unitP(k)) * q)})` : ''}*`)
     l.push('')
     return l
   })
@@ -1339,7 +1344,7 @@ async function enviar() {
     const j = await r.json().catch(() => ({}))
     if (r.ok && j.numero) numero = j.numero
   } catch (e) {}
-  const txt = [numero ? `*Pedido nº ${numero} · Maeda Gastronomia*` : 'Olá, Maeda! Quero fazer um pedido.', '', ...linhas, '', ...(dados.entrega && dados.entrega !== 'outro' ? [`Retirada ou entrega: ${ddmm(dados.entrega)}`] : dados.entrega === 'outro' ? ['Retirada ou entrega: outro dia (combinar)'] : []), ...(pctPedido() ? [`Subtotal: ${brl(subtotal())}`, `Acréscimo de ${pctPedido()}% (${FAIXA.rot}): + ${brl(total() - subtotal())}`] : []), `*Total estimado: ${brl(total())}*`, ...(pctPedido() ? [`Valores com acréscimo de ${pctPedido()}% (pedido feito em ${ddmm(HOJE)} para retirada ou entrega em ${ddmm(dados.entrega)}).`] : [])].join('\n').replace(/\n{3,}/g, '\n\n').split('\n')
+  const txt = [numero ? `*Pedido nº ${numero} · Maeda Gastronomia*` : 'Olá, Maeda! Quero fazer um pedido.', '', ...linhas, '', ...(dados.entrega && dados.entrega !== 'outro' ? [`Retirada ou entrega: ${ddmm(dados.entrega)}`] : dados.entrega === 'outro' ? ['Retirada ou entrega: outro dia (combinar)'] : []), `*Total estimado: ${brl(total())}*`, ...(pctPedido() ? [`Valores de Natal para pedidos feitos até ${ddmm(FAIXA.ate)}.`] : [])].join('\n').replace(/\n{3,}/g, '\n\n').split('\n')
   const url = zap(txt.join('\n'))
   if (janela) janela.location.href = url; else location.href = url
   enviando = false; if (bt) bt.textContent = 'Fazer pedido pelo WhatsApp'
