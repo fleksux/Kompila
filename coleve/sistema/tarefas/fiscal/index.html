@@ -94,7 +94,7 @@
   <section class="pn-grade" style="margin-top:14px">
     <article class="pn-c pn-c--12" id="aprovar"><header><h2>Aguardando aprovação</h2><p>anexou, conferiu, envia ao cliente</p></header><p class="pn-vazio">Carregando…</p></article>
   </section>
-  <p class="nota" style="margin-top:14px">Pode fazer antes do prazo. Abra a tarefa, anexe a guia ou o recibo e ela vai sozinha para <b>Conferência</b>. Quem aprova clica em <b>Aprovar e enviar</b>: o documento aparece na Área do cliente e o cliente é avisado. Prazo em fim de semana ou feriado já vem no dia útil certo de cada obrigação (prorroga ou antecipa, conforme a regra).</p>
+  <p class="nota" style="margin-top:14px">Guia do Domínio: solte o PDF em <a href="../../guias/">Guias para aprovar</a>. Ela se liga à tarefa do mês e, aprovada e enviada, dá baixa aqui sozinha. Sem ela, pode fazer à mão antes do prazo: abra a tarefa, anexe a guia ou o recibo e ela vai sozinha para <b>Conferência</b>. Quem aprova clica em <b>Aprovar e enviar</b>: o documento aparece na Área do cliente e o cliente é avisado. Prazo em fim de semana ou feriado já vem no dia útil certo de cada obrigação (prorroga ou antecipa, conforme a regra).</p>
 </main>
 
 <script type="module">
@@ -122,7 +122,7 @@ const ym = (a, m) => `${a}-${String(m).padStart(2, '0')}`;
 const somaMes = (s, n) => { const [a, m] = s.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return ym(d.getFullYear(), d.getMonth() + 1); };
 const dm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
 const nomeE = e => e.nome_fantasia || e.razao_social;
-let regime = '', sel = null, T = [], E = [], O = [], EO = [], PREV = [], docs = new Map();
+let regime = '', sel = null, T = [], E = [], O = [], EO = [], PREV = [], docs = new Map(), guias = new Map();   // guias = tarefa → guia esperando em Guias para aprovar (0076)
 
 // meses: o atual, 2 antes e 3 depois
 const mAtual = hoje.slice(0, 7);
@@ -130,11 +130,13 @@ $('mes').innerHTML = [-2, -1, 0, 1, 2, 3].map(n => somaMes(mAtual, n)).map(m => 
 
 async function carrega() {
   const mes = $('mes').value, ini = mes + '-01', fim = somaMes(mes, 1) + '-01';
-  const [t, e, o, eo] = await Promise.all([
+  const [t, e, o, eo, gu] = await Promise.all([
     banco.from('v_tarefa').select('id,empresa_id,obrigacao,competencia,status,prazo,titulo,responsavel_nome,area,origem').in('area', ['fiscal', 'contabil']).neq('status', 'cancelado').not('obrigacao', 'is', null),
     banco.from('empresa').select('id,nome_fantasia,razao_social,regime,municipio,uf,teste').eq('ativo', true),
     banco.from('obrigacao_tipo').select('codigo,nome,area,periodicidade,mes_vencimento,meses_apos,regra_dia_util,fonte_prazo,descricao').in('area', ['fiscal', 'contabil']).eq('ativo', true),
-    banco.from('empresa_obrigacao').select('empresa_id,obrigacao').eq('ativa', true)]);
+    banco.from('empresa_obrigacao').select('empresa_id,obrigacao').eq('ativa', true),
+    banco.from('v_guia').select('id,nome,tarefa_id').eq('status', 'aguardando').eq('imposto', true).not('tarefa_id', 'is', null)]);
+  guias = new Map((gu.data || []).map(g => [g.tarefa_id, g]));
   T = t.data || []; E = e.data || []; O = o.data || []; EO = eo.data || [];
   // previsão: em qual dia deste mês vence cada obrigação (para as que ainda não viraram tarefa)
   const mesN = +mes.slice(5);
@@ -158,6 +160,7 @@ async function carrega() {
 }
 
 const passaRegime = e => !regime || (regime === 'outros' ? ['presumido', 'real'].includes(e.regime) : e.regime === regime);
+const confere = x => `<a class="ui-btn ui-btn--pri" href="../../guias/#t-${x.id}" style="color:#fff">Conferir guia</a>`;
 const atrasada = x => x.prazo && x.prazo < hoje && !['enviado', 'pronto'].includes(x.status);
 
 // um tópico = obrigação + competência; o dia é o prazo da tarefa (ou o previsto, se ainda não gerou)
@@ -210,8 +213,8 @@ function desenha() {
   $('aprovar').querySelector('header + *')?.remove();
   $('aprovar').insertAdjacentHTML('beforeend', conf.length ? `<ul class="pn-lista">${conf.map(x => `<li>
       <span class="t"><b><a href="../#${x.id}" style="color:inherit;text-decoration:none">${esc(x.titulo)}</a></b>
-        <small>${esc(emp[x.empresa_id] ? nomeE(emp[x.empresa_id]) : '')}${(docs.get(x.id) || []).length ? ' · ' + docs.get(x.id).map(d => esc(d.nome)).join(', ') : ' · sem anexo'}</small></span>
-      <span class="rf-ok"><a class="ui-btn" href="../#${x.id}">Abrir</a>${APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></li>`).join('')}</ul>`
+        <small>${esc(emp[x.empresa_id] ? nomeE(emp[x.empresa_id]) : '')}${(docs.get(x.id) || []).length ? ' · ' + docs.get(x.id).map(d => esc(d.nome)).join(', ') : guias.has(x.id) ? ' · ' + esc(guias.get(x.id).nome) : ' · sem anexo'}</small></span>
+      <span class="rf-ok"><a class="ui-btn" href="../#${x.id}">Abrir</a>${guias.has(x.id) ? confere(x) : APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></li>`).join('')}</ul>`
     : '<p class="pn-ok"><span class="pn-st pn-st--ok">em dia</span>Nada esperando aprovação.</p>');
 }
 
@@ -237,7 +240,7 @@ function desenhaGrupos(TOP) {
             if (!x) return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>·</td><td><span class="rf-cel" data-s="a_fazer">a gerar</span></td><td></td></tr>`;
             return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>${esc(x.responsavel_nome || '·')}</td>
               <td><span class="rf-cel" data-s="${x.status}"${atrasada(x) ? ' data-atr' : ''}>${ST[x.status]} · ${dm(x.prazo)}</span></td>
-              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
+              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${guias.has(x.id) ? confere(x) : x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
           }).join('')}</tbody></table>
           <p class="rf-fonte" style="padding:8px 14px 0">Base do prazo: ${esc(t.o.fonte_prazo || 'a conferir')}</p></details>`;
       }).join('')}</section>`;

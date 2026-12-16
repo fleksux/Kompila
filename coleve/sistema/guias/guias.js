@@ -59,7 +59,7 @@ function desenha() {
   for (const g of guias) { const k = g.empresa_id ? g.empresa_id + '|' + g.competencia : g.id; (grupos.get(k) || grupos.set(k, []).get(k)).push(g); }
   $('lista').innerHTML = [...grupos].map(([k, gs]) => {
     const g = gs[0];
-    return `<section class="gu-card" data-k="${esc(k)}"><header><h2>${esc(g.empresa_nome || 'Cliente não identificado')}</h2>
+    return `<section class="gu-card" data-k="${esc(k)}" data-t="${gs.map(x => x.tarefa_id).filter(Boolean).join(' ')}"><header><h2>${esc(g.empresa_nome || 'Cliente não identificado')}</h2>
       <span>${g.codigo_dominio ? 'Código ' + esc(g.codigo_dominio) + ' · ' : ''}${mesBR(g.competencia)}${g.teste ? ' · teste' : ''}</span>
       ${vista === 'aguardando' && aprova && g.empresa_id && g.competencia ? '<button class="ui-btn ui-btn--pri" type="button" data-aprova>Conferir e aprovar</button>' : ''}</header>
       ${gs.map(vista === 'aguardando' ? linha : linhaFeita).join('')}</section>`;
@@ -72,7 +72,7 @@ function linha(g) {
   return `<div class="gu-doc" data-id="${g.id}">
     <input type="checkbox" data-vai${guardar.has(g.id) ? '' : ' checked'} title="Marcado: o cliente recebe. Desmarcado: só fica guardado." aria-label="Enviar ${esc(g.nome)} ao cliente">
     <div class="gu-nome"><button type="button" data-ver>${esc(g.nome)}</button>
-      <small${alerta ? ' class="gu-falta"' : ''}>${alerta ? esc(alerta) : guardar.has(g.id) ? 'Só guardar, o cliente não vê' : 'Vai para o cliente'}</small></div>
+      <small${alerta ? ' class="gu-falta"' : ''}>${alerta ? esc(alerta) : guardar.has(g.id) ? 'Só guardar, o cliente não vê' : 'Vai para o cliente' + (g.imposto && g.tarefa_id ? ' e dá baixa em Rotinas fiscais' : '')}</small></div>
     <label>Documento<select class="ui-in" data-c="especie">${Object.entries(ESPECIE).map(([c, n]) => `<option value="${c}"${c === g.especie ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     ${campo('competencia', 'Mês', 'month', (g.competencia || '').slice(0, 7))}
     ${campo('vencimento', 'Vencimento', 'date', g.vencimento || '')}
@@ -151,6 +151,8 @@ async function abreAprovar(k) {
   $('a-zap-l').hidden = !tem; $('a-zap').checked = !!tem;
   $('a-para').textContent = !vao.length ? 'O cliente não recebe nada.' : tem ? 'WhatsApp para ' + contatos.map(c => `${c.nome} (${c.whatsapp})`).join(', ')
     : 'Este cliente não tem WhatsApp cadastrado: o documento fica só na Área do cliente.';
+  const baixa = [...new Set(vao.filter(g => g.imposto && g.tarefa_titulo).map(g => g.tarefa_titulo))];
+  if (baixa.length) $('a-corpo').insertAdjacentHTML('beforeend', `<b>Dá baixa em Rotinas fiscais</b><ul>${baixa.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
   $('a-ok').textContent = vao.length ? 'Aprovar e enviar' : 'Aprovar e guardar';
   $('d-aprova').showModal();
 }
@@ -198,3 +200,8 @@ document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => {
 
 await carrega();
 document.body.classList.remove('carregando');
+// veio de Rotinas fiscais: leva direto ao cliente daquela tarefa
+if (location.hash.startsWith('#t-')) {
+  const c = [...document.querySelectorAll('.gu-card')].find(x => x.dataset.t.split(' ').includes(location.hash.slice(3)));
+  if (c) { c.style.outline = '2px solid var(--ui-azul)'; c.scrollIntoView({ block: 'center' }); }
+}
