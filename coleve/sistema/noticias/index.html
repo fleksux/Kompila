@@ -110,7 +110,7 @@ dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
       <label>Texto (escreva com as palavras da Coleve: o que mudou e o que o cliente precisa fazer)<textarea id="i-txt" maxlength="4000" required></textarea></label>
       <div class="vista" role="tablist" aria-label="Para quem" id="i-quem"><button type="button" class="is-ativo" data-quem="cli">Clientes</button><button type="button" data-quem="lead">Leads do CRM</button></div>
       <label><span id="i-busca-l">Clientes</span><input type="text" id="i-busca" placeholder="Procurar cliente"></label>
-      <button type="button" class="ui-btn" id="i-inicio" style="align-self:flex-start" hidden></button>
+      <div id="i-marca" style="display:flex;gap:8px;flex-wrap:wrap" hidden><button type="button" class="ui-btn" data-m="todos"></button><button type="button" class="ui-btn" data-m="inicio"></button></div>
       <div class="cli" id="i-cli"></div>
       <p class="aviso" id="i-aviso" hidden></p>
       <div class="bts"><button type="button" class="ui-btn" id="i-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="i-ok">Colocar na fila</button></div>
@@ -243,17 +243,18 @@ function trocaQuem(q) {
   $('i-busca').placeholder = q === 'cli' ? 'Procurar cliente' : 'Procurar lead';
   $('i-busca').value = ''; listaCli(); botaoInicio();
 }
-// começo do CRM: Nova indicação e Contato feito (Manu 16/12)
-const doInicio = () => leads.filter(l => ['indicacao', 'contato_feito'].includes(l.etapa));
+// marcar de uma vez: todos os não convertidos ou só o começo do CRM, Nova indicação e Contato feito (Manu 16/12)
+const GRUPOS = { todos: ['Marcar todos', () => leads], inicio: ['Só o começo do CRM', () => leads.filter(l => ['indicacao', 'contato_feito'].includes(l.etapa))] };
+const igual = L => L.length === marcados.lead.size && L.every(l => marcados.lead.has(l.id));
 function botaoInicio() {
-  const L = quem === 'lead' ? doInicio() : [], todos = L.length && L.every(l => marcados.lead.has(l.id));
-  $('i-inicio').hidden = !L.length;
-  $('i-inicio').textContent = todos ? `Desmarcar os ${L.length} do começo do CRM` : `Marcar os ${L.length} do começo do CRM`;
+  $('i-marca').hidden = quem !== 'lead' || !leads.length;
+  $('i-marca').querySelectorAll('button').forEach(b => { const [t, f] = GRUPOS[b.dataset.m], L = f(); b.hidden = !L.length; b.textContent = L.length && igual(L) ? `Desmarcar os ${L.length}` : `${t} (${L.length})`; });
 }
-$('i-inicio').onclick = () => {
+$('i-marca').onclick = e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
   guardaMarcados();
-  const L = doInicio(), todos = L.every(l => marcados.lead.has(l.id));
-  L.forEach(l => todos ? marcados.lead.delete(l.id) : marcados.lead.add(l.id));
+  const L = GRUPOS[b.dataset.m][1](), tira = igual(L);
+  marcados.lead.clear(); if (!tira) L.forEach(l => marcados.lead.add(l.id));
   listaCli(); botaoInicio();
 };
 function listaCli() {
