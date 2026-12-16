@@ -23,6 +23,13 @@ export function deLinha(p, planos) {
   };
 }
 
+// condições padrão (Manu 16/12/2026, áudios 18h06 e 18h07). Proposta já fechada não muda: vale o que o cliente aceitou
+const CONDICOES = [
+  ['Sem 13º honorário', 'São 12 mensalidades por ano. A 13ª, que muitos contadores cobram, aqui não existe.'],
+  ['Sem movimento, metade', '50% de desconto automático na mensalidade enquanto a empresa estiver sem movimento.']
+];
+const condicoes = d => ['aceita', 'assinada', 'perdida'].includes(d.status) ? [] : CONDICOES;
+
 const nomeEmpresa = d => d.nome_fantasia || d.razao_social;
 
 // texto pro WhatsApp: curto, sem negrito nem lista, um preço, um link
@@ -167,6 +174,7 @@ export function pdfHTML(d, { raizImg = '../img/' } = {}) {
       <p class="pdf-sec pdf-sec--azul">Investimento</p>
       <p class="pdf-p6__plano">${esc(d.plano.nome)}</p>
       <div class="pdf-preco">${desconto ? `<s>${reais(d.preco_tabela)}</s>` : ''}<strong>${reais(d.preco_final)}</strong><span>por mês${mais}</span>${desconto ? `<em>${Number(d.desconto_pct).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% de desconto</em>` : ''}</div>
+      ${condicoes(d).length ? `<div class="pdf-cond">${condicoes(d).map(([t, x]) => `<div><b>${t}</b><p>${x}</p></div>`).join('')}</div>` : ''}
       ${d.observacao ? `<p class="pdf-obs">${esc(d.observacao)}</p>` : ''}
       <p class="pdf-sec pdf-sec--azul">Como começa</p>
       <ol class="pdf-passos">${comeca.map(([t, x], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${x}</p></div></li>`).join('')}</ol>
@@ -221,6 +229,7 @@ export function docHTML(d, { raizImg = '../img/', aceite = false } = {}) {
     </div>
     ${d.motivo ? `<div class="pc-porque"><b>Por que este plano</b><p>${esc(d.motivo)}</p></div>` : ''}
     <ul class="pc-inclui">${d.plano.inclui.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    ${condicoes(d).length ? `<div class="pc-cond">${condicoes(d).map(([t, x]) => `<div><b>${t}</b><p>${x}</p></div>`).join('')}</div>` : ''}
     ${d.abrir_empresa && d.abertura_gratis ? '<p class="pc-brinde">Abertura da empresa sem custo</p>' : ''}
     ${d.observacao ? `<p class="pc-obs">${esc(d.observacao)}</p>` : ''}
   </section>

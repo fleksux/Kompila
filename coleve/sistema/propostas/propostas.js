@@ -4,7 +4,7 @@
 import { banco, quemSou, raiz } from '../conexao.js?v=2';
 import { consultaCnpj } from '../cnpj.js?v=1';
 import { barrasDeitadas } from '../graficos.js?v=4';
-import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=6';
+import { deLinha, docHTML, pdfHTML, textoWhats, reais } from '../proposta-doc.js?v=7';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }

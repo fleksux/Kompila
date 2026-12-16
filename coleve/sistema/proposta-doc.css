@@ -257,3 +257,20 @@ body.modo-doc .pc-acoes{max-width:1280px;margin:0 auto 12px}
   body.modo-doc .pc-acoes{display:none!important}
   .pdf-pg{margin:0;border-radius:0}
 }
+/* condições padrão: sem 13º honorário e metade sem movimento (Manu 16/12) */
+.pdf-cond{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px}
+.pdf-cond div{background:var(--nevoa,#F0F4FA);border-radius:12px;padding:12px 14px}
+.pdf-cond b{display:block;font-size:15px;line-height:1.25;color:var(--navy)}
+.pdf-cond p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--cinza)}
+.pdf-p6 .pdf-cond + .pdf-obs{margin-top:-8px}
+.pc-cond{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 0}
+.pc-cond div{background:rgb(255 255 255 / .07);border-radius:14px;padding:14px 16px}
+.pc-cond b{display:block;font-size:15px;line-height:1.25;color:var(--lima)}
+.pc-cond p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#fff}
+@media (max-width:700px){.pc-cond{grid-template-columns:1fr}}
+.pdf-p6__esq{padding-top:40px;padding-bottom:76px}
+.pdf-p6 .pdf-preco{margin-bottom:20px}
+.pdf-p6 .pdf-preco strong{font-size:62px}
+.pdf-p6 .pdf-cond{margin-bottom:20px}
+.pdf-p6 .pdf-obs{margin-bottom:18px}
+.pdf-p6 .pdf-passos{gap:9px}
