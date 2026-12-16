@@ -205,6 +205,17 @@ function mostra(p) {
   botoes(p);
 }
 
+// contrato no Autentique (função autentique): sem a chave, ligado = false e o passo segue à mão
+let AUT = { ligado: false };
+async function autentique(corpo) {
+  const { data, error } = await banco.functions.invoke('autentique', { body: corpo });
+  if (!error) return data;
+  const j = await error.context?.json?.().catch(() => null);
+  return { erro: j?.erro || error.message };
+}
+autentique({ acao: 'status' }).then(r => { AUT = r?.erro ? AUT : r; if (atual?.status === 'aceita') botoes(atual); });
+const textoContrato = p => `Olá, ${(p.contato_nome || '').trim().split(' ')[0]}! Aqui está o contrato da Coleve para você assinar, direto pelo celular:\n\n${p.contrato_link}\n\nQualquer dúvida, é só responder aqui.`;
+
 function botoes(p) {
   const b = $('botoes');
   if (!p) { b.innerHTML = ''; return; }
@@ -221,8 +232,22 @@ function botoes(p) {
         <button type="button" class="btn-a" data-acao="perdida-ok">Marcar perdida</button>
       </div>`;
   } else if (p.status === 'aceita') {
-    b.innerHTML = `<p class="pp-etapa">Aceita por <b>${esc(p.aceite_nome)}</b> em ${new Date(p.aceita_em).toLocaleDateString('pt-BR')}. Mande o contrato pelo Autentique; quando ele assinar, marque aqui e o cliente entra com o onboarding.</p>
-      ${ver}<button type="button" class="btn-a" data-acao="assinado">Contrato assinado</button>`;
+    const aceite = `Aceita por <b>${esc(p.aceite_nome)}</b> em ${new Date(p.aceita_em).toLocaleDateString('pt-BR')}.`;
+    const mao = '<button type="button" class="sair" data-acao="assinado">Já assinou: marcar à mão</button>';
+    if (p.contrato_link) {
+      b.innerHTML = `<p class="pp-etapa">${aceite} Contrato no Autentique desde ${new Date(p.contrato_criado_em).toLocaleDateString('pt-BR')}${p.contrato_enviado_em ? `, enviado em ${new Date(p.contrato_enviado_em).toLocaleDateString('pt-BR')}` : ', ainda não enviado'}. Quando todos assinarem, o cliente entra sozinho e o PDF aparece na área dele.</p>
+        <button type="button" class="pp-apaga" data-acao="contrato-refazer">Trocar o PDF</button>${mao}
+        <button type="button" class="sair" data-acao="contrato-copiar">Copiar link</button>
+        <button type="button" class="btn-a" data-acao="contrato-whats">${p.contrato_enviado_em ? 'Reenviar contrato pelo WhatsApp' : 'Enviar contrato pelo WhatsApp'}</button>`;
+    } else if (AUT.ligado) {
+      b.innerHTML = `<p class="pp-etapa">${aceite} Escolha o PDF do contrato: o sistema cria no Autentique e traz o link para assinar.</p>
+        <label class="cp-t pp-pdf">Contrato em PDF<input type="file" id="contrato-pdf" accept="application/pdf"></label>
+        <label class="pp-check"><input type="checkbox" id="contrato-coleve"> Eu também assino, pela Coleve</label>
+        ${ver}${mao}<button type="button" class="btn-a" data-acao="contrato-criar">Criar contrato</button>`;
+    } else {
+      b.innerHTML = `<p class="pp-etapa">${aceite} Mande o contrato pelo Autentique; quando ele assinar, marque aqui e o cliente entra com o onboarding.</p>
+        ${ver}<button type="button" class="btn-a" data-acao="assinado">Contrato assinado</button>`;
+    }
   } else if (p.status === 'assinada') {
     const omie = p.omie_erro ? ` <span class="pp-alerta">Omie recusou: ${esc(p.omie_erro)}. Cadastre à mão no passo 6 do onboarding.</span>` : p.omie_contrato_id ? ' Cliente e mensalidade já estão no Omie.' : '';
     b.innerHTML = `<p class="pp-etapa">Contrato assinado em ${new Date(p.contrato_assinado_em).toLocaleDateString('pt-BR')}${p.contrato_origem === 'autentique' ? ' pelo Autentique' : ''}. <b>${esc(p.empresa_nome || '')}</b> já é cliente e o onboarding está no quadro.${omie}</p>
@@ -265,6 +290,37 @@ $('botoes').addEventListener('click', async e => {
     const { error } = await banco.from('proposta').delete().eq('id', p.id);
     if (error) return avisa('Não deu para apagar: ' + error.message);
     fecha(); avisa('Rascunho apagado.');
+  }
+  const recarrega = async () => {
+    const { data: v } = await banco.from('v_proposta').select('*').eq('id', p.id).single();
+    if (v && atual?.id === p.id) { atual = v; mostra(v); }
+  };
+  if (a === 'contrato-criar') {
+    const pdf = $('contrato-pdf').files[0];
+    if (!pdf) return $('g-salvo').textContent = 'Escolha o PDF do contrato.';
+    const bt = e.target.closest('[data-acao]'); bt.disabled = true; $('g-salvo').textContent = 'Criando no Autentique…';
+    const f = new FormData();
+    f.append('acao', 'criar'); f.append('proposta_id', p.id); f.append('pdf', pdf); f.append('coleve_assina', $('contrato-coleve').checked ? 'sim' : 'nao');
+    const r = await autentique(f);
+    if (r?.erro) { bt.disabled = false; return $('g-salvo').textContent = 'Não deu: ' + r.erro; }
+    await recarrega(); $('g-salvo').textContent = 'Contrato criado. Agora mande o link para o cliente.';
+  }
+  if (a === 'contrato-whats' || a === 'contrato-copiar') {
+    const tel = soDig(p.contato_telefone);
+    if (a === 'contrato-whats' && tel.length >= 10) {
+      window.open(`https://wa.me/${tel.length <= 11 ? '55' + tel : tel}?text=${encodeURIComponent(textoContrato(p))}`, '_blank');
+      await banco.from('proposta').update({ contrato_enviado_em: new Date().toISOString() }).eq('id', p.id);
+      await recarrega();
+    } else {
+      const deu = await copia(a === 'contrato-copiar' ? p.contrato_link : textoContrato(p));
+      $('g-salvo').textContent = !deu ? 'Não deu para copiar.' : a === 'contrato-copiar' ? 'Link copiado.' : 'Sem WhatsApp do contato: a mensagem foi copiada.';
+    }
+  }
+  if (a === 'contrato-refazer') {
+    if (!confirm('O contrato atual é apagado do Autentique e o link para de funcionar. Trocar o PDF?')) return;
+    const r = await autentique({ acao: 'refazer', proposta_id: p.id });
+    if (r?.erro) return $('g-salvo').textContent = 'Não deu: ' + r.erro;
+    await recarrega(); $('g-salvo').textContent = 'Contrato apagado. Escolha o PDF novo.';
   }
   if (a === 'assinado') {
     const { error } = await banco.rpc('proposta_contrato_assinado', { p_id: p.id });
