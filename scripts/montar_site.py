@@ -35,6 +35,8 @@ PAGINAS = {
     'ia-para-clinicas/index.html': ('../', '../'),
     'ia-para-imobiliarias/index.html': ('../', '../'),
     'ia-para-advogados/index.html': ('../', '../'),
+    'ia-para-buffet-e-rotisserie/index.html': ('../', '../'),
+    'delivery-proprio-para-restaurante/index.html': ('../', '../'),
     'loja/index.html': ('../', '../'),
     'design/index.html': ('../', '../'),
     'cases/index.html': ('../', '../'),
