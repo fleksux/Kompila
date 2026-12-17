@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Munami · Sistema da casa de eventos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=boska@400,401,500,501,700,701&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#f5f2ed;--creme2:#eeeae3;--areia:#eae0d1;--areia2:#d4c1ac;--musgo:#3b4a31;--musgo2:#4a4f37;--salvia:#8d9575;--terra:#ae6c4c;--terra2:#744e36;--tinta:#1d1916;--cinza:#9e9990;--texto2:#5e574f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--creme);color:var(--tinta);line-height:1.65;font-size:17px}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+section{padding:100px 0}
+h1,h2,h3{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(44px,6.6vw,84px)}
+h2{font-size:clamp(34px,4.6vw,58px);max-width:880px}
+h3{font-size:25px}
+p{margin:0}
+.rot{display:block;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra);margin-bottom:18px}
+.lead{font-size:19px;color:var(--texto2);max-width:740px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:12px;margin-top:34px;padding:15px 26px;border:1.5px solid var(--tinta);color:var(--tinta);text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;transition:background .25s,color .25s}
+.btn:hover{background:var(--tinta);color:var(--creme)}
+.btn.cl{border-color:var(--creme);color:var(--creme)}
+.btn.cl:hover{background:var(--creme);color:var(--musgo)}
+.alt{background:var(--creme2)}
+.verde{background:var(--musgo);color:var(--creme)}
+.verde .lead{color:#d9d6c8}
+.verde .rot{color:var(--areia2)}
+.prova{display:inline-block;margin-top:18px;font-size:14.5px;background:var(--areia);color:var(--terra2);border-radius:10px;padding:9px 14px;font-weight:600}
+.verde .prova{background:#4a5a3f;color:var(--areia)}
+.logo-mult{mix-blend-mode:multiply}
+/* topo */
+.topo{padding:40px 0 100px}
+.topo nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0 56px}
+.topo nav img{height:58px}
+.topo nav span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto2);font-weight:700}
+.topo .g{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.topo h1 em{color:var(--musgo)}
+.topo .ideo{width:100%;max-width:460px;justify-self:center;animation:flutua 7s ease-in-out infinite, surge 1.6s ease-out both}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-.6deg)}}
+@keyframes surge{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.logo-mult{filter:contrast(1.5)}
+/* capítulos */
+.cap{padding:110px 0 30px;text-align:left;border-top:1px solid var(--areia2);background:var(--creme)}
+.cap h2{font-size:clamp(52px,8vw,110px);color:var(--musgo)}
+.cap .lead{margin-top:14px}
+/* dia */
+.dia{background:var(--creme);padding-top:40px}
+.linha{list-style:none;padding:0;margin:56px 0 0;position:relative}
+.linha:before{content:"";position:absolute;left:92px;top:10px;bottom:10px;width:1px;background:var(--areia2)}
+.linha li{display:grid;grid-template-columns:92px 1fr;gap:40px;padding:0 0 46px;position:relative}
+.linha li:last-child{padding-bottom:0}
+.linha li:after{content:"";position:absolute;left:87px;top:12px;width:11px;height:11px;border-radius:11px 11px 0 0;background:var(--terra)}
+.linha .h{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:30px;color:var(--musgo);line-height:1;text-align:right;padding-right:26px}
+.linha h3{font-size:clamp(24px,2.6vw,32px)}
+.linha p{color:var(--texto2);margin-top:8px;max-width:620px}
+.linha li:last-child h3{color:var(--musgo)}
+/* números */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+.num{background:var(--creme);border:1px solid var(--areia2);border-radius:20px;padding:26px 22px}
+.num .n{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(34px,3.6vw,48px);line-height:1;color:var(--musgo);white-space:nowrap}
+.num .l{margin-top:12px;font-size:15px;color:var(--texto2)}
+.num.d{grid-column:span 2;background:var(--musgo);border:0}
+.num.d .n{color:var(--creme);font-size:clamp(40px,4.6vw,62px)}
+.num.d .l{color:#d9d6c8;font-size:16px}
+.fonte{font-size:13px;color:var(--cinza);margin-top:20px;max-width:880px}
+/* conversa */
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:48px}
+.zap{background:#e9e3d6;border-radius:28px;padding:22px 18px;max-width:440px;width:100%;border:1px solid var(--areia2)}
+.zap .cab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto2);padding:0 6px 12px;border-bottom:1px solid var(--areia2);margin-bottom:12px;font-weight:700}
+.b{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45;margin:8px 0;white-space:pre-line}
+.b.c{background:#fff;margin-right:auto;border-top-left-radius:4px}
+.b.l{background:var(--musgo);color:var(--creme);margin-left:auto;border-top-right-radius:4px}
+.b.s{background:var(--terra);color:#fff;margin-left:auto;border-top-right-radius:4px}
+.b small{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.passos{list-style:none;padding:0;margin:0}
+.passos li{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--areia2)}
+.passos li:last-child{border:0}
+.passos .k{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;color:var(--terra);font-size:24px;line-height:1}
+.passos b{display:block;margin-bottom:3px}
+.passos span{color:var(--texto2);font-size:15.5px}
+/* cartões */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.c2{grid-template-columns:1fr 1fr}
+.card{background:var(--creme);border:1px solid var(--areia2);border-radius:22px;padding:28px 26px}
+.alt .card{background:#fbfaf7}
+.card p{color:var(--texto2);margin-top:10px;font-size:15.5px}
+.card .ex{margin-top:16px;font-size:14.5px;background:var(--creme2);border-left:3px solid var(--terra);border-radius:8px;padding:11px 14px;color:var(--tinta)}
+.verde .card{background:#435339;border-color:#56664a}
+.verde .card p{color:#d9d6c8}
+.verde .card .ex{background:#344229;color:var(--creme)}
+/* voz */
+.cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:44px}
+.cmd{background:#435339;border:1px solid #56664a;border-radius:18px;padding:18px 20px}
+.cmd .q{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--areia2);font-weight:700;display:flex;gap:10px;align-items:center}
+.cmd .t{font-family:Boska,Georgia,serif;font-style:italic;font-size:21px;margin-top:6px;color:#fff}
+.cmd .r{margin-top:8px;font-size:15px;color:#d9d6c8}
+.onda{display:inline-flex;gap:2px;align-items:center;height:14px}
+.onda i{display:block;width:2px;border-radius:2px;background:var(--areia2);animation:o 1.2s ease-in-out infinite}
+@keyframes o{0%,100%{height:4px}50%{height:14px}}
+/* equipes */
+.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.eqc{border-radius:22px;padding:26px;background:#fbfaf7;border:1px solid var(--areia2);display:flex;flex-direction:column}
+.eqc .tag{align-self:flex-start;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--musgo);color:var(--creme)}
+.eqc.dec .tag{background:var(--terra)}
+.eqc.pro .tag{background:var(--musgo2)}
+.eqc h3{margin-top:16px}
+.eqc p{color:var(--texto2);font-size:15.5px;margin-top:8px}
+.resumo{margin-top:18px;background:var(--creme2);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
+.resumo b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.cli{margin-top:12px;font-size:14px;color:var(--musgo);font-weight:600}
+/* proposta */
+.prop{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:48px}
+.folha{background:#fbfaf7;border-radius:6px;box-shadow:0 30px 70px rgba(59,74,49,.18);padding:34px 34px 30px;max-width:460px;width:100%;justify-self:center;border-top:6px solid var(--musgo);position:relative}
+.folha img{height:34px}
+.folha .tt{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:30px;margin-top:18px;line-height:1.1}
+.folha .meta{font-size:13px;color:var(--texto2);margin-top:6px}
+.folha .ln{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid var(--areia)}
+.folha .ln span:last-child{white-space:nowrap;color:var(--texto2)}
+.folha .tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding-top:14px}
+.folha .pg{margin-top:18px;display:block;text-align:center;background:var(--musgo);color:var(--creme);border-radius:999px;padding:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.folha .ok{position:absolute;top:-16px;right:-14px;background:var(--terra);color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(174,108,76,.35)}
+.folha .exm{font-size:11px;color:var(--cinza);margin-top:12px;text-align:center}
+/* contas */
+.contas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+/* munami */
+.lista{list-style:none;padding:0;margin:22px 0 0}
+.lista li{padding:13px 0 13px 28px;position:relative;border-bottom:1px solid #56664a;color:#e4e0d4}
+.lista li:before{content:"";position:absolute;left:0;top:22px;width:12px;height:12px;border-radius:12px 12px 0 0;border:1.5px solid var(--areia2);border-bottom:0}
+.lista li b{color:#fff}
+.fim{text-align:center;padding:120px 0 100px}
+.fim h2{margin:0 auto}
+.fim .ideo{width:180px;margin:0 auto 30px;display:block}
+footer{padding:26px 0 40px;font-size:12.5px;color:var(--cinza);border-top:1px solid var(--areia2)}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.onda i{animation:none;height:9px}.topo .ideo{animation:none}}
+@media(max-width:900px){
+ section{padding:72px 0}
+ .topo{padding-bottom:72px}
+ .topo nav{padding-bottom:36px}
+ .topo nav img{height:44px}
+ .linha:before{left:58px}
+ .linha li{grid-template-columns:58px 1fr;gap:22px;padding-bottom:36px}
+ .linha li:after{left:53px}
+ .linha .h{font-size:20px;padding-right:16px}
+ .topo nav span{display:none}
+ .topo .g,.conv,.prop{grid-template-columns:1fr;gap:40px}
+ .topo .ideo{max-width:280px}
+ .nums{grid-template-columns:1fr 1fr}
+ .num.d{grid-column:span 2}
+ .cards,.c2,.eq,.contas,.cmds{grid-template-columns:1fr}
+ .folha{padding:28px 22px}
+}
+
+.n4{grid-template-columns:repeat(4,1fr)}
+.card ul,.ficha ul{margin:12px 0 0;padding:0;list-style:none}.card li{padding:7px 0;border-bottom:1px solid var(--areia);font-size:15px;color:var(--texto2)}.card li:last-child{border:0}
+.verde .card li{border-color:#56664a;color:#d9d6c8}
+.st{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:5px 11px;margin-bottom:14px}
+.st.pr{background:var(--musgo);color:var(--creme)}.st.mu{background:var(--areia);color:var(--terra2)}
+.verde .st.pr{background:var(--creme);color:var(--musgo)}
+.leg{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;font-size:15px;color:var(--texto2)}.leg .st{margin:0 8px 0 0}
+.mapa{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:48px}
+.mapa div{background:#fbfaf7;border:1px solid var(--areia2);border-radius:16px;padding:18px 14px;font-size:14px;line-height:1.45;color:var(--texto2)}
+.mapa b{display:block;font-family:Boska,Georgia,serif;font-style:italic;font-size:20px;color:var(--musgo);margin-bottom:6px;line-height:1.1}
+.base{margin-top:10px;background:var(--musgo);color:var(--creme);border-radius:16px;padding:18px 22px;font-size:15px;text-align:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:48px}
+.ficha{background:#fbfaf7;border:1px solid var(--areia2);border-top:6px solid var(--musgo);border-radius:8px;padding:28px;box-shadow:0 24px 60px rgba(59,74,49,.13)}
+.ficha.t{border-top-color:var(--terra)}
+.ficha h3{font-size:28px}.ficha .meta{font-size:13px;color:var(--texto2);margin:4px 0 14px}
+.ficha dl{margin:0}.ficha dl div{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--areia);font-size:14.5px}
+.ficha dt{color:var(--texto2)}.ficha dd{margin:0;font-weight:600}
+.exm{font-size:12px;color:var(--texto2);margin-top:14px}
+.tab{overflow-x:auto;margin-top:44px;border:1px solid var(--areia2);border-radius:18px;background:#fbfaf7;color:var(--tinta)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14.5px;line-height:1.5}
+th{background:var(--musgo);color:var(--creme);text-align:left;padding:14px 16px;font-size:13px}.verde th{background:var(--terra2)}
+td{padding:13px 16px;border-top:1px solid var(--areia);vertical-align:top}td:first-child{font-weight:700}
+td.c,th.c{text-align:center}.ap{color:var(--terra2);font-weight:800}.ed{color:var(--musgo);font-weight:700}.no{color:#77706a}
+.org{margin-top:48px;text-align:center}.org .o{display:inline-block;background:#fbfaf7;color:var(--tinta);border-radius:14px;padding:14px 22px;border:1px solid var(--areia2)}
+.org .o b{display:block}.org .o span{font-size:13.5px;color:var(--texto2)}.org .top{background:var(--terra2);border:0;color:#fff}.org .top span{color:#fff}
+.org .v{width:1px;height:26px;background:var(--areia2);margin:0 auto}.org .r{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;border-top:1px solid var(--areia2);padding-top:26px}.org .r .o{display:block;padding:16px 12px}
+.fases{counter-reset:f;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.dica{display:none;margin-top:32px;font-size:13px;font-weight:700;color:var(--terra)}.verde .dica{color:var(--areia2)}@media(max-width:900px){.dica{display:block}.dica+.tab{margin-top:10px}}
+p.obs{margin-top:22px;font-size:15px;color:var(--texto2);max-width:820px}.verde p.obs{color:#d9d6c8}
+@media(max-width:900px){.n4,.fases,.duo{grid-template-columns:1fr}.mapa{grid-template-columns:1fr 1fr}.org .r{grid-template-columns:1fr}.ficha{padding:22px 18px}.ficha dl div{grid-template-columns:112px 1fr}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="w"><nav><img src="../crm/img/munami_logo_bold.png" alt="Munami"><span>Sistema da casa de eventos</span></nav><div class="g"><div>
+<span class="rot">Para Simone Maeda e equipe</span><h1>Uma noiva, duzentos convidados, dezenas de fornecedores. <em>Tudo num<br>só lugar.</em></h1>
+<p class="lead">O sistema da Casa Munami para eventos: cadastro dos noivos e dos parceiros, agenda, orçamento, contrato, pagamento, setores e equipe. Cada pessoa vê o que precisa, e a Simone vê tudo.</p><a class="btn" href="#mapa">Ver como funciona →</a></div>
+<img class="ideo logo-mult" src="../crm/img/munami_ideograma.png" alt=""></div></div></header>
+<div id="mapa"></div><section class="alt"><div class="w"><span class="rot">O caminho de um evento</span><h2>Do primeiro contato ao dia seguinte da festa.</h2><p class="lead">Cada evento tem uma ficha só. Ela anda por sete etapas, e cada mudança avisa quem precisa agir.</p><div class="mapa"><div><b>Contato</b>WhatsApp, Instagram, site ou indicação. O cadastro nasce sozinho.</div><div><b>Visita</b>Data, horário e quem recebe. Lembrete para os noivos.</div><div><b>Orçamento</b>Montado por itens e por convidado, aprovado pela direção.</div><div><b>Reserva</b>Data segurada com prazo, contrato e sinal.</div><div><b>Preparação</b>Cada setor com a sua lista e os seus prazos.</div><div><b>O dia</b>Roteiro por horário, fornecedores e equipe.</div><div><b>Depois</b>Agradecimento, avaliação, fotos e indicação.</div></div><div class="base">Por baixo de tudo: agenda da casa · equipe e níveis de acesso · histórico de quem fez o quê</div><div class="leg"><span><span class="st pr">Base pronta</span>já existe no sistema da Kompila e a gente adapta para a Munami</span><span><span class="st mu">Feito para a Munami</span>a gente desenha e constrói com vocês</span></div></div></section>
+<section class=""><div class="w"><span class="rot">01 · Cadastro dos noivos</span><h2>A história do casal numa ficha só.</h2><p class="lead">A Liz preenche enquanto conversa. Quem atende só completa o que faltar, e ninguém pergunta duas vezes a mesma coisa.</p><div class="duo"><div class="ficha "><h3>Ana e Pedro</h3><div class="meta">Casamento · data em pré-reserva até sexta</div><dl><div><dt>Contatos</dt><dd>Os dois noivos, mais quem ajuda a decidir</dd></div><div><dt>Data</dt><dd>15/05, com 22/05 como segunda opção</dd></div><div><dt>Convidados</dt><dd>220 adultos e 14 crianças</dd></div><div><dt>Formato</dt><dd>Cerimônia no jardim e festa no salão</dd></div><div><dt>Estilo</dt><dd>Flores claras, jantar em ilhas</dd></div><div><dt>Faixa de investimento</dt><dd>Informada pelos noivos</dd></div><div><dt>Assessoria</dt><dd>Nome, contato e o que ela decide</dd></div><div><dt>Origem</dt><dd>Instagram</dd></div><div><dt>Responsável</dt><dd>Vendedor da carteira</dd></div><div><dt>Próximo passo</dt><dd>Visita no sábado, às 11h</dd></div></dl><div class="exm">Exemplo ilustrativo.</div></div><div><span class="st pr">Base pronta</span><ul class="passos"><li><span class="k">1</span><div><b>O cadastro abre sozinho</b><span>Chegou mensagem, a ficha nasce com nome, telefone e origem.</span></div></li><li><span class="k">2</span><div><b>A conversa preenche</b><span>Data, convidados e estilo saem do que os noivos escrevem ou falam em áudio.</span></div></li><li><span class="k">3</span><div><b>Nada repetido</b><span>Se a noiva escreve pelo Instagram e o noivo pelo WhatsApp, a equipe junta os dois no mesmo evento.</span></div></li><li><span class="k">4</span><div><b>Tudo guardado junto</b><span>Conversas, orçamentos, contrato, pagamentos, fotos de referência e planta da festa.</span></div></li><li><span class="k">5</span><div><b>Outros eventos também</b><span>Corporativo, aniversário e debutante têm a sua própria ficha, com os campos certos.</span></div></li></ul></div></div></div></section>
+<section class="alt"><div class="w"><span class="rot">02 · Cadastro de parceiros</span><h2>Quem trabalha na casa e quem traz evento para ela.</h2><p class="lead">Fornecedores, assessorias e agências, cada um com ficha, documentos e histórico.</p><div class="duo"><div><span class="st mu">Feito para a Munami</span><ul class="passos"><li><span class="k">1</span><div><b>O parceiro se cadastra</b><span>Recebe um link, preenche os dados e envia portfólio e documentos.</span></div></li><li><span class="k">2</span><div><b>A casa aprova</b><span>A ficha entra como em análise. Só parceiro aprovado aparece para ser usado num evento.</span></div></li><li><span class="k">3</span><div><b>Documento tem validade</b><span>O sistema avisa a equipe antes de vencer.</span></div></li><li><span class="k">4</span><div><b>Convite por evento</b><span>O parceiro recebe data, horário de montagem e o que foi combinado, e confirma pelo link.</span></div></li><li><span class="k">5</span><div><b>Avaliação depois da festa</b><span>Pontualidade, entrega e cuidado com a casa ficam na ficha.</span></div></li></ul></div><div class="ficha t"><h3>Ficha do parceiro</h3><div class="meta">Exemplo: floricultura · aprovada</div><dl><div><dt>Tipo</dt><dd>Flores, som e luz, foto, bolo, assessoria, agência</dd></div><div><dt>Contatos</dt><dd>Comercial e quem vai no dia</dd></div><div><dt>Documentos</dt><dd>CNPJ, contrato, seguro e validade de cada um</dd></div><div><dt>Regras da casa</dt><dd>Horário de carga, montagem e desmontagem aceitos</dd></div><div><dt>Condição combinada</dt><dd>Visível só para direção e financeiro</dd></div><div><dt>Eventos</dt><dd>Os que já fez e os que estão marcados</dd></div><div><dt>Indicações</dt><dd>Quais noivos vieram por ele e quais fecharam</dd></div><div><dt>Avaliação</dt><dd>Nota da equipe após cada evento</dd></div></dl><div class="exm">Exemplo ilustrativo.</div></div></div></div></section>
+<section class=""><div class="w"><span class="rot">03 · Agenda da casa</span><h2>Nenhuma data vendida duas vezes.</h2><p class="lead">A agenda mostra cada espaço, com montagem, festa e desmontagem. A Liz consulta antes de responder se a data está livre.</p><div class="cards "><div class="card"><span class="st pr">Base pronta</span><h3>Visitas</h3><ul><li>Horários que a casa libera</li><li>Quem recebe os noivos</li><li>Lembrete um dia antes</li><li>Aviso se alguém desmarcar</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Pré-reserva</h3><ul><li>Segura a data por um prazo</li><li>Avisa quando está para vencer</li><li>Libera ou renova com autorização</li><li>Fila de interessados na mesma data</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Uso dos espaços</h3><ul><li>Salão, jardim, cozinha e apoio</li><li>Montagem e desmontagem contam</li><li>Bloqueio para obra e manutenção</li><li>Conflito aparece antes de confirmar</li></ul></div></div></div></section>
+<section class="verde"><div class="w"><span class="rot">04 · Orçamento personalizado</span><h2>Monta por itens, calcula por convidado, sai pronto para enviar.</h2><p class="lead">A Liz começa com o que os noivos contaram. A equipe ajusta, a direção aprova e o casal recebe um link com a cara da Munami.</p><div class="cards "><div class="card"><span class="st mu">Feito para a Munami</span><h3>Montagem</h3><ul><li>Locação por dia e por espaço</li><li>Cardápio e bebidas por convidado</li><li>Decoração, móveis e louça</li><li>Equipe e horas extras</li><li>Serviços de parceiros</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Regras de valor</h3><ul><li>Tabela por número de convidados</li><li>Valor por dia da semana e temporada</li><li>Custo e margem só para a direção</li><li>Limite de desconto por cargo</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Aprovação e envio</h3><ul><li>Passou do limite, vai para a Simone</li><li>Versões guardadas para comparar</li><li>Link que mostra quando foi aberto</li><li>Validade e lembrete antes de vencer</li></ul></div></div><p class="obs">Mudou de 200 para 240 convidados? O sistema refaz a conta, guarda a versão anterior e mostra o que mudou.</p></div></section>
+<section class=""><div class="w"><span class="rot">05 · Contrato e pagamento</span><h2>Aprovou, assina e paga pelo celular.</h2><p class="lead">O contrato sai com os dados do orçamento aprovado. As parcelas já nascem com data.</p><div class="duo"><div><span class="st pr">Base pronta</span><ul class="passos"><li><span class="k">1</span><div><b>Contrato preenchido</b><span>Dados dos noivos, do evento e dos valores entram sozinhos, e a assinatura é digital.</span></div></li><li><span class="k">2</span><div><b>Link de pagamento</b><span>Pix ou cartão, com o valor certo e o nome do evento.</span></div></li><li><span class="k">3</span><div><b>Comprovante conferido</b><span>Pagou, o sistema dá baixa e avisa o financeiro.</span></div></li></ul><div style="height:26px"></div><span class="st mu">Feito para a Munami</span><ul class="passos"><li><span class="k">1</span><div><b>Parcelas com data</b><span>Sinal, parcelas e saldo, cada uma com vencimento.</span></div></li><li><span class="k">2</span><div><b>Lembrete com carinho</b><span>Antes do vencimento, no dia e depois, no tom da casa.</span></div></li></ul></div><div class="folha"><span class="ok">Em dia</span><img src="../crm/img/munami_logo_bold.png" alt="Munami"><div class="tt">Pagamentos de Ana e Pedro</div><div class="meta">Contrato assinado</div><div style="margin-top:18px"><div class="ln"><span>Sinal</span><span>pago</span></div><div class="ln"><span>2ª parcela · 10/02</span><span>pago</span></div><div class="ln"><span>3ª parcela · 10/03</span><span>link enviado</span></div><div class="ln"><span>4ª parcela · 10/04</span><span>a vencer</span></div><div class="ln"><span>Saldo · antes do evento</span><span>a vencer</span></div></div><span class="pg">Pagar a 3ª parcela →</span><div class="exm">Exemplo ilustrativo, sem valores reais.</div></div></div></div></section>
+<section class="alt"><div class="w"><span class="rot">06 · Teaser e novidades</span><h2>A casa ainda nem abriu. A lista de interessados já pode começar.</h2><p class="lead">Teaser da obra, convite para conhecer, novidades do espaço. Cada grupo recebe o que faz sentido para ele, no WhatsApp ou no e-mail.</p><div class="dica">Arraste a tabela para o lado →</div><div class="tab" tabindex="0"><table><tr><th>O que dispara</th><th>Quem recebe</th><th>O que vai</th><th>Por onde</th></tr><tr><td class="">Cadastro novo</td><td class="">Noivos</td><td class="">Boas-vindas e vídeo curto da casa</td><td class="">WhatsApp</td></tr><tr><td class="">Nova etapa da obra</td><td class="">Lista de interessados</td><td class="">Teaser do espaço</td><td class="">WhatsApp e e-mail</td></tr><tr><td class="">Agenda de visitas aberta</td><td class="">Noivos com data em aberto</td><td class="">Convite com horários para escolher</td><td class="">WhatsApp</td></tr><tr><td class="">Visita feita</td><td class="">Noivos que visitaram</td><td class="">Agradecimento, fotos e próximo passo</td><td class="">WhatsApp</td></tr><tr><td class="">Orçamento perto de vencer</td><td class="">Noivos sem resposta</td><td class="">Lembrete e convite para tirar dúvidas</td><td class="">WhatsApp</td></tr><tr><td class="">Novidade para fornecedores</td><td class="">Parceiros aprovados</td><td class="">Datas, regras e oportunidades</td><td class="">E-mail</td></tr><tr><td class="">Dia seguinte à festa</td><td class="">Noivos</td><td class="">Agradecimento e pedido de avaliação</td><td class="">WhatsApp</td></tr><tr><td class="">Aniversário de casamento</td><td class="">Casais da casa</td><td class="">Mensagem de carinho</td><td class="">WhatsApp</td></tr></table></div><p class="obs">A direção aprova cada envio para a lista. Só recebe quem autorizou, e quem pede para sair sai na hora. O WhatsApp oficial exige modelo aprovado pela Meta e cobra por mensagem desse tipo; o custo aparece antes do envio.</p></div></section>
+<section class=""><div class="w"><span class="rot">07 · Controle por setor</span><h2>Cada setor abre o celular e sabe o que fazer.</h2><p class="lead">Quando o contrato é assinado, o evento vira uma lista de tarefas por setor, com prazo e responsável. Atrasou, o responsável recebe o aviso; se continuar, o gestor recebe também.</p><div class="cards "><div class="card"><span class="st mu">Feito para a Munami</span><h3>Comercial</h3><ul><li>Contatos e visitas do dia</li><li>Orçamentos esperando resposta</li><li>Datas em pré-reserva</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Cozinha</h3><ul><li>Cardápio fechado e restrições</li><li>Número final de convidados</li><li>Degustação, compras e preparo</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Decoração e paisagismo</h3><ul><li>Projeto, flores e referências</li><li>Planta das mesas</li><li>Montagem e desmontagem</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Produção</h3><ul><li>Roteiro do dia por horário</li><li>Fornecedores e docas</li><li>Equipe escalada e checklist</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Financeiro</h3><ul><li>Parcelas e saldos</li><li>Pagamento de fornecedores</li><li>Resultado por evento</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Casa e manutenção</h3><ul><li>Limpeza, jardim e geradores</li><li>Estacionamento e segurança</li><li>Vistoria antes e depois</li></ul></div></div><p class="obs">Mudou o número de convidados ou o horário? Os setores afetados recebem o aviso e confirmam que viram.</p></div></section>
+<section class="alt"><div class="w"><span class="rot">08 · Vendedores</span><h2>Cada casal tem um responsável. Nenhum fica sem resposta.</h2><p class="lead">A Liz atende na hora e entrega a conversa pronta para quem vai vender.</p><div class="cards "><div class="card"><span class="st pr">Base pronta</span><h3>Distribuição</h3><ul><li>Rodízio, tipo de evento ou escolha da direção</li><li>Quem está de folga sai da vez</li><li>Troca de responsável fica registrada</li></ul></div><div class="card"><span class="st pr">Base pronta</span><h3>Acompanhamento</h3><ul><li>Tempo até a primeira resposta</li><li>Visitas, orçamentos e fechamentos</li><li>Casal parado aparece na lista do gestor</li></ul></div><div class="card"><span class="st mu">Feito para a Munami</span><h3>Meta e comissão</h3><ul><li>Meta por pessoa e da casa</li><li>Comissão pela regra que a Simone definir</li><li>Liberada conforme o pagamento entra</li></ul></div></div></div></section>
+<section class="verde"><div class="w"><span class="rot">09 · Quem manda em quem</span><h2>Cada pedido de aprovação sabe para onde ir.</h2><p class="lead">A equipe fica desenhada no sistema. Se o gestor estiver fora, o pedido vai para o substituto que a direção escolheu.</p><div class="org"><div class="o top"><b>Direção</b><span>vê tudo e dá a palavra final</span></div><div class="v"></div><div class="o "><b>Gestão geral</b><span>acompanha os setores e aprova até o seu limite</span></div><div class="v"></div><div class="r"><div class="o "><b>Comercial</b><span>vendedores e recepção</span></div><div class="o "><b>Cozinha</b><span>chef e auxiliares</span></div><div class="o "><b>Decoração</b><span>flores, montagem e jardim</span></div><div class="o "><b>Produção</b><span>coordenação, escala e manutenção</span></div><div class="o "><b>Financeiro</b><span>cobrança e pagamentos</span></div></div></div><p class="obs">Estrutura sugerida. Os nomes e os cargos entram como a Simone definir.</p><div class="dica">Arraste a tabela para o lado →</div><div class="tab" tabindex="0"><table><tr><th>Decisão</th><th>Quem pede</th><th>Quem aprova</th></tr><tr><td class="">Desconto dentro do limite</td><td class="">Vendedor</td><td class="">Gestor comercial</td></tr><tr><td class="">Desconto acima do limite</td><td class="">Gestor comercial</td><td class="">Direção</td></tr><tr><td class="">Segurar data além do prazo</td><td class="">Vendedor</td><td class="">Gestor comercial</td></tr><tr><td class="">Trocar cardápio já fechado</td><td class="">Comercial</td><td class="">Cozinha e, se mudar o valor, direção</td></tr><tr><td class="">Contratar parceiro novo</td><td class="">Produção</td><td class="">Direção</td></tr><tr><td class="">Pagar fornecedor</td><td class="">Produção</td><td class="">Financeiro, até o limite; acima, direção</td></tr><tr><td class="">Cancelar ou devolver valor</td><td class="">Financeiro</td><td class="">Direção</td></tr></table></div></div></section>
+<section class=""><div class="w"><span class="rot">10 · Níveis de acesso</span><h2>Cada pessoa vê só o que é dela.</h2><p class="lead">Login individual para cada um. Saiu da equipe, o acesso é cortado na hora e o histórico fica na casa.</p><div class="dica">Arraste a tabela para o lado →</div><div class="tab" tabindex="0"><table><tr><th>Área</th><th class=c>Direção</th><th class=c>Gestão</th><th class=c>Vendedor</th><th class=c>Setor</th><th class=c>Financeiro</th><th class=c>Parceiro</th></tr><tr><td class="">Ficha dos noivos</td><td class="ed c">Edita</td><td class="ed c">Edita</td><td class=" c">Só os dele</td><td class=" c">Só o evento</td><td class=" c">Só cobrança</td><td class="no c">Não vê</td></tr><tr><td class="">Agenda da casa</td><td class="ap c">Aprova</td><td class="ap c">Aprova</td><td class=" c">Pré-reserva</td><td class=" c">Vê</td><td class=" c">Vê</td><td class=" c">Só a data dele</td></tr><tr><td class="">Orçamento</td><td class="ap c">Aprova</td><td class="ap c">Aprova</td><td class="ed c">Edita</td><td class="no c">Não vê</td><td class=" c">Vê</td><td class="no c">Não vê</td></tr><tr><td class="">Custo e margem</td><td class="ap c">Aprova</td><td class=" c">Se liberado</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class=" c">Vê</td><td class="no c">Não vê</td></tr><tr><td class="">Contrato</td><td class="ap c">Aprova</td><td class="ed c">Edita</td><td class=" c">Vê</td><td class="no c">Não vê</td><td class=" c">Vê</td><td class=" c">Só o dele</td></tr><tr><td class="">Pagamentos</td><td class="ap c">Aprova</td><td class=" c">Vê</td><td class=" c">Pago ou falta</td><td class="no c">Não vê</td><td class="ed c">Edita</td><td class="no c">Não vê</td></tr><tr><td class="">Tarefas do evento</td><td class="ed c">Edita</td><td class="ed c">Edita</td><td class=" c">Vê</td><td class="ed c">Edita</td><td class=" c">Vê</td><td class=" c">Só as dele</td></tr><tr><td class="">Parceiros</td><td class="ap c">Aprova</td><td class="ed c">Edita</td><td class=" c">Vê</td><td class=" c">Vê</td><td class="ed c">Edita</td><td class=" c">Só a ficha dele</td></tr><tr><td class="">Envio de novidades</td><td class="ap c">Aprova</td><td class="ed c">Edita</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class="no c">Não vê</td></tr><tr><td class="">Equipe e permissões</td><td class="ap c">Aprova</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class="no c">Não vê</td><td class="no c">Não vê</td></tr></table></div><p class="obs">Ponto de partida. A direção liga e desliga cada permissão, por cargo ou por pessoa. Toda mudança de valor, data ou contrato guarda quem fez, quando e o que era antes.</p></div></section>
+<section class="alt"><div class="w"><span class="rot">11 · A parte técnica</span><h2>Como o sistema é montado por dentro.</h2><p class="lead">Para quem vai cuidar da tecnologia da casa.</p><div class="cards c2"><div class="card"><h3>Cadastros ligados</h3><ul><li>Pessoa: noivos, família, assessoria e empresa</li><li>Evento: data, espaços, convidados, etapa</li><li>Orçamento: itens, versões, aprovações</li><li>Contrato e parcelas: vencimento e baixa</li><li>Parceiro: documentos, eventos, avaliação</li><li>Usuário: cargo, setor, gestor, permissões</li></ul></div><div class="card"><h3>Ligações com outros serviços</h3><ul><li>WhatsApp oficial da Meta e Instagram</li><li>Google: agenda, e-mail e fotos da Casa Munami</li><li>Mercado Pago: Pix, cartão e aviso de pago</li><li>Assinatura digital de contrato</li><li>Site da Munami e anúncios</li></ul></div><div class="card"><h3>Segurança</h3><ul><li>Permissão conferida no banco, não só na tela</li><li>Dados da Munami separados dos da Maeda</li><li>Histórico de alterações</li><li>Cópia de segurança programada</li><li>Consentimento e exclusão conforme a LGPD</li></ul></div><div class="card"><h3>Como a equipe usa</h3><ul><li>Computador e celular, sem instalar programa</li><li>Avisos no WhatsApp ou na tela</li><li>Noivos e parceiros entram por link, sem senha</li><li>Áudio da Simone vira tarefa, com confirmação</li></ul></div></div><span class="prova">A base já trabalha na Maeda: 2.444 pessoas atendidas de 20/10 a 16/12, e metade das respostas saiu em até 37 segundos.</span></div></section>
+<section class=""><div class="w"><span class="rot">12 · A ordem da construção</span><h2>Primeiro vender as datas. Depois, operar a festa.</h2><p class="lead">A casa tem abertura prevista para março de 2027. Por isso a lista de interessados e a agenda vêm antes.</p><div class="fases"><div class="card"><span class="rot">Fase 1</span><h3>Abrir a porta</h3><ul><li>Liz no WhatsApp e no Instagram</li><li>Cadastro dos noivos</li><li>Agenda, visitas e pré-reserva</li><li>Teaser para interessados</li></ul></div><div class="card"><span class="rot">Fase 2</span><h3>Fechar negócio</h3><ul><li>Montagem de orçamento</li><li>Aprovação e limites</li><li>Contrato, parcelas e links</li><li>Carteira dos vendedores</li></ul></div><div class="card"><span class="rot">Fase 3</span><h3>Operar o evento</h3><ul><li>Cadastro de parceiros</li><li>Tarefas por setor</li><li>Roteiro do dia</li><li>Avisos e confirmações</li></ul></div><div class="card"><span class="rot">Fase 4</span><h3>Crescer</h3><ul><li>Resultado por evento</li><li>Comissões</li><li>Avaliação e indicação</li><li>Relatório da direção</li></ul></div></div><p class="obs">Os níveis de acesso e o histórico entram já na fase 1. Prazo de cada fase é combinado depois que o desenho for aprovado.</p></div></section>
+<section class="verde"><div class="w"><span class="rot">Para começar</span><h2>O que a gente precisa definir com a Simone.</h2><p class="lead">Com estas respostas, o desenho vira sistema.</p><div class="cards "><div class="card"><h3>A casa</h3><ul><li>Quais espaços são vendidos, juntos ou separados</li><li>Quantos eventos cabem no mesmo dia</li><li>Tempo de montagem e desmontagem</li><li>Prazo da pré-reserva</li></ul></div><div class="card"><h3>O dinheiro</h3><ul><li>O que entra na locação e o que é à parte</li><li>Tabela por convidados, dia e temporada</li><li>Sinal, parcelas e regra de cancelamento</li><li>Limite de desconto de cada cargo</li></ul></div><div class="card"><h3>A equipe</h3><ul><li>Quem cuida de cada setor</li><li>Quem aprova o quê e quem substitui</li><li>Regra de comissão</li><li>Parceiros que já são da casa</li></ul></div></div></div></section>
+<section class="fim"><div class="w"><img class="ideo logo-mult" src="../crm/img/munami_ideograma.png" alt=""><h2>Vocês cuidam da festa.<br>O sistema cuida do resto.</h2><p class="lead" style="margin:22px auto 0">Próximo passo: a Simone marca o que fica, o que muda e o que falta.</p><a class="btn" href="https://wa.me/5511967342512?text=Ol%C3%A1%2C%20vi%20o%20sistema%20de%20eventos%20da%20Munami">Falar com a Kompila →</a></div></section>
+<footer><div class="w"><span>Feito pela Kompila · kompila.com.br</span><span>Nomes, datas e fichas são exemplos. Números da Maeda tirados do sistema em 16/12/2026.</span></div></footer>
+<script src="/js/anima.js" defer></script>
+</body>
+</html>
