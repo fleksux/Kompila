@@ -4,339 +4,405 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Casa Munami e Maeda · O que a Kompila e a Liz fazem por vocês</title>
+<title>Munami · Tudo o que a Liz e o sistema fazem pela casa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=boska@400,401,500,501,700,701&display=swap" rel="stylesheet">
 <style>
-:root{--carbono:#0A0B0E;--off:#E9EBEE;--papel:#F2F3EF;--verde:#2FD67B;--verde-e:#12803F;--ambar:#FFB224;--cinza:#5b6170;--linha:#dfe2dc}
+:root{--creme:#f5f2ed;--creme2:#eeeae3;--areia:#eae0d1;--areia2:#d4c1ac;--musgo:#3b4a31;--musgo2:#4a4f37;--salvia:#8d9575;--terra:#ae6c4c;--terra2:#744e36;--tinta:#1d1916;--cinza:#9e9990;--texto2:#5e574f}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--papel);color:var(--carbono);line-height:1.6;font-size:17px}
-.mono{font-family:"JetBrains Mono",monospace}
-.w{max-width:1200px;margin:0 auto;padding:0 24px}
-section{padding:96px 0}
-h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.02em}
-h2{font-size:clamp(32px,4.6vw,56px);font-weight:800;max-width:900px}
-h3{font-size:21px;font-weight:700}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--creme);color:var(--tinta);line-height:1.65;font-size:17px}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+section{padding:100px 0}
+h1,h2,h3{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(44px,6.6vw,84px)}
+h2{font-size:clamp(34px,4.6vw,58px);max-width:880px}
+h3{font-size:25px}
 p{margin:0}
-.rot{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--verde-e);margin-bottom:18px;display:block}
-.esc .rot{color:var(--verde)}
-.lead{font-size:20px;color:var(--cinza);max-width:760px;margin-top:20px}
-.esc{background:var(--carbono);color:var(--off)}
-.esc .lead{color:#a9afba}
+.rot{display:block;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra);margin-bottom:18px}
+.lead{font-size:19px;color:var(--texto2);max-width:740px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:12px;margin-top:34px;padding:15px 26px;border:1.5px solid var(--tinta);color:var(--tinta);text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;transition:background .25s,color .25s}
+.btn:hover{background:var(--tinta);color:var(--creme)}
+.btn.cl{border-color:var(--creme);color:var(--creme)}
+.btn.cl:hover{background:var(--creme);color:var(--musgo)}
+.alt{background:var(--creme2)}
+.verde{background:var(--musgo);color:var(--creme)}
+.verde .lead{color:#d9d6c8}
+.verde .rot{color:var(--areia2)}
+.prova{display:inline-block;margin-top:18px;font-size:14.5px;background:var(--areia);color:var(--terra2);border-radius:10px;padding:9px 14px;font-weight:600}
+.verde .prova{background:#4a5a3f;color:var(--areia)}
+.logo-mult{mix-blend-mode:multiply}
 /* topo */
-.topo{min-height:92vh;display:flex;align-items:center;background:var(--carbono);color:var(--off);position:relative;overflow:hidden;padding:80px 0}
-.topo .g{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
-.topo h1{font-size:clamp(40px,6vw,76px);font-weight:800}
-.topo h1 em{font-style:normal;color:var(--verde)}
-.topo .lead{color:#a9afba}
-.marca{font-family:"JetBrains Mono",monospace;font-size:14px;color:#a9afba;margin-bottom:28px}
-.marca b{color:var(--verde);font-weight:600}
-.topo img{width:100%;max-width:420px;justify-self:center;filter:drop-shadow(0 30px 60px rgba(47,214,123,.18))}
-.desce{display:inline-flex;gap:10px;align-items:center;margin-top:36px;color:var(--verde);text-decoration:none;font-weight:600}
+.topo{padding:40px 0 100px}
+.topo nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0 56px}
+.topo nav img{height:58px}
+.topo nav span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto2);font-weight:700}
+.topo .g{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.topo h1 em{color:var(--musgo)}
+.topo .ideo{width:100%;max-width:460px;justify-self:center;animation:flutua 7s ease-in-out infinite, surge 1.6s ease-out both}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-.6deg)}}
+@keyframes surge{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.logo-mult{filter:contrast(1.5)}
+/* capítulos */
+.cap{padding:110px 0 30px;text-align:left;border-top:1px solid var(--areia2);background:var(--creme)}
+.cap h2{font-size:clamp(52px,8vw,110px);color:var(--musgo)}
+.cap .lead{margin-top:14px}
+/* dia */
+.dia{background:var(--creme);padding-top:40px}
+.linha{list-style:none;padding:0;margin:56px 0 0;position:relative}
+.linha:before{content:"";position:absolute;left:92px;top:10px;bottom:10px;width:1px;background:var(--areia2)}
+.linha li{display:grid;grid-template-columns:92px 1fr;gap:40px;padding:0 0 46px;position:relative}
+.linha li:last-child{padding-bottom:0}
+.linha li:after{content:"";position:absolute;left:87px;top:12px;width:11px;height:11px;border-radius:11px 11px 0 0;background:var(--terra)}
+.linha .h{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:30px;color:var(--musgo);line-height:1;text-align:right;padding-right:26px}
+.linha h3{font-size:clamp(24px,2.6vw,32px)}
+.linha p{color:var(--texto2);margin-top:8px;max-width:620px}
+.linha li:last-child h3{color:var(--musgo)}
 /* números */
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
-.num{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:26px 22px}
-.num .n{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:clamp(28px,3vw,40px);line-height:1;color:var(--carbono);white-space:nowrap}
-.num .n i{font-style:normal;color:var(--verde-e)}
-.num .l{margin-top:12px;font-size:15px;color:var(--cinza)}
-.num.grande{grid-column:span 2;background:var(--carbono);color:var(--off);border:0}
-.num.grande .n{color:var(--off);font-size:clamp(36px,4.4vw,58px)}
-.num.grande .n i{color:var(--verde)}
-.num.grande .l{color:#a9afba;font-size:16px}
-.fonte{font-size:13px;color:var(--cinza);margin-top:22px;max-width:900px}
-.esc .fonte{color:#7d8492}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+.num{background:var(--creme);border:1px solid var(--areia2);border-radius:20px;padding:26px 22px}
+.num .n{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(34px,3.6vw,48px);line-height:1;color:var(--musgo);white-space:nowrap}
+.num .l{margin-top:12px;font-size:15px;color:var(--texto2)}
+.num.d{grid-column:span 2;background:var(--musgo);border:0}
+.num.d .n{color:var(--creme);font-size:clamp(40px,4.6vw,62px)}
+.num.d .l{color:#d9d6c8;font-size:16px}
+.fonte{font-size:13px;color:var(--cinza);margin-top:20px;max-width:880px}
 /* conversa */
-.conv{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:48px}
-.zap{background:#0f1a14;border-radius:28px;padding:22px 18px;max-width:440px;width:100%;border:1px solid #1f2a24}
-.zap .cab{font-size:13px;color:#8fa79a;padding:0 6px 12px;border-bottom:1px solid #1f2a24;margin-bottom:14px;font-family:"JetBrains Mono",monospace}
-.b{max-width:86%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.45;margin:8px 0;white-space:pre-line}
-.b.c{background:#26332c;color:#e7efe9;margin-right:auto;border-top-left-radius:4px}
-.b.l{background:#1d5e3b;color:#eafff1;margin-left:auto;border-top-right-radius:4px}
-.b.s{background:#3a2f12;color:#ffe7b0;margin-left:auto;border-top-right-radius:4px}
-.b small{display:block;font-size:11px;opacity:.7;margin-top:4px;font-family:"JetBrains Mono",monospace}
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:48px}
+.zap{background:#e9e3d6;border-radius:28px;padding:22px 18px;max-width:440px;width:100%;border:1px solid var(--areia2)}
+.zap .cab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto2);padding:0 6px 12px;border-bottom:1px solid var(--areia2);margin-bottom:12px;font-weight:700}
+.b{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45;margin:8px 0;white-space:pre-line}
+.b.c{background:#fff;margin-right:auto;border-top-left-radius:4px}
+.b.l{background:var(--musgo);color:var(--creme);margin-left:auto;border-top-right-radius:4px}
+.b.s{background:var(--terra);color:#fff;margin-left:auto;border-top-right-radius:4px}
+.b small{display:block;font-size:11px;opacity:.75;margin-top:4px}
 .passos{list-style:none;padding:0;margin:0}
-.passos li{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid #22262e}
+.passos li{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--areia2)}
 .passos li:last-child{border:0}
-.passos .k{font-family:"JetBrains Mono",monospace;color:var(--verde);font-size:15px;padding-top:2px}
-.passos b{display:block;color:#fff;margin-bottom:4px}
-.passos span{color:#a9afba;font-size:15.5px}
+.passos .k{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;color:var(--terra);font-size:24px;line-height:1}
+.passos b{display:block;margin-bottom:3px}
+.passos span{color:var(--texto2);font-size:15.5px}
 /* cartões */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.card{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:26px 24px}
-.card .ic{width:44px;height:44px;border-radius:12px;background:#e4f6ec;color:var(--verde-e);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:600;margin-bottom:16px}
-.card p{color:var(--cinza);margin-top:8px;font-size:15.5px}
-.card .ex{margin-top:14px;font-size:14px;background:var(--papel);border-radius:10px;padding:10px 12px;color:var(--carbono)}
-.esc .card{background:#12141a;border-color:#22262e}
-.esc .card p{color:#a9afba}
-.esc .card .ic{background:#13301f;color:var(--verde)}
-.esc .card .ex{background:#0a0b0e;color:var(--off)}
-.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.c2{grid-template-columns:1fr 1fr}
+.card{background:var(--creme);border:1px solid var(--areia2);border-radius:22px;padding:28px 26px}
+.alt .card{background:#fbfaf7}
+.card p{color:var(--texto2);margin-top:10px;font-size:15.5px}
+.card .ex{margin-top:16px;font-size:14.5px;background:var(--creme2);border-left:3px solid var(--terra);border-radius:8px;padding:11px 14px;color:var(--tinta)}
+.verde .card{background:#435339;border-color:#56664a}
+.verde .card p{color:#d9d6c8}
+.verde .card .ex{background:#344229;color:var(--creme)}
 /* voz */
-.voz{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;margin-top:48px}
-.audio{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px 20px;margin-bottom:14px}
-.audio .q{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--cinza);margin-bottom:6px}
-.audio .t{font-size:17px;font-weight:600}
-.audio .r{margin-top:10px;font-size:15px;color:var(--verde-e)}
-.onda{display:flex;gap:3px;align-items:center;height:22px;margin:6px 0 8px}
-.onda i{display:block;width:3px;border-radius:2px;background:var(--verde-e);animation:o 1.2s ease-in-out infinite}
-@keyframes o{0%,100%{height:6px}50%{height:22px}}
-@media (prefers-reduced-motion:reduce){.onda i{animation:none;height:12px}}
-/* aprende */
-.trilha{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;position:relative}
-.trilha:before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:linear-gradient(90deg,var(--verde-e),var(--verde))}
-.et{position:relative;padding:0 18px 0 0}
-.et .p{width:46px;height:46px;border-radius:50%;background:var(--papel);border:2px solid var(--verde-e);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--verde-e);position:relative;z-index:1}
-.et h3{margin-top:18px;font-size:19px}
-.et p{color:var(--cinza);font-size:15.5px;margin-top:8px}
+.cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:44px}
+.cmd{background:#435339;border:1px solid #56664a;border-radius:18px;padding:18px 20px}
+.cmd .q{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--areia2);font-weight:700;display:flex;gap:10px;align-items:center}
+.cmd .t{font-family:Boska,Georgia,serif;font-style:italic;font-size:21px;margin-top:6px;color:#fff}
+.cmd .r{margin-top:8px;font-size:15px;color:#d9d6c8}
+.onda{display:inline-flex;gap:2px;align-items:center;height:14px}
+.onda i{display:block;width:2px;border-radius:2px;background:var(--areia2);animation:o 1.2s ease-in-out infinite}
+@keyframes o{0%,100%{height:4px}50%{height:14px}}
+/* equipes */
+.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.eqc{border-radius:22px;padding:26px;background:#fbfaf7;border:1px solid var(--areia2);display:flex;flex-direction:column}
+.eqc .tag{align-self:flex-start;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--musgo);color:var(--creme)}
+.eqc.dec .tag{background:var(--terra)}
+.eqc.pro .tag{background:var(--musgo2)}
+.eqc h3{margin-top:16px}
+.eqc p{color:var(--texto2);font-size:15.5px;margin-top:8px}
+.resumo{margin-top:18px;background:var(--creme2);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
+.resumo b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.cli{margin-top:12px;font-size:14px;color:var(--musgo);font-weight:600}
+/* proposta */
+.prop{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:48px}
+.folha{background:#fbfaf7;border-radius:6px;box-shadow:0 30px 70px rgba(59,74,49,.18);padding:34px 34px 30px;max-width:460px;width:100%;justify-self:center;border-top:6px solid var(--musgo);position:relative}
+.folha img{height:34px}
+.folha .tt{font-family:Boska,Georgia,serif;font-style:italic;font-weight:700;font-size:30px;margin-top:18px;line-height:1.1}
+.folha .meta{font-size:13px;color:var(--texto2);margin-top:6px}
+.folha .ln{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid var(--areia)}
+.folha .ln span:last-child{white-space:nowrap;color:var(--texto2)}
+.folha .tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding-top:14px}
+.folha .pg{margin-top:18px;display:block;text-align:center;background:var(--musgo);color:var(--creme);border-radius:999px;padding:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.folha .ok{position:absolute;top:-16px;right:-14px;background:var(--terra);color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(174,108,76,.35)}
+.folha .exm{font-size:11px;color:var(--cinza);margin-top:12px;text-align:center}
 /* contas */
 .contas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.conta{border-radius:18px;padding:24px;background:#12141a;border:1px solid #22262e}
-.conta .t{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--verde);text-transform:uppercase;letter-spacing:.06em}
-.conta .v{font-size:22px;font-weight:700;color:#fff;margin:10px 0 6px}
-.conta p{color:#a9afba;font-size:15px}
-/* linha do tempo */
-.tempo{margin-top:48px;border-left:2px solid var(--verde-e);padding-left:28px}
-.tempo .i{position:relative;padding:0 0 28px}
-.tempo .i:before{content:"";position:absolute;left:-36px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--verde-e);box-shadow:0 0 0 5px #dcefe3}
-.tempo .d{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--verde-e)}
-.tempo b{display:block;font-size:18px;margin-top:2px}
-.tempo span{color:var(--cinza);font-size:15.5px}
 /* munami */
-.mun{background:linear-gradient(180deg,#0A0B0E,#10261a);color:var(--off)}
-.lista{list-style:none;padding:0;margin:28px 0 0}
-.lista li{padding:12px 0 12px 30px;position:relative;border-bottom:1px solid #22302a;color:#cfd6d1}
-.lista li:before{content:"[ ]";position:absolute;left:0;color:var(--verde);font-family:"JetBrains Mono",monospace;font-size:13px;top:14px}
+.lista{list-style:none;padding:0;margin:22px 0 0}
+.lista li{padding:13px 0 13px 28px;position:relative;border-bottom:1px solid #56664a;color:#e4e0d4}
+.lista li:before{content:"";position:absolute;left:0;top:22px;width:12px;height:12px;border-radius:12px 12px 0 0;border:1.5px solid var(--areia2);border-bottom:0}
 .lista li b{color:#fff}
-.fim{text-align:center;padding:110px 0}
+.fim{text-align:center;padding:120px 0 100px}
 .fim h2{margin:0 auto}
-.fim .lead{margin:20px auto 0}
-footer{padding:28px 0 40px;font-size:13px;color:var(--cinza);border-top:1px solid var(--linha)}
+.fim .ideo{width:180px;margin:0 auto 30px;display:block}
+footer{padding:26px 0 40px;font-size:12.5px;color:var(--cinza);border-top:1px solid var(--areia2)}
 footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.onda i{animation:none;height:9px}.topo .ideo{animation:none}}
 @media(max-width:900px){
  section{padding:72px 0}
- .topo .g,.conv,.voz,.duas{grid-template-columns:1fr}
- .topo img{max-width:260px}
+ .topo{padding-bottom:72px}
+ .topo nav{padding-bottom:36px}
+ .topo nav img{height:44px}
+ .linha:before{left:58px}
+ .linha li{grid-template-columns:58px 1fr;gap:22px;padding-bottom:36px}
+ .linha li:after{left:53px}
+ .linha .h{font-size:20px;padding-right:16px}
+ .topo nav span{display:none}
+ .topo .g,.conv,.prop{grid-template-columns:1fr;gap:40px}
+ .topo .ideo{max-width:280px}
  .nums{grid-template-columns:1fr 1fr}
- .num.grande{grid-column:span 2}
- .cards,.contas{grid-template-columns:1fr}
- .trilha{grid-template-columns:1fr;gap:28px}
- .trilha:before{display:none}
+ .num.d{grid-column:span 2}
+ .cards,.c2,.eq,.contas,.cmds{grid-template-columns:1fr}
+ .folha{padding:28px 22px}
 }
 </style>
 </head>
 <body>
 
 <header class="topo">
- <div class="w g">
-  <div>
-   <div class="marca"><b>[ kompila ]</b> para Simone Maeda · Maeda Gastronomia e Casa Munami</div>
-   <h1>Às 23h, uma cliente pede a ceia de Natal. <em>Alguém responde.</em></h1>
-   <p class="lead">Esta página mostra, com os números da própria Maeda, tudo o que a Kompila e a Liz fazem: atender no WhatsApp a qualquer hora, fechar pedido, cobrar, avisar a equipe, colocar a Maeda no Google e nas IAs, e medir de onde veio cada cliente. É o que a Casa Munami pode ter desde o primeiro dia.</p>
-   <a class="desce" href="#numeros">Ver os números ↓</a>
+ <div class="w">
+  <nav><img src="img/munami_logo_bold.png" alt="Munami"><span>Gastronomia, paisagismo e hospitalidade</span></nav>
+  <div class="g">
+   <div>
+    <span class="rot">Para Simone Maeda</span>
+    <h1>A noiva escreve às 23h. <em>A Munami responde antes de ela dormir.</em></h1>
+    <p class="lead">Da captação de clientes ao atendimento e aos processos automatizados, com a nossa IA, a Liz. A casa recebe. A Liz cuida do resto.</p>
+    <a class="btn" href="#dia">Veja um dia na Munami →</a>
+   </div>
+   <img class="ideo logo-mult" src="img/munami_ideograma.png" alt="">
   </div>
-  <img src="/img/liz_09_mostrando_celular.webp" alt="A Liz, assistente da Kompila, mostrando um celular">
  </div>
 </header>
 
-<section id="numeros">
+<section class="dia" id="dia">
  <div class="w">
-  <span class="rot">01 · O que já aconteceu na Maeda</span>
-  <h2>Os números de 20 de outubro até hoje.</h2>
-  <p class="lead">Tudo tirado do sistema, sem estimativa. Cada número diz de quando a quando.</p>
-  <div class="nums">
-   <div class="num grande"><div class="n"><i>[</i> R$ 192.333 <i>]</i></div><div class="l">em 126 pedidos com pagamento recebido, de 04/11 a 16/12</div></div>
-   <div class="num grande"><div class="n"><i>[</i> R$ 112.588 <i>]</i></div><div class="l">em 81 pedidos fechados pela Liz no WhatsApp, de 30/11 a 16/12</div></div>
-   <div class="num"><div class="n">2.444</div><div class="l">pessoas atendidas no WhatsApp da Maeda (20/10 a 16/12)</div></div>
-   <div class="num"><div class="n">44.888</div><div class="l">mensagens trocadas com clientes no mesmo período</div></div>
-   <div class="num"><div class="n">10.301</div><div class="l">respostas da Liz antes das 9h, depois das 18h ou no domingo</div></div>
-   <div class="num"><div class="n">37 s</div><div class="l">metade das respostas sai em até 37 segundos (6.221 mensagens, 30/11 a 11/12)</div></div>
-   <div class="num"><div class="n">90</div><div class="l">pedidos de Natal pagos, R$ 137.248, para 24 e 25/12</div></div>
-   <div class="num"><div class="n">39</div><div class="l">pedidos feitos sozinhos pelo cardápio online, R$ 62.617</div></div>
-   <div class="num"><div class="n">65</div><div class="l">links de pagamento no cartão gerados pela Liz</div></div>
-   <div class="num"><div class="n">249</div><div class="l">respostas da Simone que a Liz transformou em mensagem para a cliente</div></div>
-  </div>
-  <p class="fonte">Fonte: banco de dados do sistema da Kompila, consultado em 16/12/2026. Pedido com pagamento = pedido não cancelado com sinal ou valor integral recebido. Dos 81 pedidos da Liz, 61 (R$ 88.201) foram de 30/11 a 11/12, com ela respondendo sozinha; os outros 20 foram de 12/12 em diante, com o atendimento acompanhado pela Kompila. Valores somam o total dos pedidos.</p>
+  <span class="rot">Um dia na Munami, com a Liz</span>
+  <h2>Do primeiro café ao último recado da noite.</h2>
+  <ol class="linha">
+   <li><span class="h">7h</span><div><h3>A Simone acorda com a noite resolvida.</h3><p>Chega o resumo: quem escreveu, o que pediu, o que já pagou.</p></div></li>
+   <li><span class="h">10h</span><div><h3>Cozinha e decoração recebem o que é delas.</h3><p>Buffet para a cozinha, arco de flores para a decoração. Cada um com o resumo pronto no celular.</p></div></li>
+   <li><span class="h">14h</span><div><h3>A proposta do casamento de maio está pronta.</h3><p>Com a cara da Munami e os valores da casa. A Simone aprova com um toque.</p></div></li>
+   <li><span class="h">17h30</span><div><h3>Do carro, um áudio: "cobra o sinal da Mariana".</h3><p>A Liz confirma, e o link de pagamento vai para a noiva.</p></div></li>
+   <li><span class="h">23h</span><div><h3>Uma noiva pergunta se o jardim está livre em maio.</h3><p>A Liz responde em segundos, com o carinho de quem conhece a casa.</p></div></li>
+  </ol>
  </div>
 </section>
 
-<section class="esc">
+<section class="alt" id="maeda">
  <div class="w">
-  <span class="rot">02 · Atendimento 24 horas</span>
-  <h2>A Liz responde no WhatsApp da Maeda como a Simone responderia.</h2>
-  <p class="lead">Ela não é um menu de opções. Ela lê o que a cliente escreveu, entende o pedido, faz a conta certa e fecha. Veja uma conversa de hoje, com o nome trocado.</p>
+  <span class="rot">A prova · Maeda Gastronomia</span>
+  <h2>Na Maeda, a Liz já atende, fecha e cobra.</h2>
+  <p class="lead">Tudo o que vai para a Munami já trabalha na Maeda desde outubro.</p>
+  <div class="nums">
+   <div class="num d"><div class="n">R$ 192.333</div><div class="l">em 126 pedidos com pagamento recebido, de 04/11 a 16/12</div></div>
+   <div class="num d"><div class="n">R$ 112.588</div><div class="l">em 81 pedidos fechados pela Liz no WhatsApp, de 30/11 a 16/12</div></div>
+   <div class="num"><div class="n">2.444</div><div class="l">pessoas atendidas no WhatsApp, de 20/10 a 16/12</div></div>
+   <div class="num"><div class="n">10.301</div><div class="l">respostas da Liz antes das 9h, depois das 18h ou no domingo</div></div>
+   <div class="num"><div class="n">37 s</div><div class="l">metade das respostas sai em até 37 segundos</div></div>
+   <div class="num"><div class="n">90</div><div class="l">ceias de Natal pagas, somando R$ 137.248</div></div>
+  </div>
+  <p class="fonte">Fonte: sistema da Kompila, consultado em 16/12/2026. Pedido com pagamento = pedido não cancelado com sinal ou valor integral recebido. Tempo de resposta medido em 6.221 mensagens de 30/11 a 11/12. Valores somam o total dos pedidos.</p>
+ </div>
+</section>
+
+<section class="cap"><div class="w"><span class="rot">Capítulo 1</span><h2>Captação</h2><p class="lead">Quem procura uma casa para celebrar encontra a Munami.</p></div></section>
+
+<section>
+ <div class="w">
+  <span class="rot">01 · Google e IAs</span>
+  <h2>No Google e nas respostas das IAs.</h2>
+  <div class="cards c2">
+   <div class="card"><h3>SEO · aparecer no Google</h3><p>A gente arruma o site para o Google entender o que a Munami oferece e onde fica: título e descrição de cada página, endereço e horário no formato que o Google lê, Search Console e Google Analytics ligados.</p><div class="ex">Quem procura "espaço para casamento" na região tem mais chance de achar a Munami.</div></div>
+   <div class="card"><h3>GEO · aparecer quando alguém pergunta para uma IA</h3><p>O mesmo cuidado para ChatGPT, Claude e Perplexity: o site deixa os robôs delas lerem tudo e tem uma apresentação feita para elas.</p><div class="ex">Quem pergunta para a IA "onde fazer um casamento no jardim em São Paulo" pode ouvir "Munami".</div></div>
+  </div>
+  <span class="prova">Na Maeda, o site já foi refeito assim em novembro, com SEO, GEO, Search Console e Analytics.</span>
+ </div>
+</section>
+
+<section class="verde">
+ <div class="w">
+  <span class="rot">02 · Anúncios</span>
+  <h2>Anúncio no Instagram e no Google, montado e acompanhado pela gente.</h2>
+  <div class="cards">
+   <div class="card"><h3>Meta e Google</h3><p>A gente cria, sobe e acompanha as campanhas da Munami, com a verba combinada e olhando o resultado toda semana.</p></div>
+   <div class="card"><h3>Retorno de quem virou cliente</h3><p>Quem chega pelo anúncio e fecha é informado de volta para a Meta e para o Google, que aprendem a mostrar o anúncio para gente parecida.</p></div>
+   <div class="card"><h3>De onde veio cada cliente</h3><p>Instagram, anúncio, Google, IA, indicação. Cada pedido diz a origem, e a verba vai para onde dá resultado.</p></div>
+  </div>
+  <span class="prova">Na Maeda, o pixel da Meta, o retorno de clientes para a Meta e a origem de cada pedido já estão ligados.</span>
+ </div>
+</section>
+
+<section class="alt">
+ <div class="w">
+  <span class="rot">03 · Site que converte</span>
+  <h2>A cliente escolhe sozinha, a qualquer hora.</h2>
+  <div class="cards">
+   <div class="card"><h3>Site da Munami</h3><p>Feito no nosso código, rápido, com a identidade da casa, os espaços, os eventos e um caminho direto para falar com a Liz.</p></div>
+   <div class="card"><h3>Cardápio e pacotes online</h3><p>A cliente monta o pedido ou o pacote, vê o total e manda. Cai no sistema com número. Na Maeda, 39 pedidos pagos vieram assim.</p></div>
+   <div class="card"><h3>Valor certo por data</h3><p>Data especial com outro valor? O site e a Liz mostram o valor do dia sozinhos. Na Maeda, isso roda no Natal e no Ano Novo.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="cap"><div class="w"><span class="rot">Capítulo 2</span><h2>Atendimento</h2><p class="lead">Quem escreve é atendido em segundos, no tom da casa.</p></div></section>
+
+<section>
+ <div class="w">
+  <span class="rot">04 · Liz 24 horas</span>
+  <h2>A Liz responde como a Simone responderia.</h2>
+  <p class="lead">Ela não é um menu de opções. Lê o que a cliente escreveu, entende, faz a conta e fecha. Uma conversa real da Maeda, de hoje, com o nome trocado:</p>
   <div class="conv">
    <div class="zap">
-    <div class="cab">WhatsApp da Maeda · 16/12, 16h44</div>
+    <div class="cab">WhatsApp da Maeda · 16/12</div>
     <div class="b c">Quero a ceia de Natal para 4 a 8 pessoas. Total é 5 pessoas.</div>
     <div class="b l">Olá! Tudo bem? 🌷 Para 5 pessoas, o ideal é o nosso Pacote 2 (4 a 6 pessoas): entradas, pernil desossado marinado, conchiglione com molho de tomates frescos e merengue de morango.
 Para 24 ou 25/12, fechando até 20/12: R$ 1.414,00<small>Liz · 1 minuto depois</small></div>
     <div class="b c">Mas se eu não quiser a sobremesa diminui o valor?</div>
-    <div class="b l">Diminui sim! 🌷 O Pacote 2 sem a sobremesa fica R$ 1.122,00 para 24 ou 25/12.<small>Liz · conta feita pelo cardápio</small></div>
-    <div class="b c">Quantos pratos são?</div>
-    <div class="b l">Sem a sobremesa, vem com 6 itens: 3 entradas, o pernil de 1,2 kg com as guarnições e os acompanhamentos.<small>Liz</small></div>
+    <div class="b l">Diminui sim! 🌷 Sem a sobremesa fica R$ 1.122,00 para 24 ou 25/12.<small>Liz · conta feita pelo cardápio</small></div>
    </div>
    <ul class="passos">
-    <li><span class="k">01</span><div><b>Entende o pedido de verdade</b><span>"Total é 5 pessoas" vira o pacote certo, não uma lista de opções para a cliente se virar.</span></div></li>
-    <li><span class="k">02</span><div><b>Faz a conta sozinha</b><span>Tirou a sobremesa, ela recalcula com o valor do dia. Preço nunca é chute: vem do cardápio e da regra da Simone.</span></div></li>
-    <li><span class="k">03</span><div><b>Fala do jeito da casa</b><span>Mensagem curta, carinhosa, com 🌷. Ela aprendeu lendo as conversas reais da Simone.</span></div></li>
-    <li><span class="k">04</span><div><b>Fecha e cobra</b><span>Pede nome completo, dia, retirada ou entrega, calcula o frete, manda o resumo e o Pix ou o link do cartão.</span></div></li>
-    <li><span class="k">05</span><div><b>Avisa a Simone</b><span>Pedido fechado vai para ela no mesmo formato do grupo da produção, só com o que importa.</span></div></li>
+    <li><span class="k">1</span><div><b>Entende o pedido</b><span>"Somos 5" vira a sugestão certa, não uma lista para a cliente se virar.</span></div></li>
+    <li><span class="k">2</span><div><b>Faz a conta sozinha</b><span>Tirou um item, ela recalcula. Valor nunca é chute: vem da tabela da casa.</span></div></li>
+    <li><span class="k">3</span><div><b>Fala do jeito da casa</b><span>Mensagem curta, carinhosa. Na Munami, ela aprende o tom da Munami.</span></div></li>
+    <li><span class="k">4</span><div><b>Fecha e cobra</b><span>Nome, data, quantas pessoas, local, resumo, sinal por Pix ou cartão.</span></div></li>
+    <li><span class="k">5</span><div><b>Avisa quem precisa saber</b><span>O pedido fechado chega pronto para a equipe, só com o que importa.</span></div></li>
    </ul>
   </div>
  </div>
 </section>
 
+<section class="verde">
+ <div class="w">
+  <span class="rot">05 · A Liz aprende com a Simone</span>
+  <h2>Ela começa com o jeito da casa e melhora a cada correção.</h2>
+  <div class="cards">
+   <div class="card"><h3>Lê as conversas reais</h3><p>Na Maeda, ela leu 229 conversas da Simone, cerca de 4.600 mensagens, e copiou o tom e as respostas que a casa já dá. Na Munami, faz o mesmo com as conversas da Munami.</p></div>
+   <div class="card"><h3>Correção vira regra</h3><p>A Simone corrige uma vez e aquilo vale para sempre.</p><div class="ex">Simone: "o peso é do prato todo". Desde então, a Liz responde assim para todo mundo.</div></div>
+   <div class="card"><h3>Confere antes de mandar</h3><p>Uma segunda leitura revisa preço, data e promessa antes de sair. Na Maeda, foram 1.327 conferências. Valor nunca sai da cabeça da IA, sai da tabela.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="cap"><div class="w"><span class="rot">Capítulo 3</span><h2>Processos automatizados</h2><p class="lead">O que vem depois do sim acontece sozinho.</p></div></section>
+
 <section>
  <div class="w">
-  <span class="rot">03 · A Simone no comando, pelo celular</span>
-  <h2>A Simone manda um áudio. A Liz faz.</h2>
-  <p class="lead">Não precisa abrir sistema nem digitar. A Simone fala no WhatsApp da Maeda, a Liz transcreve o áudio, entende a ordem, confirma com ela e executa.</p>
-  <div class="voz">
+  <span class="rot">06 · Propostas automáticas</span>
+  <h2>A proposta sai da conversa, pronta para a Simone aprovar.</h2>
+  <div class="prop">
    <div>
-    <div class="audio"><div class="q">Áudio da Simone</div><div class="onda"><i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:.9s"></i><i style="animation-delay:1s"></i></div><div class="t">"Cobra a Mariana 674,88, pedido de Natal."</div><div class="r">Liz: "Vou mandar para a Mariana o link de R$ 674,88. Confirma?" → "Sim" → link do Mercado Pago enviado à cliente.</div></div>
-    <div class="audio"><div class="q">Mensagem da Simone</div><div class="t">"Frete Mariana 35."</div><div class="r">Liz pega o pedido que já estava anotado, soma o frete e manda o link certo.</div></div>
-    <div class="audio"><div class="q">Resposta da Simone a uma dúvida</div><div class="t">"O molho vai num potinho separado, dentro da bandeja."</div><div class="r">Liz transforma em resposta para a cliente que estava esperando: "O molho vai num potinho separado, dentro da bandeja, aí é só aquecer junto 😊".</div></div>
+    <p class="lead" style="margin-top:0">A Liz junta o que a cliente contou (tipo de evento, data, convidados, cardápio, decoração), monta a proposta com a cara da Munami, calcula pela tabela da casa e põe o link do sinal. Antes de ir para a cliente, a Simone recebe e aprova com um toque.</p>
+    <ul class="passos" style="margin-top:24px">
+     <li><span class="k">1</span><div><b>Conversa</b><span>A cliente conta o que quer, do jeito dela.</span></div></li>
+     <li><span class="k">2</span><div><b>Proposta montada</b><span>Identidade da Munami, itens, valores pela tabela de convidados.</span></div></li>
+     <li><span class="k">3</span><div><b>Simone aprova</b><span>Um toque no celular, ou um áudio pedindo ajuste.</span></div></li>
+     <li><span class="k">4</span><div><b>Cliente recebe e paga</b><span>Proposta e link do sinal no WhatsApp.</span></div></li>
+    </ul>
+    <span class="prova">Na Maeda, já existem a proposta de evento em PDF, a tabela de valor por número de convidados e o link de cartão. A Munami ganha tudo isso junto, numa proposta só.</span>
    </div>
-   <div class="cards" style="grid-template-columns:1fr 1fr;margin-top:0">
-    <div class="card"><div class="ic">!</div><h3>"Precisa de você"</h3><p>Quando a cliente pede algo fora da regra (desconto, evento grande, pedido para hoje), a Liz não inventa. Manda o aviso para a Simone e espera.</p></div>
-    <div class="card"><div class="ic">⏱</div><h3>Ninguém fica esquecido</h3><p>Entrou cliente nova, a Simone recebe "Entrou lead". Cliente esperando sem resposta, chega um lembrete com quanto tempo ela está esperando.</p></div>
-    <div class="card"><div class="ic">✓</div><h3>Tudo em um lugar</h3><p>Cada pedido tem número, itens, data, endereço, quanto foi pago e quanto falta. A Simone vê no celular, pelo sistema da Kompila.</p></div>
-    <div class="card"><div class="ic">≡</div><h3>Pede uma lista, recebe</h3><p>"Me passa todos os pedidos de Natal com número e nome." Hoje a Simone pediu e recebeu os 89 em minutos, com os que ainda não pagaram separados.</p></div>
+   <div class="folha">
+    <span class="ok">Aguardando a Simone</span>
+    <img src="img/munami_logo_bold.png" alt="Munami">
+    <div class="tt">Proposta para o casamento de Ana e Pedro</div>
+    <div class="meta">09 de maio · 120 convidados · cerimônia e festa no espaço</div>
+    <div style="margin-top:18px">
+     <div class="ln"><span>Espaço para cerimônia e festa</span><span>tabela da casa</span></div>
+     <div class="ln"><span>Cardápio: entradas, ilha, prato principal e doces</span><span>por convidado</span></div>
+     <div class="ln"><span>Decoração: arco de flores, mesas e paisagismo</span><span>pacote</span></div>
+     <div class="ln"><span>Equipe de serviço e louça</span><span>incluso</span></div>
+    </div>
+    <div class="tot"><span>Total</span><span>pela tabela da casa</span></div>
+    <span class="pg">Pagar o sinal →</span>
+    <div class="exm">Exemplo ilustrativo, sem valores reais.</div>
    </div>
   </div>
  </div>
 </section>
 
-<section class="esc">
+<section class="alt">
  <div class="w">
-  <span class="rot">04 · Como a Liz aprende</span>
-  <h2>Ela aprendeu com a Simone. E continua aprendendo.</h2>
-  <p class="lead">A Liz não veio pronta de fábrica. Ela foi montada em cima do jeito da Maeda atender.</p>
+  <span class="rot">07 · Pagamento</span>
+  <h2>Pix ou cartão, direto na conta da casa.</h2>
   <div class="cards">
-   <div class="card"><div class="ic">229</div><h3>Leu as conversas reais</h3><p>229 conversas da Simone, cerca de 4.600 mensagens de 45 dias, lidas por inteiro. Dali saiu o tom, as frases e as respostas que a casa já dá.</p><div class="ex">"Esse 1,2 kg é só do peru?" → "O peso é do prato todo, a carne com os acompanhamentos."</div></div>
-   <div class="card"><div class="ic">↻</div><h3>Correção vira regra</h3><p>Cada vez que a Simone corrige ou ensina algo, aquilo entra para sempre. Não fica dependendo de alguém lembrar.</p><div class="ex">Simone: "No Natal, nada fora do padrão." Desde então, a Liz troca prato, mas não muda receita.</div></div>
-   <div class="card"><div class="ic">2x</div><h3>Revisa antes de mandar</h3><p>Uma segunda leitura confere a resposta antes de sair: preço, peso, data, promessa. Foram 1.327 conferências registradas.</p><div class="ex">Valor, frete e sinal nunca saem da cabeça da IA: saem da conta no sistema.</div></div>
+   <div class="card"><h3>Pix conferido</h3><p>A Liz pede o sinal ou o valor inteiro. Quando chega o comprovante, ela abre, confere valor, data e destino, e só então confirma.</p></div>
+   <div class="card"><h3>Link do cartão</h3><p>Link do Mercado Pago no nome da cliente, com o valor exato, parcelado se ela quiser. Na Maeda, 26 pedidos já foram pagos assim, R$ 32.036.</p></div>
+   <div class="card"><h3>Pago e falta</h3><p>Cada pedido mostra quanto entrou e quanto falta. Sinal é diferente de pago inteiro, e o sistema não confunde.</p></div>
   </div>
- </div>
-</section>
-
-<section class="esc" style="padding-top:0">
- <div class="w">
-  <span class="rot">05 · As contas que ela faz sozinha</span>
-  <h2>Frete, valor do Natal e horário, sem calculadora.</h2>
-  <div class="contas">
-   <div class="conta"><div class="t">Frete por distância</div><div class="v">Mede o km até o endereço</div><p>Dia de semana: R$ 35 até 5 km e R$ 3 por km a mais. Fim de semana: R$ 50 e R$ 5. Natal e Ano Novo: R$ 100 e R$ 10. Regra da Simone de 07/12.</p></div>
-   <div class="conta"><div class="t">Valor do Natal</div><div class="v">Sobe por leva de produção</div><p>Até 10/12, valor do cardápio. De 11 a 15/12, +20%. De 16 a 20/12, +30%. Depois, +40%. A Liz e o cardápio mostram o valor pronto, sem falar em porcentagem.</p></div>
-   <div class="conta"><div class="t">Horário certo</div><div class="v">Sabe o que vale em cada dia</div><p>Semana das 9h às 16h. Fim de semana, 24, 25 e 31/12 das 9h às 14h. Dia 23, dia normal. Ela propõe uma janela de uma hora e anota.</p></div>
-  </div>
+  <span class="prova">Hoje, na Maeda: o banco de uma cliente mostrou "suspeita de golpe" no Pix. A Liz explicou, mandou o CNPJ e ofereceu o cartão. A cliente pagou R$ 1.166,00 em menos de meia hora.</span>
  </div>
 </section>
 
 <section>
  <div class="w">
-  <span class="rot">06 · Pagamento</span>
-  <h2>Pix ou cartão, e a Liz confere.</h2>
-  <p class="lead">Ligada ao Mercado Pago da Maeda: o dinheiro cai direto na conta da Maeda, nunca passa pela Kompila.</p>
-  <div class="cards">
-   <div class="card"><div class="ic">Pix</div><h3>Pix com a chave da Maeda</h3><p>Ela pede o sinal de 50% ou o valor inteiro. Quando chega o comprovante, abre o arquivo, confere valor, data e destino, e só então confirma o pedido.</p></div>
-   <div class="card"><div class="ic">💳</div><h3>Link do cartão</h3><p>Gera o link do Mercado Pago no nome da cliente, com o valor exato, e manda no WhatsApp. Dá para parcelar. 26 pedidos pagos no cartão até hoje, R$ 32.036.</p></div>
-   <div class="card"><div class="ic">=</div><h3>Pago e falta, sempre certo</h3><p>Cada pedido mostra quanto entrou e quanto falta na retirada ou na entrega. Sinal é diferente de pago inteiro, e o sistema não confunde.</p></div>
-  </div>
-  <p class="fonte">Caso de hoje: o banco de uma cliente mostrou "suspeita de golpe" no Pix. A Liz explicou, mandou o CNPJ da Maeda e ofereceu o cartão. A cliente pediu o link e pagou R$ 1.166,00 em menos de meia hora.</p>
- </div>
-</section>
-
-<section style="padding-top:0">
- <div class="w">
-  <span class="rot">07 · Pedido e equipe</span>
-  <h2>Cada um sabe o que fazer, sem ler a conversa inteira.</h2>
-  <div class="duas">
-   <div class="card"><h3>Resumo no formato do grupo</h3><p>Pedido fechado chega para a Simone pronto para a produção: nome, número, data, entrega ou retirada, quem recebe, um item por linha, total, pago e falta. Os detalhes da negociação ficam fora.</p></div>
-   <div class="card"><h3>A equipe fala, a Liz respeita</h3><p>O sistema sabe quem é da equipe (Simone, Elaine, Alessandra). Quando alguém da casa entra na conversa, a Liz não atropela. E a resposta de quem é da equipe a uma dúvida também vira mensagem para a cliente.</p></div>
-   <div class="card"><h3>Volta em quem sumiu</h3><p>Cliente que pediu orçamento e não respondeu recebe uma mensagem curta no dia seguinte, no jeito da Simone ("Oiii, tudo bem?") e lembrando do que estava faltando.</p></div>
-   <div class="card"><h3>Desistiu, sai da lista</h3><p>Quem diz que não vai fechar é marcado como perdido e para de receber mensagem. Ninguém fica sendo cobrado à toa.</p></div>
+  <span class="rot">08 · Cada pedido para a equipe certa</span>
+  <h2>A Liz entende o pedido e chama quem cuida dele.</h2>
+  <p class="lead">Cozinha, decoração ou proposta: cada equipe recebe no celular um resumo pronto, com o que é, para quando, quantas pessoas e o contato. E a cliente fica sabendo que a pessoa certa já está cuidando.</p>
+  <div class="eq">
+   <div class="eqc"><span class="tag">Cozinha</span><h3>Comida, cardápio, buffet</h3><p>Vai para quem cuida da cozinha.</p>
+    <div class="resumo"><b>Resumo para a cozinha</b>Almoço de aniversário · sábado 14/03, 12h · 40 pessoas · buffet com 2 carnes e sobremesa · contato da cliente</div>
+    <div class="cli">Para a cliente: "Já passei para a nossa cozinha, eles vão te mandar as opções de cardápio 🌿"</div></div>
+   <div class="eqc dec"><span class="tag">Decoração</span><h3>Flores, paisagismo, montagem</h3><p>Vai para a equipe de decoração.</p>
+    <div class="resumo"><b>Resumo para a decoração</b>Arco de flores e mesas para cerimônia · 21/03, 16h · 80 convidados · tons claros e verdes · contato da cliente</div>
+    <div class="cli">Para a cliente: "A nossa equipe de decoração já está com o seu pedido e te chama ainda hoje 🌿"</div></div>
+   <div class="eqc pro"><span class="tag">Proposta</span><h3>Casamento e evento</h3><p>Vai para quem monta proposta, ou a Liz já monta sozinha.</p>
+    <div class="resumo"><b>Resumo para a proposta</b>Casamento · 09/05 · 120 convidados · cerimônia e festa no espaço · cardápio e decoração · contato dos noivos</div>
+    <div class="cli">Também dá para dividir por rodízio e avisar quem é a vez.</div></div>
   </div>
  </div>
 </section>
 
-<section class="esc">
+<section class="verde">
  <div class="w">
-  <span class="rot">08 · Site e cardápio</span>
-  <h2>A cliente monta o pedido sozinha, a qualquer hora.</h2>
-  <p class="lead">O site da Maeda foi refeito no código da Kompila e ganhou o cardápio online em maedagastronomia.com.br/cardapio.</p>
-  <div class="cards">
-   <div class="card"><div class="ic">🛒</div><h3>Pedido pelo site</h3><p>A cliente escolhe os pratos, troca item do pacote, vê o total e manda. O pedido cai no sistema com número e a Simone é avisada. 39 pedidos pagos vieram assim.</p></div>
-   <div class="card"><div class="ic">R$</div><h3>Valor do dia automático</h3><p>No Natal, o cardápio já mostra o valor da leva do dia. Para o Ano Novo, um link próprio mostra o valor certo daquela data.</p></div>
-   <div class="card"><div class="ic">⌕</div><h3>Busca que perdoa erro</h3><p>Procura no nome e na descrição, sem acento e com erro pequeno de digitação. Filtro por tipo, preço e número de pessoas.</p></div>
+  <span class="rot">09 · A Simone no comando, pela voz</span>
+  <h2>A Simone fala no celular. O sistema faz.</h2>
+  <p class="lead">Sem abrir tela, sem digitar. A Simone manda um áudio no WhatsApp da casa, a Liz entende, confirma com ela e executa.</p>
+  <div class="cmds">
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Cobrar</div><div class="t">"Cobra a Mariana 4.800, sinal do casamento."</div><div class="r">A Liz confirma e manda o link do cartão para a cliente.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Frete</div><div class="t">"Frete da Paula 120."</div><div class="r">Soma no pedido dela e manda o valor certo.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Responder cliente</div><div class="t">"Pode dizer que o arco de flores entra no pacote."</div><div class="r">Vira resposta caprichada para a cliente que estava esperando.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Lista do dia</div><div class="t">"Quais eventos temos sábado?"</div><div class="r">Chega a lista com número, nome, horário e o que falta pagar.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Quanto vendeu</div><div class="t">"Quanto a gente vendeu essa semana?"</div><div class="r">Total vendido, quanto entrou e quanto ainda vai entrar.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Mudar preço ou prato</div><div class="t">"O brunch passa a 180 por pessoa."</div><div class="r">A tabela muda e a Liz já passa o valor novo.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Marcar pago</div><div class="t">"A Fernanda pagou o restante."</div><div class="r">O pedido fica quitado e a equipe vê na hora.</div></div>
+   <div class="cmd"><div class="q"><span class="onda"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span>Quem está esperando</div><div class="t">"Tem alguém esperando resposta?"</div><div class="r">Quem é, há quanto tempo e o que pediu.</div></div>
   </div>
+  <span class="prova">Na Maeda, a Simone já cobra, lança frete e responde cliente por áudio. Hoje ela pediu a lista de todos os pedidos de Natal e recebeu os 89 em minutos.</span>
  </div>
 </section>
 
 <section>
  <div class="w">
-  <span class="rot">09 · Ser encontrada</span>
-  <h2>No Google, no ChatGPT e nas outras IAs.</h2>
-  <div class="duas">
-   <div class="card"><h3>SEO: aparecer no Google</h3><p>SEO é arrumar o site para o Google entender o que a Maeda vende e onde fica. Cada página tem título e descrição próprios, o endereço, o horário e o cardápio estão escritos do jeito que o Google lê, e o site está no Search Console e no Google Analytics.</p></div>
-   <div class="card"><h3>GEO: aparecer quando alguém pergunta para uma IA</h3><p>GEO é o mesmo cuidado para as IAs, como ChatGPT, Claude e Perplexity. O site deixa os robôs delas lerem tudo e tem um arquivo de apresentação feito para elas (llms.txt). Quem pergunta "onde encomendar ceia de Natal na zona sul" tem mais chance de ouvir "Maeda".</p></div>
-  </div>
- </div>
-</section>
-
-<section style="padding-top:0">
- <div class="w">
-  <span class="rot">10 · Anúncios e origem</span>
-  <h2>Saber de onde veio cada cliente, para gastar onde dá resultado.</h2>
+  <span class="rot">10 · Relatórios</span>
+  <h2>Todo mês, quanto entrou, de onde veio e quanto custou.</h2>
   <div class="cards">
-   <div class="card"><h3>Pixel da Meta instalado</h3><p>O site e o cardápio avisam o Instagram e o Facebook de quem visitou, colocou no carrinho e fez pedido, só depois do aceite de cookies.</p></div>
-   <div class="card"><h3>Retorno para os anúncios</h3><p>Quem chega pelo anúncio e vira cliente no WhatsApp é informado de volta para a Meta, que aprende a mostrar o anúncio para gente parecida.</p></div>
-   <div class="card"><h3>"De onde veio" em cada pedido</h3><p>Instagram, site, anúncio, Google, ChatGPT ou link direto. Dos pedidos pagos com origem marcada, 24 vieram da Liz, 10 do Instagram e 2 de anúncio da Meta.</p></div>
+   <div class="card"><h3>Vendas</h3><p>Total vendido, quanto entrou, quanto falta, por tipo de evento e por equipe.</p></div>
+   <div class="card"><h3>Atendimento</h3><p>Quantas pessoas falaram com a casa, quantas fecharam, quanto tempo levou a resposta, quantas foram fora do horário.</p></div>
+   <div class="card"><h3>Anúncios</h3><p>Quanto foi investido, quantos clientes vieram de cada canal e quanto custou cada um.</p></div>
   </div>
+  <span class="prova">A Maeda recebeu o fechamento do mês do Natal com pedidos, mensagens e custo, numa página como esta.</span>
  </div>
 </section>
 
-<section class="esc">
+<section class="verde">
  <div class="w">
-  <span class="rot">11 · Como chegamos até aqui</span>
-  <h2>Dois meses, uma peça por vez.</h2>
-  <div class="tempo" style="border-color:#2FD67B">
-   <div class="i"><div class="d">20/10</div><b style="color:#fff">WhatsApp da Maeda ligado ao sistema</b><span style="color:#a9afba">Todas as conversas passam a ficar guardadas e organizadas.</span></div>
-   <div class="i"><div class="d">28/10</div><b style="color:#fff">Cardápio online</b><span style="color:#a9afba">A cliente faz o pedido sozinha pelo site.</span></div>
-   <div class="i"><div class="d">02/11</div><b style="color:#fff">Site novo, pronto para Google e IAs</b><span style="color:#a9afba">Sem Elementor, mais leve, com SEO e GEO.</span></div>
-   <div class="i"><div class="d">06/11</div><b style="color:#fff">Medição e anúncios</b><span style="color:#a9afba">Google Analytics, Pixel da Meta e origem de cada cliente.</span></div>
-   <div class="i"><div class="d">17/11</div><b style="color:#fff">Cobrança por áudio</b><span style="color:#a9afba">A Simone fala "cobra a fulana" e o link sai.</span></div>
-   <div class="i"><div class="d">23/11</div><b style="color:#fff">E-mail da Casa Munami</b><span style="color:#a9afba">Google Workspace com domínio próprio.</span></div>
-   <div class="i"><div class="d">28/11</div><b style="color:#fff">A Liz aprende o jeito da Simone</b><span style="color:#a9afba">229 conversas reais lidas por inteiro.</span></div>
-   <div class="i"><div class="d">30/11</div><b style="color:#fff">A Liz começa a fechar pedidos</b><span style="color:#a9afba">Primeiro pedido fechado por ela no WhatsApp.</span></div>
-   <div class="i"><div class="d">03/12</div><b style="color:#fff">casamunami.com.br no ar</b><span style="color:#a9afba">Pastas, fotos e links de envio para a equipe e convidados.</span></div>
-   <div class="i"><div class="d">11/12</div><b style="color:#fff">Valores de Natal por leva</b><span style="color:#a9afba">A Liz e o cardápio mostram o valor do dia sozinhos.</span></div>
-   <div class="i"><div class="d">16/12</div><b style="color:#fff">Ano Novo</b><span style="color:#a9afba">Link do cardápio com o valor certo do Ano Novo.</span></div>
-  </div>
- </div>
-</section>
-
-<section class="mun">
- <div class="w">
-  <span class="rot">12 · Casa Munami</span>
-  <h2>Tudo isso, para a Munami, desde o começo.</h2>
-  <p class="lead" style="color:#a9afba">A Munami já tem a base pronta. O resto é ligar o que a Maeda já usa.</p>
-  <div class="duas" style="margin-top:36px">
+  <span class="rot">A Munami hoje</span>
+  <h2>A base já está pronta.</h2>
+  <div class="cards c2" style="margin-top:36px;background:none">
    <div>
-    <h3 style="color:#fff">Já está no ar</h3>
+    <h3 style="color:#fff">Já no ar</h3>
     <ul class="lista">
-     <li><b>E-mail com o nome da casa:</b> simonemaeda@, orcamento@, contato@ e financeiro@casamunami.com.br, no Google.</li>
+     <li><b>E-mail com o nome da casa:</b> simonemaeda@, orcamento@, contato@ e financeiro@casamunami.com.br.</li>
      <li><b>casamunami.com.br:</b> pastas e fotos da equipe, com link para cliente ou fornecedor mandar arquivos sem precisar de conta.</li>
      <li><b>App no celular:</b> o Munami instala na tela do celular como um aplicativo.</li>
     </ul>
    </div>
    <div>
-    <h3 style="color:#fff">O que a Munami pode ganhar</h3>
+    <h3 style="color:#fff">O que a gente liga em seguida</h3>
     <ul class="lista">
-     <li><b>A Liz no WhatsApp da Munami,</b> aprendendo com as conversas da própria Munami.</li>
-     <li><b>Pedido, cobrança e aviso à equipe</b> no mesmo sistema que a Maeda usa.</li>
-     <li><b>Site e cardápio</b> prontos para Google e IAs.</li>
-     <li><b>Anúncios medidos</b> desde o primeiro cliente, sabendo de onde cada um veio.</li>
+     <li><b>A Liz no WhatsApp e no Instagram da Munami.</b></li>
+     <li><b>Equipes</b> de cozinha, decoração e proposta recebendo cada pedido.</li>
+     <li><b>Propostas automáticas</b> com aprovação da Simone.</li>
+     <li><b>Site, Google, IAs e anúncios</b> medidos desde o primeiro cliente.</li>
     </ul>
    </div>
   </div>
@@ -345,12 +411,14 @@ Para 24 ou 25/12, fechando até 20/12: R$ 1.414,00<small>Liz · 1 minuto depois<
 
 <section class="fim">
  <div class="w">
-  <h2>A Simone cuida da cozinha. O resto, a gente monta, opera e mede.</h2>
-  <p class="lead">Kompila · IA sob medida pra pequena e média empresa.</p>
+  <img class="ideo logo-mult" src="img/munami_ideograma.png" alt="">
+  <h2>A casa recebe.<br>A Liz cuida do resto.</h2>
+  <p class="lead" style="margin:22px auto 0">Vocês cuidam de cada celebração. A gente monta, opera e mede tudo o que leva até ela.</p>
+  <a class="btn" href="https://wa.me/5511967342512?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20da%20Munami">Falar com a Kompila →</a>
  </div>
 </section>
 
-<footer><div class="w"><span class="mono">[ kompila ] · kompila.com.br</span><span>Números do sistema da Kompila, consultados em 16/12/2026. Nenhum dado pessoal de cliente nesta página.</span></div></footer>
+<footer><div class="w"><span>Feito pela Kompila · kompila.com.br</span><span>Números da Maeda tirados do sistema em 16/12/2026. Exemplos da Munami são ilustrativos. Nenhum dado pessoal de cliente nesta página.</span></div></footer>
 
 <script src="/js/anima.js" defer></script>
 </body>
