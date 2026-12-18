@@ -176,6 +176,7 @@ function cardHTML(p) {
     ${p.proxima_acao && p.situacao === 'andamento' ? `<p class="pl-prox"><b>Próxima:</b> ${esc(p.proxima_acao)}</p>` : ''}
     ${indsDe(p).length ? `<div class="pl-card__inds">${indHTML(p)}</div>` : ''}
     <div class="tf-card__pe">${prazoHTML(p)}${docsHTML(p)}${diasHTML(p)}<div class="tf-resp">${rostos(p)}</div></div>
+    ${p.situacao === 'andamento' ? `<button type="button" class="ui-btn pl-ck" data-ck="${p.id}" title="Gera o link do checklist e manda pelo WhatsApp da Coleve">Enviar checklist</button>` : ''}
   </article>`;
 }
 function quadroDe(tp, ps) {
@@ -258,7 +259,16 @@ function desenha() {
   vista === 'painel' ? desenhaPainel() : vista === 'quadro' ? desenhaQuadro(ps) : desenhaLista(ps);
 }
 
-$('corpo').addEventListener('click', e => {
+$('corpo').addEventListener('click', async e => {
+  // 18/12 (Manu): botão do checklist direto no card, sem abrir o card
+  const ck = e.target.closest('[data-ck]');
+  if (ck) {
+    e.stopPropagation(); ck.disabled = true;
+    const { data: so } = await banco.from('paralegal_socio').select('telefone,responsavel_legal').eq('processo_id', ck.dataset.ck);
+    const t = (so || []).find(x => x.responsavel_legal && x.telefone) || (so || []).find(x => x.telefone);
+    ck.disabled = false;
+    return enviarChecklist('paralegal', ck.dataset.ck, t?.telefone || '');
+  }
   const tile = e.target.closest('[data-tile]');
   if (tile) { ind = tile.dataset.tile || null; visao = 'andamento'; vista = 'lista'; guarda('vista', vista); desenhaLado(); desenha(); return; }
   const c = e.target.closest('[data-id]'); if (c) abre(c.dataset.id);
