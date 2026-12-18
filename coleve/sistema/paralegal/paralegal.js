@@ -3,6 +3,7 @@
 // pelas funções do banco (paralegal_mover, paralegal_marcar_etapa, paralegal_exigencia...), que gravam quem, quando,
 // observação e próxima ação. O resto do card é editado direto e o banco anota no histórico.
 import { enviarChecklist } from '../checklist/enviar.js?v=2';
+import { desenhaCadastro } from '../cadastro-pendente.js?v=1';
 import { banco, quemSou } from '../conexao.js?v=2';
 
 const eu = await quemSou().catch(() => null);
@@ -399,7 +400,7 @@ async function recarregaGaveta() {
   if (aberto?.id !== id) return;
   const p = procs.find(x => x.id === id); if (p) aberto = p;
   abertoEt = et || []; abertoDocs = ds || []; abertoMov = mv || [];
-  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs(); desenhaAlteracao();
+  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs(); desenhaAlteracao(); desenhaFichaCliente();
   const f = falta || [];
   $('d-falta').hidden = aberto.situacao !== 'andamento' || !f.length || !['entrega'].includes(aberto.etapa_papel);
   $('d-falta').innerHTML = '<b>Falta para concluir:</b> ' + f.map(esc).join(' · ');
@@ -852,3 +853,14 @@ $('d-alt').addEventListener('change', async e => {
   if (error) return avisa('Não salvou: ' + erroBanco(error));
   avisa('Status do cliente atualizado.'); recarregaGaveta();
 });
+
+// ---------- 0087 (Manu 18/12): o que o cliente preencheu no checklist e muda a ficha do cliente (aprovar um por um) ----------
+async function desenhaFichaCliente() {
+  const sec = $('d-cad-sec');
+  if (!aberto) { sec.hidden = true; return; }
+  const id = aberto.id;
+  sec.hidden = false;
+  const n = await desenhaCadastro($('d-cad'), { processo: id });
+  if (aberto?.id !== id) return;
+  $('d-cad-conta').textContent = n ? `${n} pendente${n > 1 ? 's' : ''}` : '';
+}

@@ -2,6 +2,7 @@
 import { banco, quemSou } from '../conexao.js?v=2';
 import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=4';
 import { consultaCnpj } from '../cnpj.js?v=1';
+import { desenhaCadastro } from '../cadastro-pendente.js?v=1';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -107,10 +108,14 @@ const { data: equipe } = await banco.from('pessoa').select('id,nome').eq('tipo',
 (equipe || []).forEach(p => $('f-resp').insertAdjacentHTML('beforeend', `<option value="${p.id}">${esc(p.nome)}</option>`));
 
 let empresas = [];
+let cadPend = new Map();
 async function carrega() {
   const { data, error } = await banco.from('v_empresa').select('*').order('ativo', { ascending: false }).order('razao_social');
   if (error) return avisa('Não deu para carregar as empresas.');
   empresas = data;
+  // 0087: aviso de alteração cadastral pendente no cartão da empresa
+  const { data: cp } = await banco.rpc('cadastro_pendentes_por_empresa');
+  cadPend = new Map((cp || []).map(x => [x.empresa_id, x.n]));
   const ativas = data.filter(e => e.ativo);
   $('numeros').innerHTML =
     `<div class="num"><strong>${ativas.length}</strong><span>empresas ativas</span></div>` +
@@ -130,7 +135,7 @@ function desenha() {
     const resp = Object.entries(e.responsaveis);
     return `<button type="button" class="emp${e.ativo ? '' : ' emp--off'}" data-id="${e.id}">
       <span class="emp__topo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><em>${REGIMES[e.regime]}</em></span>
-      <b>${esc(e.nome_fantasia || e.razao_social)}${e.teste ? ' <i class="tag-teste">teste</i>' : ''}</b>
+      <b>${esc(e.nome_fantasia || e.razao_social)}${e.teste ? ' <i class="tag-teste">teste</i>' : ''}${cadPend.get(e.id) ? ` <i class="tag-teste" title="alteração cadastral pendente">${cadPend.get(e.id)} p/ aprovar</i>` : ''}</b>
       <small>${e.codigo_dominio ? e.codigo_dominio + ' · ' : ''}${e.nome_fantasia ? esc(e.razao_social) + ' · ' : ''}${e.cnpj ? esc(e.cnpj) : 'CNPJ a cadastrar'}</small>
       <span class="emp__pe">
         <span class="emp__n${e.tarefas_atrasadas ? ' emp__n--atraso' : ''}">${e.tarefas_atrasadas ? `${e.tarefas_atrasadas} atrasada${e.tarefas_atrasadas > 1 ? 's' : ''}` : `${e.tarefas_abertas} aberta${e.tarefas_abertas === 1 ? '' : 's'}`}${e.ativo ? '' : ' · inativa'}</span>
@@ -176,6 +181,8 @@ async function carregaFicha(id) {
   ]);
   if (aberta?.id !== id) return;
   desenhaOnboarding(id);
+  // 0087: aprovou alteração cadastral = recarrega a ficha com o valor novo
+  desenhaCadastro($('e-cad'), { empresa: id, aoMudar: async gravou => { if (gravou) { await carrega(); if (aberta?.id === id) abre(id); } } });
   // checklist do mês: o mesmo conteúdo que vai no WhatsApp, no e-mail e na Área do cliente
   const mensais = (pend || []).filter(p => pts.find(t => t.codigo === p.tipo)?.dia);
   const comp = mensais[0]?.competencia;
