@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materiais · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../moldura.css?v=4">
+<link rel="stylesheet" href="../painel.css?v=2">
+<style>
+.nt-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px;margin:0 0 14px}
+.nt-seg a{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ui-txt-2);text-decoration:none}
+.nt-seg a[aria-current]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.nt-seg a i{width:7px;height:7px;border-radius:50%;background:#1A71FF}.nt-seg a[data-p=eletromobilidade] i{background:#B9FC01;outline:1px solid #8DBF00}
+.nt-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.nt-filtros .ui-in{flex:1;min-width:200px;max-width:360px}
+.nt-chips{display:flex;gap:6px;flex-wrap:wrap}
+.nt-chips button{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--ui-linha);background:var(--ui-sup);font:inherit;font-size:12.5px;cursor:pointer;color:var(--ui-txt-2)}
+.nt-chips button.is-on{background:#1A71FF;border-color:#1A71FF;color:#fff}
+.nt-dia{font-size:12px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+.nt-dia:first-child{margin-top:0}
+.nt-lista{list-style:none;margin:0;padding:0;background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px}
+.nt-lista li{display:flex;gap:12px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--ui-linha-2)}
+.nt-lista li:first-child{border-top:0}
+.nt-lista .t{flex:1;min-width:0}
+.nt-lista .t a{font-size:14px;font-weight:500;color:var(--ui-txt);text-decoration:none;line-height:1.4}
+.nt-lista .t a:hover{color:#1A71FF;text-decoration:underline}
+.nt-lista .t p{font-size:12.5px;color:var(--ui-txt-2);margin:3px 0 0;line-height:1.45}
+.nt-lista .t small{display:block;font-size:11.5px;color:var(--ui-txt-3);margin-top:4px}
+.nt-area{flex:none;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--ui-hover);color:var(--ui-txt-2);margin-top:2px;min-width:64px;text-align:center}
+.nt-area[data-a="Fiscal"]{background:#E8F0FF;color:#1453B8}.nt-area[data-a="DP"]{background:#E7F6EE;color:#1E7A4C}
+.nt-area[data-a="Tributário"]{background:#E8F0FF;color:#1453B8}.nt-area[data-a="Recarga"]{background:#F2FCD9;color:#4B6B00}
+.nt-area[data-a="Regulação"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Mercado"]{background:#E7F6EE;color:#1E7A4C}.nt-area[data-a="Mundo"]{background:#EEF1F4;color:#4A5563}
+.nt-area[data-a="Societário"]{background:#F1ECFC;color:#5B3FB0}.nt-area[data-a="Jurídico"]{background:#FDF3E3;color:#8A5A12}
+.nt-acoes{flex:none;display:flex;gap:6px;align-items:center;margin-top:1px}
+.nt-acoes button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--ui-linha);background:var(--ui-sup);font:inherit;font-size:12px;font-weight:500;color:var(--ui-txt-2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.nt-acoes button:hover{border-color:#1A71FF;color:#1A71FF}
+.nt-acoes button.is-on{background:#F2FCD9;border-color:#B9FC01;color:#3D5700}
+.nt-acoes svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nt-chips button.nt-salvas{border-style:dashed}
+dialog.nt-dlg{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-height:92vh;box-shadow:0 24px 64px rgb(0 0 0 / .25)}
+dialog.nt-dlg::backdrop{background:rgb(15 20 30 / .45)}
+.nt-dlg form{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-height:92vh}
+.nt-dlg .ed{padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.nt-dlg .vista{display:inline-flex;align-self:flex-start}
+.nt-dlg .vista button{height:28px;padding:0 12px;border:0;background:none;color:var(--ui-txt-2);cursor:pointer;font-family:inherit}
+.nt-dlg .vista button.is-ativo{background:var(--ui-sup);color:var(--ui-txt);box-shadow:var(--ui-sombra)}
+.nt-dlg h2{font-size:17px;font-weight:600;margin:0}
+.nt-dlg label{font-size:12px;font-weight:600;color:var(--ui-txt-2);display:flex;flex-direction:column;gap:5px}
+.nt-dlg input[type=text],.nt-dlg textarea{font:inherit;font-size:13.5px;border:1px solid var(--ui-linha);border-radius:8px;padding:9px 11px;background:var(--ui-sup);color:var(--ui-txt)}
+.nt-dlg textarea{min-height:150px;resize:vertical;line-height:1.5}
+.nt-dlg .cli{border:1px solid var(--ui-linha);border-radius:8px;max-height:180px;overflow:auto;padding:4px 0}
+.nt-dlg .cli label{flex-direction:row;align-items:center;gap:8px;font-weight:400;font-size:13px;color:var(--ui-txt);padding:5px 11px;cursor:pointer}
+.nt-dlg .cli label:hover{background:var(--ui-hover)}
+.nt-dlg .cli small{color:var(--ui-txt-3);margin-left:auto}
+.nt-dlg .aviso{font-size:12px;line-height:1.45;background:#FDF3E3;color:#7A4E0C;border-radius:8px;padding:9px 11px}
+.nt-dlg .bts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.nt-dlg .pv{background:#EEF2F8;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.nt-dlg .pv > small{font-size:11px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.05em}
+.inf{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgb(20 40 80 / .12);font-family:Gabarito,system-ui,sans-serif}
+.inf__topo{background:#1A71FF;padding:16px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+.inf__topo img{height:30px;width:auto}
+.inf--cont .inf__topo{background:#fff;border-bottom:3px solid #1A71FF}
+.inf__topo span{background:#B9FC01;color:#282828;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.inf__c{padding:18px 18px 16px}
+.inf__c h3{font-size:19px;line-height:1.2;font-weight:800;margin:0 0 10px;color:#282828}
+.inf__c p{font-size:13.5px;line-height:1.55;color:#3a3f47;margin:0;white-space:pre-line}
+.inf__f{font-size:11.5px;color:#8a919c;border-top:1px solid #eef0f3;padding:10px 18px 14px}
+@media (max-width:760px){.nt-dlg form{grid-template-columns:1fr}.nt-dlg .pv{order:-1}.nt-acoes button span{display:none}}
+@media (max-width:640px){.nt-area{display:none}.nt-lista li{padding:10px 12px}}
+.mt-lista{list-style:none;margin:0 0 6px;padding:0;background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px}
+.mt-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--ui-linha-2)}
+.mt-lista li:first-child{border-top:0}
+.mt-lista input[type=checkbox]{margin-top:3px;width:16px;height:16px}
+.mt-lista b{font-size:14px;font-weight:600}
+.mt-lista p{font-size:12.5px;color:var(--ui-txt-2);margin:4px 0 0;line-height:1.45;white-space:pre-line}
+.mt-lista small{display:block;font-size:11.5px;color:var(--ui-txt-3);margin-top:4px}
+.mt-lista .mt-ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mt-lista .mt-ac a,.mt-lista .mt-ac button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--ui-linha);background:var(--ui-sup);font:inherit;font-size:12px;color:var(--ui-txt-2);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.mt-grupo{font-size:12px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+.mt-barra{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;justify-content:flex-end;background:var(--ui-sup);padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgb(20 40 80 / .14);margin-top:14px}
+.mt-barra span{margin-right:auto;font-size:13px;color:var(--ui-txt-2)}
+.mt-hist{list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--ui-txt-2);display:grid;gap:4px}
+.mt-hist em{font-style:normal;font-weight:600}
+dialog.mt-dlg{border:0;border-radius:16px;padding:0;width:min(560px,96vw);max-height:92vh;box-shadow:0 24px 64px rgb(0 0 0 / .25)}
+dialog.mt-dlg::backdrop{background:rgb(15 20 30 / .45)}
+.mt-dlg form{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.mt-dlg h2{font-size:17px;font-weight:600;margin:0}
+.mt-dlg label{font-size:12px;font-weight:600;color:var(--ui-txt-2);display:flex;flex-direction:column;gap:5px}
+.mt-dlg input[type=text],.mt-dlg textarea{font:inherit;font-size:13.5px;border:1px solid var(--ui-linha);border-radius:8px;padding:9px 11px;background:var(--ui-sup);color:var(--ui-txt)}
+.mt-dlg textarea{min-height:120px;resize:vertical;line-height:1.5}
+.mt-cli{border:1px solid var(--ui-linha);border-radius:8px;max-height:220px;overflow:auto;padding:4px 0}
+.mt-cli label{flex-direction:row !important;align-items:center;gap:8px;font-weight:400 !important;font-size:13px !important;color:var(--ui-txt) !important;padding:5px 11px;cursor:pointer}
+.mt-cli label:hover{background:var(--ui-hover)}
+.mt-cli small{color:var(--ui-txt-3);margin-left:auto}
+.mt-pv{background:#EEF2F8;border-radius:10px;padding:12px 14px;font-size:12.5px;white-space:pre-line;line-height:1.5;color:var(--ui-txt)}
+.mt-dlg .bts{display:flex;gap:8px;justify-content:flex-end}
+
+</style>
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab">
+    <div><small>Área interna · materiais e notícias</small><h1>Materiais da Coleve</h1>
+      <p>Os materiais do onboarding, prontos para mandar a qualquer cliente pelo WhatsApp da Coleve, com o PDF anexado.</p></div>
+  </div>
+  <nav class="nt-seg" aria-label="Painel"><a href="./" data-p="contabil"><i></i>Contabilidade</a><a href="./?p=ev" data-p="eletromobilidade"><i></i>Eletromobilidade</a><a href="materiais.html" aria-current="page"><i></i>Materiais</a></nav>
+  <div id="lista"><p class="nota">Carregando…</p></div>
+  <div class="mt-barra" id="barra" hidden><span id="barra-t"></span><button type="button" class="ui-btn ui-btn--pri" id="enviar">Enviar ao cliente</button></div>
+  <h2 class="mt-grupo" style="margin-top:28px">Últimos envios de material</h2>
+  <ul class="mt-hist" id="hist"></ul>
+  <p class="nota" style="margin-top:16px">O arquivo é o mesmo do Onboarding (Trilha de vídeos): trocou lá, muda aqui também. Nada sai sem você escolher o cliente e confirmar.</p>
+</main>
+
+<dialog class="mt-dlg" id="dlg">
+  <form method="dialog" id="dlg-f">
+    <h2>Enviar material ao cliente</h2>
+    <p class="nota" id="d-mats" style="margin:0"></p>
+    <label>Cliente<input type="text" id="d-busca" placeholder="Procurar cliente pelo nome ou CNPJ" autocomplete="off"></label>
+    <div class="mt-cli" id="d-cli"></div>
+    <label>WhatsApp (deixe em branco para usar o contato da ficha)<input type="text" id="d-tel" inputmode="tel" placeholder="(11) 90000-0000"></label>
+    <div><small style="font-size:11px;font-weight:600;color:var(--ui-txt-3);text-transform:uppercase;letter-spacing:.05em">Como vai no WhatsApp</small><div class="mt-pv" id="d-pv"></div></div>
+    <div class="bts"><button type="button" class="ui-btn" id="d-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="d-ok">Confirmar e enviar</button></div>
+  </form>
+</dialog>
+
+<dialog class="mt-dlg" id="dlg-ex">
+  <form method="dialog" id="ex-f">
+    <h2 id="ex-t">Explicação do material</h2>
+    <label>Vai junto no WhatsApp e aparece aqui<textarea id="ex-txt" maxlength="1000" required></textarea></label>
+    <div class="bts"><button type="button" class="ui-btn" id="ex-cancela">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri">Salvar</button></div>
+  </form>
+</dialog>
+<p class="ui-aviso" id="aviso" role="status"></p>
+
+<script type="module">
+// Sistema Coleve · Materiais da Coleve (0092, Manu 18/12/2026 20h46): os PDFs do onboarding, para mandar a qualquer cliente.
+import { banco, quemSou } from '../conexao.js?v=2';
+
+const eu = await quemSou().catch(() => null);
+if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
+const P = eu.pessoa;
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sem = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const avisa = t => { $('aviso').textContent = t; if (t) setTimeout(() => { if ($('aviso').textContent === t) $('aviso').textContent = ''; }, 4500); };
+$('nome').textContent = P.nome;
+$('avatar').textContent = P.nome.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+$('papel').textContent = P.papel === 'admin' ? 'Acesso total' : 'Equipe';
+$('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
+document.title = 'Materiais · Sistema Coleve';
+
+let mats = [], links = new Map(), marcados = new Set(), empresas = null, escolhida = null;
+const quando = d => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const ST = { pendente: 'na fila', enviando: 'enviando', enviado: 'enviado', entregue: 'entregue', lido: 'lido', falhou: 'falhou', cancelado: 'cancelado' };
+
+async function carrega() {
+  const [{ data, error }, { data: h }] = await Promise.all([banco.rpc('materiais_lista'), banco.rpc('materiais_historico')]);
+  if (error) { $('lista').innerHTML = '<p class="nota">Não deu para carregar os materiais.</p>'; return; }
+  mats = data || [];
+  const cs = mats.map(m => m.arte);
+  links = new Map();
+  if (cs.length) { const { data: us } = await banco.storage.from('onboarding').createSignedUrls(cs, 3600); (us || []).forEach(u => u.signedUrl && links.set(u.path, u.signedUrl)); }
+  desenha();
+  $('hist').innerHTML = (h || []).map(x => `<li>${quando(x.em)} · <b>${esc(x.empresa || '')}</b> · ${esc(x.materiais || '')} · ${esc(x.quem || '')} · <em>${esc(ST[x.status] || x.status)}</em>${x.erro ? ' · ' + esc(x.erro) : ''}</li>`).join('')
+    || '<li>Nenhum material enviado ainda.</li>';
+}
+function desenha() {
+  const grupos = [...new Set(mats.map(m => m.grupo))];
+  $('lista').innerHTML = grupos.map(g => `<h2 class="mt-grupo">${esc(g.replace(/^\d+ /, ''))}</h2><ul class="mt-lista">${mats.filter(m => m.grupo === g).map(m => `<li>
+      <input type="checkbox" data-c="${esc(m.chave)}"${marcados.has(m.chave) ? ' checked' : ''} aria-label="Marcar ${esc(m.titulo)}">
+      <div><b>${esc(m.titulo)}</b><p>${esc(m.explicacao || '')}</p><small>${esc(m.arte_nome || '')} · atualizado em ${quando(m.atualizado_em)}</small></div>
+      <div class="mt-ac"><a href="${esc(links.get(m.arte) || '#')}" target="_blank" rel="noopener">Abrir</a><button type="button" data-ex="${esc(m.chave)}">Explicação</button></div>
+    </li>`).join('')}</ul>`).join('') || '<p class="nota">Nenhum material ainda. Os PDFs entram aqui quando são anexados no Onboarding (Trilha de vídeos).</p>';
+  barra();
+}
+function barra() {
+  $('barra').hidden = !marcados.size;
+  $('barra-t').textContent = `${marcados.size} ${marcados.size === 1 ? 'material marcado' : 'materiais marcados'}`;
+}
+$('lista').addEventListener('change', e => { const c = e.target.closest('[data-c]'); if (!c) return; c.checked ? marcados.add(c.dataset.c) : marcados.delete(c.dataset.c); barra(); });
+
+// explicação
+let exChave = null;
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]'); if (!b) return;
+  const m = mats.find(x => x.chave === b.dataset.ex); exChave = m.chave;
+  $('ex-t').textContent = 'Explicação: ' + m.titulo; $('ex-txt').value = m.explicacao || ''; $('dlg-ex').showModal();
+});
+$('ex-cancela').onclick = () => $('dlg-ex').close();
+$('ex-f').onsubmit = async ev => {
+  ev.preventDefault();
+  const { error } = await banco.rpc('material_explicacao', { p_chave: exChave, p_texto: $('ex-txt').value });
+  if (error) return avisa('Não salvou: ' + error.message);
+  $('dlg-ex').close(); avisa('Explicação salva.'); carrega();
+};
+
+// envio: escolhe o cliente, vê a mensagem e confirma
+function previa() {
+  const sel = mats.filter(m => marcados.has(m.chave));
+  const ex = [...new Set(sel.map(m => m.explicacao).filter(Boolean))];
+  const h = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false });
+  const nome = (escolhida?.contato_nome || '').trim().split(' ')[0];
+  return `${+h < 12 ? 'Bom dia' : +h < 18 ? 'Boa tarde' : 'Boa noite'}${nome ? ', ' + nome : ''}! Tudo bem?\n\n${sel.length > 1 ? 'Separamos estes materiais para você' : 'Separamos este material para você'}: ${sel.map(m => m.titulo).join(', ')}.${ex.length ? '\n\n' + ex.join('\n\n') : ''}\n\nSe surgir qualquer dúvida, é só responder esta mensagem que a gente ajuda.\n\nEquipe Coleve\n\n[${sel.length} PDF${sel.length > 1 ? 's' : ''} anexado${sel.length > 1 ? 's' : ''}]`;
+}
+function listaCli() {
+  const q = sem($('d-busca').value), qd = $('d-busca').value.replace(/\D/g, '');
+  const l = (empresas || []).filter(e => !q || sem((e.nome_fantasia || '') + ' ' + e.razao_social).includes(q) || (qd && (e.cnpj || '').replace(/\D/g, '').includes(qd))).slice(0, 60);
+  $('d-cli').innerHTML = l.map(e => `<label><input type="radio" name="cli" value="${e.id}"${escolhida?.id === e.id ? ' checked' : ''}>${esc(e.nome_fantasia || e.razao_social)}<small>${esc(e.contato_whatsapp || 'sem WhatsApp na ficha')}</small></label>`).join('') || '<p class="nota" style="padding:6px 11px;margin:0">Nenhum cliente encontrado.</p>';
+}
+$('enviar').onclick = async () => {
+  if (!empresas) { const { data } = await banco.from('empresa').select('id,razao_social,nome_fantasia,cnpj,contato_nome,contato_whatsapp').eq('ativo', true).order('razao_social'); empresas = data || []; }
+  escolhida = null; $('d-busca').value = ''; $('d-tel').value = '';
+  $('d-mats').textContent = mats.filter(m => marcados.has(m.chave)).map(m => m.titulo).join(', ');
+  listaCli(); $('d-pv').textContent = previa(); $('dlg').showModal(); $('d-busca').focus();
+};
+$('d-busca').oninput = listaCli;
+$('d-cli').onchange = e => { escolhida = empresas.find(x => x.id === e.target.value) || null; $('d-pv').textContent = previa(); };
+$('d-cancela').onclick = () => $('dlg').close();
+$('dlg-f').onsubmit = async ev => {
+  ev.preventDefault();
+  if (!escolhida) return avisa('Escolha o cliente.');
+  const tel = $('d-tel').value.trim();
+  if (!confirm(`Mandar ${marcados.size === 1 ? 'o material' : 'os ' + marcados.size + ' materiais'} para ${escolhida.nome_fantasia || escolhida.razao_social} pelo WhatsApp (${tel || escolhida.contato_whatsapp || 'contato da ficha'})?`)) return;
+  $('d-ok').disabled = true;
+  const { data, error } = await banco.rpc('materiais_enviar', { p_empresa: escolhida.id, p_chaves: [...marcados], p_tel: tel || null });
+  $('d-ok').disabled = false;
+  if (error) return avisa('Não foi: ' + error.message);
+  $('dlg').close(); marcados.clear(); avisa(`Na fila do WhatsApp da Coleve para ${data.destino}. Sai em instantes.`); carrega();
+};
+
+await carrega();
+document.body.classList.remove('carregando');
+</script>
+<script type="module" src="../chat-canto.js?v=19"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

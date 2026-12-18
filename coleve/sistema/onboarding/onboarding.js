@@ -115,7 +115,7 @@ async function trocaArte(v, f) {
   if (error) return avisa('Não deu para enviar a arte: ' + error.message);
   const { error: e2 } = await banco.from('onboarding_video').update({ arte: caminho, arte_nome: f.name, arte_mime: tipo, atualizado_em: new Date().toISOString() }).eq('id', v.id);
   if (e2) { await banco.storage.from('onboarding').remove([caminho]); return avisa('Não deu para salvar a arte.'); }
-  if (v.arte) await banco.storage.from('onboarding').remove([v.arte]);
+  // 0092: o arquivo antigo fica: já pode ter sido mandado a um cliente (Notícias > Materiais)
   avisa('Arte salva. O cliente vê antes do vídeo.'); carregaVideos();
 }
 $('vid').addEventListener('change', async e => {
@@ -160,12 +160,11 @@ $('vid').addEventListener('click', async e => {
     if (!v?.arte || !confirm('Tirar a arte desta etapa?')) return;
     const { error } = await banco.from('onboarding_video').update({ arte: null, arte_nome: null, arte_mime: null, atualizado_em: new Date().toISOString() }).eq('id', v.id);
     if (error) return avisa('Não deu para tirar.');
-    await banco.storage.from('onboarding').remove([v.arte]); avisa('Arte tirada.'); return carregaVideos();
+    avisa('Arte tirada.'); return carregaVideos();   // 0092: arquivo fica (pode ter ido a cliente)
   }
   if (e.target.closest('[data-tira]') && confirm('Tirar este vídeo da trilha? Quem já assistiu perde a marcação.')) {
     const v = videos.find(x => x.id === li.dataset.v);
     await banco.from('onboarding_video').delete().eq('id', li.dataset.v);
-    if (v?.arte) await banco.storage.from('onboarding').remove([v.arte]);
     carregaVideos();
   }
 });
