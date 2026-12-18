@@ -34,7 +34,7 @@ document.querySelector('.ob-abas').addEventListener('click', e => { const b = e.
 if (!veCliente) $('aba-emp').remove();
 
 // ===================== vídeos =====================
-let videos = [], vistos = new Map(), artes = new Map();
+let videos = [], vistos = new Map(), artes = new Map(), materiais = [];
 const ARTE_MAX = 20 * 1024 * 1024, ARTE_TIPOS = ['image/png', 'image/jpeg', 'application/pdf'];
 async function carregaVideos() {
   const [{ data }, { data: vs }] = await Promise.all([
@@ -42,8 +42,10 @@ async function carregaVideos() {
     veCliente ? banco.from('onboarding_video_visto').select('video_id') : Promise.resolve({ data: [] })
   ]);
   videos = data || [];
-  // 0089: prévia das artes (link assinado de 1 h)
-  const caminhos = videos.map(v => v.arte).filter(Boolean);
+  const { data: ms } = await banco.from('onboarding_material').select('*').order('ordem');
+  materiais = ms || [];
+  // 0089: prévia das artes (link assinado de 1 h); 0090: e dos materiais do regime
+  const caminhos = [...videos.map(v => v.arte), ...materiais.map(m => m.arte)].filter(Boolean);
   artes = new Map();
   if (caminhos.length) { const { data: us } = await banco.storage.from('onboarding').createSignedUrls(caminhos, 3600); (us || []).forEach(u => u.signedUrl && artes.set(u.path, u.signedUrl)); }
   vistos = new Map(); (vs || []).forEach(v => vistos.set(v.video_id, (vistos.get(v.video_id) || 0) + 1));
@@ -59,7 +61,7 @@ function desenhaVideos() {
         <small>${v.url ? (f ? NOME_FONTE[f.tipo] : 'Link inválido') + ` · <a href="${esc(v.url)}" target="_blank" rel="noopener">abrir</a>` : '<span class="sx sx--novo">em gravação</span>'}${veCliente && vistos.get(v.id) ? ` · assistido por ${vistos.get(v.id)}` : ''}</small></span>
       <input class="ui-in ob-vid__dur" data-k="duracao_min" type="number" min="1" value="${v.duracao_min || ''}" placeholder="min" aria-label="Duração em minutos">
       <span class="ob-vid__ac"><label><input type="checkbox" data-k="ativo"${v.ativo ? ' checked' : ''}>No ar</label><button type="button" class="ui-btn ui-btn--fan" data-tira aria-label="Tirar vídeo">Tirar</button></span>
-      <span class="ob-vid__arte">${arteHTML(v)}</span>
+      <span class="ob-vid__arte">${materiais.some(m => m.video_id === v.id) ? materiaisHTML(v) : arteHTML(v)}</span>
     </li>`;
   }).join('') || '<li class="ob-vazio">Nenhum vídeo na trilha.</li>';
 }
@@ -73,6 +75,34 @@ function arteHTML(v) {
     ${v.arte ? `<small>${esc(v.arte_nome || '')}</small>` : '<small>PNG, JPG ou PDF até 20 MB</small>'}
     <span class="ui-btn ob-anexa">${v.arte ? 'Trocar' : 'Anexar arte'}<input type="file" accept="image/png,image/jpeg,application/pdf,.png,.jpg,.jpeg,.pdf" data-arte aria-label="Anexar arte de ${esc(v.titulo)}"></span>
     ${v.arte ? '<button type="button" class="ui-btn ui-btn--fan" data-arte-tira>Tirar arte</button>' : ''}`;
+}
+// 0090 (Manu 18/12): na etapa Regime tributário, 4 materiais no lugar de uma arte
+function previaArq(arte, mime, rot) {
+  const u = arte && artes.get(arte);
+  return !arte ? '<span class="ob-arte__vazia">vazio</span>' : mime === 'application/pdf'
+    ? `<a class="ob-arte__pdf" href="${esc(u || '#')}" target="_blank" rel="noopener">PDF</a>`
+    : `<a href="${esc(u || '#')}" target="_blank" rel="noopener"><img class="ob-arte__img" src="${esc(u || '')}" alt="${esc(rot)}" loading="lazy"></a>`;
+}
+function materiaisHTML(v) {
+  return `<span class="ob-arte__rot">Materiais do regime (a equipe escolhe quais mandar, na aba Empresas)</span>
+    <span class="ob-mats">${materiais.filter(m => m.video_id === v.id).map(m => `<span class="ob-mat" data-mat="${m.codigo}">
+      <b>${esc(m.rotulo)}</b>${previaArq(m.arte, m.arte_mime, m.rotulo)}
+      <span class="ui-btn ob-anexa">${m.arte ? 'Trocar' : 'Anexar'}<input type="file" accept="image/png,image/jpeg,application/pdf,.png,.jpg,.jpeg,.pdf" data-mat-arq aria-label="Anexar ${esc(m.rotulo)}"></span>
+      ${m.arte ? '<button type="button" class="ui-btn ui-btn--fan" data-mat-tira>Tirar</button>' : ''}</span>`).join('')}</span>`;
+}
+function tipoArq(f) { return f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : 'image/jpeg'); }
+const nomeSeguro = f => f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+async function trocaMaterial(m, f) {
+  const tipo = tipoArq(f);
+  if (!ARTE_TIPOS.includes(tipo)) return avisa('O material precisa ser PNG, JPG ou PDF.');
+  if (f.size > 15 * 1024 * 1024) return avisa('O material pode ter até 15 MB (limite do WhatsApp).');
+  avisa('Enviando o material…');
+  const caminho = `material/${m.codigo}/${Date.now()}-${nomeSeguro(f)}`;
+  const { error } = await banco.storage.from('onboarding').upload(caminho, f, { contentType: tipo });
+  if (error) return avisa('Não deu para enviar: ' + error.message);
+  const { error: e2 } = await banco.from('onboarding_material').update({ arte: caminho, arte_nome: f.name, arte_mime: tipo, tamanho: f.size, atualizado_em: new Date().toISOString() }).eq('codigo', m.codigo);
+  if (e2) { await banco.storage.from('onboarding').remove([caminho]); return avisa('Não deu para salvar.'); }
+  avisa(`${m.rotulo}: material salvo.`); carregaVideos();   // o arquivo antigo fica: já pode ter sido mandado a algum cliente
 }
 async function trocaArte(v, f) {
   const tipo = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : 'image/jpeg');
@@ -89,6 +119,11 @@ async function trocaArte(v, f) {
   avisa('Arte salva. O cliente vê antes do vídeo.'); carregaVideos();
 }
 $('vid').addEventListener('change', async e => {
+  if (e.target.matches('[data-mat-arq]')) {
+    const m = materiais.find(x => x.codigo === e.target.closest('[data-mat]').dataset.mat), f = e.target.files[0]; e.target.value = '';
+    if (m && f) await trocaMaterial(m, f);
+    return;
+  }
   if (e.target.matches('[data-arte]')) {
     const v = videos.find(x => x.id === e.target.closest('[data-v]').dataset.v), f = e.target.files[0]; e.target.value = '';
     if (v && f) await trocaArte(v, f);
@@ -112,6 +147,13 @@ $('vid').addEventListener('click', async e => {
     [videos[i], videos[j]] = [videos[j], videos[i]];
     await Promise.all(videos.map((v, k) => v.ordem === k + 1 ? null : banco.from('onboarding_video').update({ ordem: k + 1 }).eq('id', v.id)));
     return carregaVideos();
+  }
+  if (e.target.closest('[data-mat-tira]')) {
+    const m = materiais.find(x => x.codigo === e.target.closest('[data-mat]').dataset.mat);
+    if (!m?.arte || !confirm(`Tirar o material ${m.rotulo}?`)) return;
+    const { error } = await banco.from('onboarding_material').update({ arte: null, arte_nome: null, arte_mime: null, tamanho: null, atualizado_em: new Date().toISOString() }).eq('codigo', m.codigo);
+    if (error) return avisa('Não deu para tirar.');
+    avisa('Material tirado.'); return carregaVideos();
   }
   if (e.target.closest('[data-arte-tira]')) {
     const v = videos.find(x => x.id === li.dataset.v);
@@ -193,13 +235,53 @@ function detalhe(l) {
     <ul class="ob-passos">${topo.map(t => linhaPasso(t) + ts.filter(s => s.pai_id === t.id).map(s => linhaPasso(s, true)).join('')).join('')}</ul>
     <h3>Pós-onboarding</h3>
     ${pos.length ? `<ul class="ob-passos">${pos.map(t => linhaPasso(t)).join('')}</ul>` : '<p class="ob-dica">Nasce quando o último passo do onboarding for concluído: 1º fechamento e acompanhamento de 3 meses.</p>'}
+    <h3>Regime tributário: material para o cliente</h3>
+    <div class="ob-reg" data-reg="${l.id}">${regimeHTML(l.id)}</div>
     <h3>Trilha de vídeos do cliente</h3>
     <div class="ob-videos">${vs.map(v => `<span>${esc(v.nome)}: ${v.vistos} de ${v.total}${v.ultimo_em ? ' · último em ' + dataBR(v.ultimo_em) : ''}</span>`).join('') || '<span>Nenhum contato do cliente com acesso ao sistema ainda.</span>'}</div>
   </div>`;
 }
+// 0090 (Manu 18/12): a equipe marca quais materiais do regime quer mandar e confirma; sai pelo WhatsApp da Coleve
+let regMats = [], regHist = new Map(), regCont = new Map();
+function regimeHTML(id) {
+  const h = regHist.get(id), c = regCont.get(id);
+  if (h === undefined) { carregaRegime(id); return '<span class="ob-dica">carregando…</span>'; }
+  const prontos = regMats.filter(m => m.arte).length;
+  return `<div class="ob-reg__mats">${regMats.map(m => `<label class="ob-reg__m${m.arte ? '' : ' is-off'}"><input type="checkbox" value="${m.codigo}"${m.arte ? '' : ' disabled'}>${esc(m.rotulo)}${m.arte ? '' : ' <small>(sem arquivo)</small>'}</label>`).join('')}</div>
+    <div class="ob-reg__pe"><input class="ui-in" data-reg-tel inputmode="tel" placeholder="${esc(c?.telefone || 'WhatsApp com DDD')}" aria-label="WhatsApp de quem recebe">
+      <button type="button" class="ui-btn ui-btn--pri" data-reg-enviar${prontos ? '' : ' disabled'}>Enviar pelo WhatsApp</button></div>
+    <p class="ob-dica">${c ? `Vai para ${esc(c.nome || 'o contato')} (${esc(c.telefone)}), o contato da ficha, se você não digitar outro número.` : 'A empresa não tem WhatsApp de contato na ficha: digite o número.'} Primeiro o texto com os materiais anexados, depois o vídeo da etapa, se já tiver link.${prontos ? '' : ' Anexe os materiais na aba Trilha de vídeos.'}</p>
+    ${h.length ? `<ul class="ob-reg__hist">${h.map(x => `<li>${dataBR(x.em)} ${new Date(x.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })} · ${esc(x.materiais || '')} · ${esc(x.quem || '')} · <em>${esc({ pendente: 'na fila', enviando: 'enviando', enviado: 'enviado', entregue: 'entregue', lido: 'lido', falhou: 'falhou', cancelado: 'cancelado' }[x.status] || x.status)}</em>${x.erro ? ' · ' + esc(x.erro) : ''}</li>`).join('')}</ul>` : ''}`;
+}
+async function carregaRegime(id) {
+  const [{ data: ms }, { data: h }, { data: c }] = await Promise.all([
+    regMats.length ? { data: regMats } : banco.from('onboarding_material').select('codigo,rotulo,arte,ordem').order('ordem'),
+    banco.rpc('onboarding_regime_historico', { p_empresa: id }),
+    banco.rpc('onboarding_contato', { p_empresa: id })
+  ]);
+  regMats = ms || []; regHist.set(id, h || []); regCont.set(id, (c || [])[0] || null);
+  const el = document.querySelector(`[data-reg="${id}"]`); if (el) el.innerHTML = regimeHTML(id);
+}
 $('emp').addEventListener('click', async e => {
   const cab = e.target.closest('.ob-emp__cab');
-  if (cab) { const id = cab.closest('[data-e]').dataset.e; abertas.has(id) ? abertas.delete(id) : abertas.add(id); return desenhaEmpresas(); }
+  if (cab) { const id = cab.closest('[data-e]').dataset.e; abertas.has(id) ? abertas.delete(id) : abertas.add(id); regMats = []; regHist.delete(id); return desenhaEmpresas(); }
+  const env = e.target.closest('[data-reg-enviar]');
+  if (env) {
+    const box = env.closest('[data-reg]'), id = box.dataset.reg;
+    const marc = [...box.querySelectorAll('input[type=checkbox]:checked')].map(x => x.value);
+    if (!marc.length) return avisa('Marque pelo menos um material.');
+    const tel = box.querySelector('[data-reg-tel]').value.trim(), c = regCont.get(id);
+    const nomes = regMats.filter(m => marc.includes(m.codigo)).map(m => m.rotulo).join(', ');
+    const emp = empresas.get(id);
+    if (!confirm(`Mandar para ${emp?.nome_fantasia || emp?.razao_social || 'a empresa'} pelo WhatsApp (${tel || c?.telefone || 'sem número'}):\n${nomes}?`)) return;
+    env.disabled = true;
+    const { error } = await banco.rpc('onboarding_regime_enviar', { p_empresa: id, p_materiais: marc, p_tel: tel || null });
+    env.disabled = false;
+    if (error) return avisa('Não foi: ' + (error.message || ''));
+    avisa('Na fila do WhatsApp da Coleve. Sai em instantes.');
+    regHist.delete(id); carregaRegime(id);
+    return;
+  }
   const b = e.target.closest('[data-baixa]');
   if (b) { try { await baixar(docs.find(d => d.id === b.dataset.baixa)); } catch (er) { avisa(er.message); } }
 });

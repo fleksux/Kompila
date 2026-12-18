@@ -119,3 +119,16 @@ body.carregando .ob{opacity:0}
 .tr-arte--pdf{display:flex;flex-direction:column;gap:2px;padding:12px 14px;text-decoration:none;color:var(--ui-txt);background:#F7FAFF}
 .tr-arte--pdf span{font-size:13px;color:var(--ui-txt-3)}
 @media (max-width:720px){.ob-vid__arte{grid-column:1 / -1}}
+
+/* 0090: materiais da etapa Regime tributário */
+.ob-mats{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ob-mat{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;justify-items:start;padding:8px;border:1px solid var(--ui-linha-2);border-radius:8px;min-width:150px}
+.ob-mat b{grid-column:1 / -1;font-size:12px;color:var(--ui-txt)}
+.ob-reg{display:grid;gap:8px;margin-bottom:6px}
+.ob-reg__mats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.ob-reg__m{display:inline-flex;align-items:center;gap:6px}
+.ob-reg__m.is-off{color:var(--ui-txt-3)}
+.ob-reg__pe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ob-reg__pe .ui-in{max-width:220px}
+.ob-reg__hist{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12px;color:var(--ui-txt-2)}
+.ob-reg__hist em{font-style:normal;font-weight:700}
