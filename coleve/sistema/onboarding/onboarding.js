@@ -184,7 +184,7 @@ async function carregaEmpresas() {
     banco.from('pessoa').select('id,nome').eq('tipo', 'equipe'),
     banco.from('v_onboarding_video_empresa').select('*')
   ]);
-  tarefas = ts || []; passos = new Map((ps || []).map(p => [p.codigo, p])); empresas = new Map((es || []).map(e => [e.id, e]));
+  passos = new Map((ps || []).map(p => [p.codigo, p])); tarefas = (ts || []).filter(t => t.status !== 'cancelado' && passos.get(t.passo)?.ativo !== false);   // passo desligado (ex.: G-Click, 18/12) some da tela empresas = new Map((es || []).map(e => [e.id, e]));
   pessoas = new Map((eq || []).map(p => [p.id, p.nome])); progVid = pv || [];
   const { data: ds } = tarefas.length ? await banco.from('documento').select('id,nome,tarefa_id,criado_em').in('tarefa_id', tarefas.map(t => t.id)) : { data: [] };
   docs = ds || [];
