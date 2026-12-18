@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alteração de empresa · prévia para aprovação · Coleve</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1A71FF">
+<link rel="icon" href="../../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../checklist.css?v=1">
+<style>
+.pv-faixa{background:var(--grafite);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.pv-faixa b{color:#B9FC01}
+.pv-etapas{display:flex;gap:6px;margin:4px 0 16px;overflow-x:auto;padding-bottom:2px}
+.pv-etapas span{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:6px 11px;background:#fff;color:var(--cinza-2);border:1px solid var(--linha)}
+.pv-etapas span.is-on{background:var(--azul);border-color:var(--azul);color:#fff}
+.pv-tipo{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:10px}
+.pv-tipo > b{display:block;font-size:14px;margin-bottom:4px}
+.pv-tipo > small{display:block;font-size:13px;color:var(--cinza);margin-bottom:10px}
+.pv-cards{display:grid;grid-template-columns:1fr;gap:8px}
+.pv-card{position:relative;display:grid;grid-template-columns:40px 1fr 26px;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--linha);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.pv-card:focus-visible{outline:none;box-shadow:0 0 0 4px var(--azul-claro)}
+.pv-card__l{width:40px;height:40px;border-radius:50%;background:var(--azul-claro);color:var(--azul-2);display:grid;place-items:center;font-weight:800;font-size:16px}
+.pv-card b{display:block;font-size:15px;font-weight:700;line-height:1.2}
+.pv-card small{display:block;font-size:13px;color:var(--cinza);margin-top:2px;line-height:1.3}
+.pv-card__x{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--linha);display:grid;place-items:center}
+.pv-card.is-on{border-color:var(--azul);background:#F7FAFF}
+.pv-card.is-on .pv-card__l{background:var(--azul);color:#fff}
+.pv-card.is-on .pv-card__x{background:var(--azul);border-color:var(--azul)}
+.pv-card.is-on .pv-card__x::after{content:"";width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.pv-card.is-trava{background:var(--fundo);border-style:dashed}
+.pv-card.is-trava .pv-card__l{background:#E6E9EF;color:var(--cinza-2)}
+.pv-card.is-trava small{color:var(--laranja)}
+.pv-card.is-fiscal small em{font-style:normal;color:var(--azul-2);font-weight:700}
+.pv-msg{display:flex;gap:10px;align-items:flex-start;font-size:14px;border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--azul-claro)}
+.pv-msg--alerta{background:var(--laranja-claro);color:#7C2D12}
+.pv-msg .ck-btn{min-height:36px;padding:0 14px;font-size:14px;margin-top:8px}
+.pv-conta{font-size:14px;color:var(--cinza);margin:14px 4px 6px}
+.pv-conta b{color:var(--grafite)}
+.pv-item{border-top:4px solid var(--azul)}
+.pv-item h3 .pv-card__l{width:30px;height:30px;font-size:14px;background:var(--azul);color:#fff}
+.pv-campo{display:grid;gap:6px}
+.pv-campo > span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;font-weight:600}
+.pv-campo > span i{font-style:normal;color:var(--laranja)}
+.pv-campo > span small{font-weight:400;color:var(--cinza-2);font-size:12px}
+.pv-campo > span u{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--azul-2)}
+.pv-campo .ck-in[disabled]{background:#FAFBFD;color:var(--cinza-2)}
+.pv-campo .ck-esc span{opacity:.75;cursor:default;min-height:38px;font-size:14px;padding:0 13px}
+.pv-anexo{display:flex;align-items:center;gap:10px;border:1.5px dashed #C9D6EE;border-radius:12px;padding:10px 12px;font-size:14px}
+.pv-anexo::before{content:"";flex:none;width:28px;height:28px;border-radius:8px;background:var(--azul-claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A71FF' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/16px no-repeat}
+.pv-anexo i{font-style:normal;color:var(--laranja)}
+.pv-anexo small{display:block;color:var(--cinza-2);font-size:12px}
+.pv-sub{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza-2);margin:6px 0 -4px}
+.pv-lista h3{font-size:17px}
+.pv-lista ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.pv-lista li{margin:3px 0}
+.pv-lista li i{font-style:normal;color:var(--laranja);font-weight:700}
+.pv-lista li small{color:var(--cinza-2)}
+.pv-lista .pv-sub{margin:12px 0 0}
+.pv-ocul{font-size:12px;font-weight:700;color:var(--cinza);background:var(--fundo);border-radius:999px;padding:2px 9px;margin-left:6px}
+.pv-sug ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.pv-sug li{margin:6px 0}
+.pv-leg{font-size:13px;color:var(--cinza);margin:4px 4px 10px}
+.pv-leg i{font-style:normal;color:var(--laranja);font-weight:700}
+@media (min-width:720px){.pv-cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="ck-hero">
+  <span class="ck-hero__forma" aria-hidden="true"></span>
+  <span class="ck-hero__gota"><img src="../../../img/logo_contabilidade.svg" alt="Coleve" width="1583" height="561"></span>
+  <div class="ck-hero__txt">
+    <p class="ck-hero__olho">Prévia para aprovação</p>
+    <h1>Alteração de empresa</h1>
+    <p class="ck-hero__quem">Tela da Etapa 2 e lista final de campos por item</p>
+  </div>
+</header>
+
+<main class="ck">
+  <p class="pv-faixa"><b>Prévia.</b> Nada aqui é gravado nem enviado. Troque o tipo de empresa e marque os cartões para ver o que o cliente vai enxergar.</p>
+
+  <div class="ck-sec"><h2>Parte 1</h2><small>a tela da Etapa 2</small></div>
+
+  <div class="pv-etapas" aria-label="Etapas">
+    <span>1 Identificação</span><span class="is-on">2 O que alterar</span><span>3 Campos e anexos</span><span>4 Hoje x vai ficar</span><span>5 Declaração e envio</span>
+  </div>
+
+  <div class="pv-tipo">
+    <b>Tipo de empresa</b>
+    <small>Na tela real ele vem da Etapa 1 (ou do cadastro). Aqui é só para simular as regras.</small>
+    <div class="ck-esc" id="tipos"></div>
+  </div>
+
+  <div class="ck-card">
+    <h3 style="font-size:20px;margin-bottom:4px">O que você quer alterar?</h3>
+    <p class="ck-nota" style="margin:0 0 12px">Marque quantos quiser. Só vão aparecer as perguntas e os documentos do que você marcar.</p>
+    <div id="avisos"></div>
+    <div class="pv-cards" id="cards"></div>
+  </div>
+
+  <p class="pv-conta" id="conta"></p>
+  <div id="previa"></div>
+
+  <div class="ck-sec" style="margin-top:40px"><h2>Parte 2</h2><small>lista final de campos por item</small></div>
+  <p class="pv-leg"><i>*</i> obrigatório quando o item for marcado. Todo campo tem a opção "Não sei / preciso de ajuda", que deixa enviar e avisa a equipe.</p>
+  <div id="lista"></div>
+
+  <div class="ck-sec"><h2>Regras</h2><small>valem para todos os itens</small></div>
+  <div class="ck-card pv-lista" id="regras"></div>
+
+  <div class="ck-sec"><h2>Sugestões da Kompila</h2><small>para o Manu decidir</small></div>
+  <div class="ck-card pv-sug" id="sugestoes"></div>
+</main>
+
+<footer class="ck-rodape"><p>Aprovando, a Kompila liga este checklist aos cards de alteração do Paralegal.</p></footer>
+<p class="ck-aviso" id="aviso" role="status" aria-live="polite"></p>
+
+<script>
+// Prévia estática (sem banco). Os mesmos dados desenham a Parte 1 e a Parte 2.
+const TIPOS = [['mei','MEI'],['ei','Empresário Individual'],['ltda1','LTDA com 1 sócio'],['ltda2','LTDA com 2 ou mais sócios'],['outro','Outro']];
+const SN = ['Sim','Não'];
+// f(rótulo, obrigatório, tipo, extra): tipo = txt | area | esc | data | num | sn ; extra = {o:opções, d:dica, c:condição, ph:exemplo, cad:true se vem do cadastro, so:[tipos onde aparece]}
+const f = (l, ob, t='txt', x={}) => ({l, ob, t, ...x});
+const a = (l, ob, c) => ({l, ob, c});
+
+const ITENS = [
+ {k:'A', t:'Razão social', s:'O nome oficial da empresa', campos:[
+   f('Nome, 1ª opção', 1, 'txt', {ph:'Ex.: Silva Serviços de Engenharia Ltda', d:'em ordem de preferência'}),
+   f('Nome, 2ª opção', 1, 'txt', {ph:'Caso o 1º já exista'}),
+   f('Nome, 3ª opção', 1, 'txt'),
+   f('Motivo da troca', 0, 'area', {ph:'Ex.: mudamos de ramo'})],
+  anexos:[], regras:['MEI: aviso de que a troca do nome passa por análise da equipe da Coleve.']},
+ {k:'B', t:'Nome fantasia', s:'O nome que aparece para o público', campos:[
+   f('O que você quer fazer?', 1, 'esc', {o:['Incluir','Trocar','Retirar']}),
+   f('Novo nome fantasia', 1, 'txt', {c:'se incluir ou trocar', ph:'Ex.: Casa Silva'})], anexos:[], regras:[]},
+ {k:'C', t:'Endereço', s:'Mudança de endereço da empresa', campos:[
+   f('CEP', 1, 'txt', {ph:'00000-000', d:'preenche rua, bairro e cidade sozinho'}),
+   f('Rua', 1), f('Número', 1), f('Complemento', 0, 'txt', {ph:'Ex.: sala 12'}),
+   f('Bairro', 1), f('Cidade', 1), f('UF', 1),
+   f('IPTU ou inscrição imobiliária', 1, 'txt', {d:'está na capa do carnê do IPTU'}),
+   f('Área utilizada em m²', 1, 'num', {ph:'Ex.: 40'}),
+   f('Tipo do imóvel', 1, 'esc', {o:['Próprio','Alugado','Cedido','Coworking','Residência']}),
+   f('Atende público no local?', 1, 'sn'),
+   f('Tem estoque no local?', 1, 'sn'),
+   f('Data prevista da mudança', 0, 'data')],
+  anexos:[a('Capa do IPTU', 1), a('Contrato de locação', 1, 'se alugado'), a('Contrato do coworking', 1, 'se coworking'), a('Autorização do proprietário', 1, 'se cedido'), a('AVCB/CLCB e licenças', 0, 'se houver')],
+  regras:['Mudou de cidade ou de UF: aviso de que pode haver nova inscrição municipal ou estadual e baixa da antiga.']},
+ {k:'D', t:'Atividades (CNAE)', s:'O que a empresa faz', campos:[
+   f('O que você quer fazer?', 1, 'esc', {o:['Incluir atividade','Excluir atividade','Trocar a principal']}),
+   f('Conte com suas palavras o que a empresa vai fazer', 1, 'area', {ph:'Ex.: instalar carregadores de carro elétrico em condomínios'}),
+   f('Código CNAE', 0, 'txt', {c:'se souber'}),
+   f('Qual será a atividade principal?', 1),
+   f('A atividade é feita no endereço da empresa?', 1, 'sn'),
+   f('Vende mercadoria?', 1, 'sn'),
+   f('Precisa de registro em conselho profissional?', 1, 'sn', {d:'ex.: CREA, CRC, OAB'})],
+  anexos:[a('Registro no conselho', 1, 'se precisar')], regras:['A definição final do CNAE é da equipe da Coleve.']},
+ {k:'E', t:'Capital social', s:'Aumentar ou reduzir o capital', campos:[
+   f('Aumento ou redução?', 1, 'esc', {o:['Aumento','Redução']}),
+   f('Valor atual', 1, 'txt', {cad:true}),
+   f('Novo valor', 1, 'txt', {ph:'R$ 0,00'}),
+   f('Forma', 1, 'esc', {o:['Dinheiro','Bens','Lucros','Outro']}),
+   f('Já foi integralizado?', 1, 'sn', {d:'o dinheiro ou o bem já entrou na empresa'}),
+   f('Prazo para integralizar', 0, 'data'),
+   f('Divisão por sócio', 1, 'txt', {so:['ltda1','ltda2','outro','ei'], ph:'Ex.: João 50%, Maria 50%'}),
+   f('Motivo', 1, 'area', {c:'obrigatório na redução'})],
+  anexos:[a('Comprovante do aporte', 1, 'se dinheiro'), a('Relação e documentos dos bens', 1, 'se bens')],
+  regras:['MEI: some a divisão por sócio.']},
+ {k:'F', t:'Entrada de sócio', s:'Um ou mais sócios novos', campos:[
+   f('Nome completo', 1), f('CPF ou CNPJ', 1), f('RG', 1), f('Data de nascimento', 1, 'data'),
+   f('Nacionalidade', 1, 'txt', {ph:'Ex.: brasileira'}),
+   f('Estado civil', 1, 'esc', {o:['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']}),
+   f('Regime de bens', 1, 'esc', {c:'se casado', o:['Comunhão parcial','Comunhão universal','Separação total','Outro']}),
+   f('Profissão', 1), f('Endereço completo', 1, 'txt', {d:'pelo CEP'}), f('E-mail', 1), f('Celular', 1),
+   f('Participação em %', 1, 'num', {ph:'Ex.: 30'}),
+   f('Como entra?', 1, 'esc', {o:['Compra de cotas','Aporte']}),
+   f('Valor', 1, 'txt', {ph:'R$ 0,00'}),
+   f('Será administrador?', 1, 'sn'),
+   f('Tem outras empresas?', 1, 'sn', {d:'se sim, informar os CNPJs'})],
+  anexos:[a('RG e CPF, ou CNH', 1), a('Comprovante de residência', 1), a('Certidão de casamento', 1, 'se casado'), a('Contrato social e documento do representante', 1, 'se o sócio for empresa')],
+  regras:['Botão "Adicionar outro sócio" repete o bloco.','A soma das participações tem de dar 100%, senão o envio fica bloqueado.']},
+ {k:'G', t:'Saída de sócio', s:'Um sócio deixa a empresa', campos:[
+   f('Quem sai?', 1, 'esc', {o:['Sócio 1','Sócio 2'], d:'lista dos sócios do cadastro'}),
+   f('Data da saída', 1, 'data'),
+   f('Motivo', 1, 'esc', {o:['Venda de cotas','Retirada','Falecimento','Exclusão']}),
+   f('Quem recebe as cotas?', 1),
+   f('Valor e forma de pagamento', 1, 'txt', {ph:'Ex.: R$ 20.000 em 4 vezes'}),
+   f('O sócio concorda e vai assinar?', 1, 'sn')],
+  anexos:[a('Certidão de óbito e documentos do inventário', 1, 'se falecimento')],
+  regras:['Falecimento, exclusão ou sócio que não concorda: vira "Análise especial" e a equipe é avisada antes de seguir.','Se ficar só um sócio: aviso de que a empresa passa a ter sócio único.']},
+ {k:'H', t:'Transferência de cotas', s:'Entre os sócios que já estão', campos:[
+   f('Quem transfere?', 1, 'esc', {o:['Sócio 1','Sócio 2']}), f('Quem recebe?', 1, 'esc', {o:['Sócio 1','Sócio 2']}),
+   f('Percentual', 1, 'num', {ph:'Ex.: 10'}), f('Venda ou doação?', 1, 'esc', {o:['Venda','Doação']}), f('Valor', 1, 'txt', {ph:'R$ 0,00'})],
+  anexos:[], regras:['Soma final das participações em 100%.']},
+ {k:'I', t:'Administração', s:'Quem administra e assina', campos:[
+   f('Incluir ou retirar administrador?', 1, 'esc', {o:['Incluir','Retirar']}),
+   f('Nome', 1), f('É sócio?', 1, 'sn'),
+   f('Assina sozinho ou em conjunto?', 1, 'esc', {o:['Sozinho','Em conjunto']}),
+   f('Terá pró-labore?', 1, 'sn'), f('Valor do pró-labore', 0, 'txt', {c:'se sim', ph:'R$ 0,00'})],
+  anexos:[a('Documento com foto', 1, 'se administrador novo'), a('Comprovante de residência', 1, 'se administrador novo')], regras:[]},
+ {k:'J', t:'Dados de um sócio', s:'Nome, estado civil ou endereço', campos:[
+   f('Qual sócio?', 1, 'esc', {o:['Sócio 1','Sócio 2']}),
+   f('O que mudou?', 1, 'esc', {o:['Nome','Estado civil','Endereço','Documento']}),
+   f('Novo dado', 1)],
+  anexos:[a('Comprovante do novo dado', 1, 'certidão, comprovante de residência ou documento novo')], regras:[]},
+ {k:'K', t:'E-mail e telefone', s:'Contato da empresa', campos:[
+   f('O que mudou?', 1, 'esc', {o:['E-mail','Telefone','Os dois']}),
+   f('Novo e-mail', 1, 'txt', {c:'se mudou'}), f('Novo telefone', 1, 'txt', {c:'se mudou'})], anexos:[], regras:['Só é obrigatório o que o cliente disser que mudou.']},
+ {k:'L', t:'Porte', s:'ME, EPP ou sem enquadramento', campos:[
+   f('Porte atual', 1, 'txt', {cad:true}),
+   f('Porte desejado', 1, 'esc', {o:['ME','EPP','Sem enquadramento']}),
+   f('Faturamento dos últimos 12 meses', 1, 'txt', {ph:'R$ 0,00'})], anexos:[], regras:[]},
+ {k:'M', t:'Tipo de empresa', s:'Ex.: deixar de ser MEI, virar LTDA', campos:[
+   f('Tipo atual', 1, 'txt', {cad:true}),
+   f('Tipo desejado', 1, 'esc', {o:['ME','LTDA','Outro']}),
+   f('Motivo', 1, 'area', {ph:'Ex.: vou ter um sócio'}),
+   f('Data desejada', 0, 'data'),
+   f('Faturamento do ano', 1, 'txt', {ph:'R$ 0,00'}),
+   f('Vai ter sócios?', 1, 'sn', {d:'se sim, abrem aqui os campos da entrada de sócio (F)'})], anexos:[], regras:['Se "Vai ter sócios" for sim, abre o bloco do item F.']},
+ {k:'N', t:'Regime tributário', s:'Simples, Presumido ou Real', fiscal:true, campos:[
+   f('Regime atual', 1, 'txt', {cad:true}),
+   f('Regime desejado', 1, 'esc', {o:['Simples Nacional','Lucro Presumido','Lucro Real','Quero orientação da Coleve']}),
+   f('Faturamento dos últimos 12 meses', 1, 'txt', {ph:'R$ 0,00'}),
+   f('Folha de pagamento por mês', 1, 'txt', {ph:'R$ 0,00'})], anexos:[], regras:['Não é alteração contratual: abre tarefa para o Fiscal, com estudo antes da mudança.']},
+ {k:'O', t:'Filial', s:'Abrir, alterar ou fechar', campos:[
+   f('O que você quer fazer?', 1, 'esc', {o:['Abrir','Alterar','Fechar']}),
+   f('CNPJ da filial', 1, 'txt', {c:'se já existir'}),
+   f('Atividades da filial', 1, 'area'),
+   f('Endereço da filial', 1, 'txt', {c:'se abrir ou mudar de endereço: usa os campos do item C'})], anexos:[], regras:[]},
+ {k:'P', t:'Outra alteração', s:'Algo que não está na lista', campos:[
+   f('Conte o que você quer alterar', 1, 'area')], anexos:[a('Arquivos', 0, 'se tiver')], regras:[]},
+];
+
+const GERAIS = {campos:[f('Quem vai assinar tem gov.br prata ou ouro, ou certificado digital?', 1, 'esc', {o:['Gov.br prata ou ouro','Certificado digital','Não tenho','Não sei']}) ],
+  anexos:[a('Último contrato social consolidado ou a última alteração', 1, 'só se ainda não estiver no sistema'), a('Cartão CNPJ', 1, 'só se ainda não estiver no sistema'), a('Documento dos sócios que vão assinar', 1, 'só se ainda não estiver no sistema')]};
+
+// Regras por tipo: 'oculto' some; 'migrar' aparece travado e oferece o item M.
+const REGRA = {
+  mei:{G:'oculto',H:'oculto',I:'oculto',L:'oculto',F:'migrar',O:'migrar'},
+  ei:{G:'oculto',H:'oculto',F:'migrar'},
+  ltda1:{}, ltda2:{}, outro:{}
+};
+const MIGRA_TXT = {
+  mei:{F:'Para ter sócio, a empresa precisa deixar de ser MEI.', O:'Para abrir filial, a empresa precisa deixar de ser MEI.'},
+  ei:{F:'Para ter sócio, o Empresário Individual precisa virar LTDA.'}
+};
+
+let tipo = 'ltda2';
+const marc = new Set();
+let fViaM = false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const estado = k => (REGRA[tipo]||{})[k] || 'ok';
+const campoVis = c => !c.so || c.so.includes(tipo);
+
+function aviso(t){ const el=$('#aviso'); el.textContent=t; el.classList.add('is-on'); clearTimeout(aviso.t); aviso.t=setTimeout(()=>el.classList.remove('is-on'),3200); }
+
+function desenhaTipos(){
+  $('#tipos').innerHTML = TIPOS.map(([v,l]) => `<label><input type="radio" name="tipo" value="${v}" ${v===tipo?'checked':''}><span>${l}</span></label>`).join('');
+  $('#tipos').onchange = e => {
+    tipo = e.target.value;
+    const tirados = [...marc].filter(k => estado(k) !== 'ok');
+    tirados.forEach(k => marc.delete(k));
+    if (!marc.has('M')) fViaM = false;
+    if (tirados.length) aviso('Desmarcado por não valer para este tipo: ' + tirados.join(', '));
+    tudo();
+  };
+}
+
+function desenhaCards(){
+  const avs = [];
+  if (tipo==='mei' && marc.has('A')) avs.push(['','Para MEI, a troca do nome passa por análise da equipe da Coleve antes.']);
+  if (tipo==='ltda2' && marc.has('G')) avs.push(['','Se depois da saída ficar só um sócio, a empresa passa a ter sócio único. A gente explica o que muda.']);
+  if (marc.has('N')) avs.push(['','Regime tributário não muda o contrato: vai para o Fiscal, que faz um estudo antes.']);
+  $('#avisos').innerHTML = avs.map(([c,t]) => `<p class="pv-msg ${c}">${t}</p>`).join('') + `<div id="migra"></div>`;
+  $('#cards').innerHTML = ITENS.filter(it => estado(it.k)!=='oculto').map(it => {
+    const st = estado(it.k);
+    const on = marc.has(it.k) || (it.k==='F' && fViaM);
+    const sub = st==='migrar' ? 'Precisa mudar o tipo de empresa (item M)' : it.fiscal ? `${it.s} · <em>vai para o Fiscal</em>` : it.s;
+    return `<button type="button" class="pv-card ${on&&st==='ok'?'is-on':''} ${st==='migrar'?'is-trava':''} ${it.fiscal?'is-fiscal':''}" data-k="${it.k}" aria-pressed="${on}">
+      <span class="pv-card__l">${it.k}</span><span><b>${it.t}</b><small>${sub}</small></span><span class="pv-card__x"></span></button>`;
+  }).join('');
+}
+
+function clicaCard(k){
+  if (estado(k)==='migrar'){
+    $('#migra').innerHTML = `<div class="pv-msg pv-msg--alerta"><div>${MIGRA_TXT[tipo][k]} Isso é feito pelo item M, Tipo de empresa.<br><button type="button" class="ck-btn ck-btn--pri" id="oferM">Marcar o item M${k==='F'?' com sócio':''}</button></div></div>`;
+    $('#oferM').onclick = () => { marc.add('M'); if (k==='F') fViaM = true; tudo(); aviso('Item M marcado'); };
+    return;
+  }
+  if (marc.has(k)){ marc.delete(k); if (k==='M') fViaM=false; aviso('Ao desmarcar com algo já digitado, o sistema pergunta antes de apagar.'); }
+  else marc.add(k);
+  tudo();
+}
+
+function campoHTML(c){
+  const rot = `<span>${esc(c.l)}${c.ob?' <i>*</i>':''}${c.c?` <small>(${esc(c.c)})</small>`:''}${c.cad?' <small>(já vem do cadastro, ele só confere)</small>':''}<u>Não sei</u></span>`;
+  let inp;
+  if (c.t==='esc' || c.t==='sn') inp = `<div class="ck-esc">${(c.o||SN).map(o=>`<label><input type="radio" disabled><span>${esc(o)}</span></label>`).join('')}</div>`;
+  else if (c.t==='area') inp = `<textarea class="ck-in" disabled placeholder="${esc(c.ph||'')}"></textarea>`;
+  else inp = `<input class="ck-in" disabled placeholder="${esc(c.cad?'Ex.: valor do cadastro':(c.t==='data'?'dd/mm/aaaa':(c.ph||'')))}">`;
+  return `<label class="pv-campo">${rot}${inp}${c.d?`<small class="ck-nota" style="margin:0">${esc(c.d)}</small>`:''}</label>`;
+}
+const anexoHTML = x => `<div class="pv-anexo"><div>${esc(x.l)}${x.ob?' <i>*</i>':''}${x.c?`<small>${esc(x.c)}</small>`:''}</div></div>`;
+
+function blocoHTML(it, titulo){
+  const cs = it.campos.filter(campoVis);
+  return `<section class="ck-card pv-item"><h3><span class="pv-card__l">${it.k}</span>${esc(titulo||it.t)}</h3>
+    <div class="ck-campos ck-campos--2">${cs.map(campoHTML).join('')}</div>
+    ${it.anexos.length?`<p class="pv-sub" style="margin-top:16px">Anexos</p><div class="ck-campos" style="margin-top:10px">${it.anexos.map(anexoHTML).join('')}</div>`:''}
+    <p class="ck-nota" style="margin-top:12px">Foto, PDF, JPG ou PNG, até 20 MB por arquivo.</p></section>`;
+}
+
+function desenhaPrevia(){
+  const lista = ITENS.filter(it => marc.has(it.k));
+  let n = 0;
+  lista.forEach(it => n += it.campos.filter(c=>campoVis(c)&&c.ob).length + it.anexos.filter(x=>x.ob&&!x.c).length);
+  if (!lista.length){ $('#conta').innerHTML = 'Nenhum item marcado. Marque um cartão para ver a Etapa 3 aparecer aqui.'; $('#previa').innerHTML=''; return; }
+  $('#conta').innerHTML = `Etapa 3 que o cliente vai ver: <b>${lista.length} ${lista.length>1?'itens':'item'}</b>, <b>${n}</b> respostas obrigatórias. Nada do que não foi marcado aparece.`;
+  let h = '';
+  lista.forEach(it => {
+    h += blocoHTML(it);
+    if (it.k==='M' && fViaM) h += blocoHTML(ITENS.find(x=>x.k==='F'), 'Novo sócio (campos do item F, abertos pelo item M)');
+  });
+  h += `<section class="ck-card pv-item" style="border-top-color:var(--grafite)"><h3>Documentos gerais</h3>
+    <p class="ck-nota" style="margin:0 0 12px">Pedidos uma vez só, e só o que ainda não estiver no sistema.</p>
+    <div class="ck-campos">${GERAIS.campos.map(campoHTML).join('')}${GERAIS.anexos.map(anexoHTML).join('')}</div>
+    <div class="ck-gov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>A Coleve nunca pede senha do gov.br, do certificado digital ou do banco.</span></div></section>`;
+  $('#previa').innerHTML = h;
+}
+
+function desenhaLista(){
+  const nomeT = Object.fromEntries(TIPOS);
+  $('#lista').innerHTML = ITENS.map(it => {
+    const ocul = Object.keys(REGRA).filter(t => REGRA[t][it.k]==='oculto').map(t=>nomeT[t]);
+    const migr = Object.keys(REGRA).filter(t => REGRA[t][it.k]==='migrar').map(t=>nomeT[t]);
+    const li = c => `<li>${esc(c.l)}${c.ob?' <i>*</i>':''}${c.c?` <small>(${esc(c.c)})</small>`:''}${c.cad?' <small>(vem do cadastro)</small>':''}${c.so?` <small>(não aparece para MEI)</small>`:''}</li>`;
+    const regras = [...it.regras];
+    if (ocul.length) regras.push('Some para: ' + ocul.join(', ') + '.');
+    if (migr.length) regras.push('Para ' + migr.join(' e ') + ': aparece travado e oferece o item M.');
+    return `<section class="ck-card pv-lista"><h3><span class="pv-card__l" style="width:30px;height:30px;font-size:14px;background:var(--azul);color:#fff;border-radius:50%;display:inline-grid;place-items:center">${it.k}</span>${esc(it.t)}${it.fiscal?'<span class="pv-ocul">vai para o Fiscal</span>':''}</h3>
+      <p class="pv-sub">Campos</p><ul>${it.campos.map(li).join('')}</ul>
+      ${it.anexos.length?`<p class="pv-sub">Anexos</p><ul>${it.anexos.map(x=>`<li>${esc(x.l)}${x.ob?' <i>*</i>':''}${x.c?` <small>(${esc(x.c)})</small>`:''}</li>`).join('')}</ul>`:''}
+      ${regras.length?`<p class="pv-sub">Regras</p><ul>${regras.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</section>`;
+  }).join('') + `<section class="ck-card pv-lista"><h3>Documentos gerais</h3>
+    <p class="pv-sub">Pedidos uma vez, só se ainda não estiverem no sistema</p>
+    <ul>${GERAIS.anexos.map(x=>`<li>${esc(x.l)} <i>*</i></li>`).join('')}</ul>
+    <p class="pv-sub">Pergunta</p><ul><li>${esc(GERAIS.campos[0].l)} <i>*</i> <small>(Gov.br prata ou ouro, Certificado digital, Não tenho, Não sei)</small></li></ul>
+    <p class="pv-sub">Nunca</p><ul><li>Senha do gov.br, do certificado digital ou do banco não existe como campo. Não é pedida nem guardada.</li></ul></section>`;
+}
+
+function desenhaRegras(){
+  $('#regras').innerHTML = `<ul>
+    <li>Só aparece o que foi marcado. Desmarcou: os campos somem e deixam de ser obrigatórios; se já tinha algo digitado, o sistema pergunta antes de apagar.</li>
+    <li>MEI: somem G, H, I, L e a divisão por sócio do E. Razão social mostra aviso de análise. Sócio (F) e filial (O) aparecem travados e oferecem o item M.</li>
+    <li>Empresário Individual: somem G e H. Sócio (F) aparece travado e oferece o item M.</li>
+    <li>Soma das participações dos sócios exatamente 100%, senão o envio fica bloqueado.</li>
+    <li>Saída que deixa só um sócio: aviso de sócio único.</li>
+    <li>Dado pedido em dois itens é preenchido uma vez só.</li>
+    <li>Todo campo: explicação curta com exemplo e a opção "Não sei / preciso de ajuda", que deixa enviar e marca pendência para a equipe.</li>
+    <li>Valida CPF, CNPJ, CEP, e-mail e datas. Endereço preenchido pelo CEP. Salvar e continuar depois.</li>
+    <li>Depois do envio: protocolo, PDF "como está hoje x como vai ficar", anexos no Drive do cliente em SOCIETARIO, tarefa no card do Paralegal e status para o cliente (Enviado, Em análise, Falta documento, Aguardando assinatura, No órgão, Concluído).</li>
+    <li>Nada é protocolado em órgão público sem a conferência da equipe e a aprovação do cliente.</li></ul>`;
+}
+
+function desenhaSugestoes(){
+  const s = [
+    '<b>Faturamento pedido uma vez.</b> L, M e N pedem faturamento de 12 meses (ou do ano). Vira um campo só, e a equipe já tem esse número no Domínio: sugerimos a Coleve preencher e o cliente só conferir.',
+    '<b>"Como está hoje" sai do cadastro.</b> Valor atual do capital (E), porte atual (L), tipo atual (M), regime atual (N), sócios, CNAEs e endereço já estão em Clientes e no Paralegal. Aparecem preenchidos, sem pedir de novo.',
+    '<b>Quadro de sócios único.</b> E (divisão por sócio), F (participação), G (quem recebe as cotas) e H (transferência) mexem nas mesmas cotas. Sugerimos um quadro "como vai ficar" calculado, onde a regra dos 100% é conferida uma vez.',
+    '<b>Escolher o sócio da lista.</b> Em G, H, I e J o cliente escolhe o sócio entre os do cadastro em vez de digitar o nome.',
+    '<b>Sem documento repetido.</b> Sócio novo (F) que também vira administrador (I) não manda documento duas vezes. Filial (O) usa os campos do endereço (C) sem repetir as perguntas de imóvel que não se aplicam.',
+    '<b>LTDA com 1 sócio.</b> Sugerimos esconder H (não há outro sócio para receber) e, se marcar G, exigir F junto, porque a empresa não pode ficar sem sócio.',
+    '<b>E-mail e telefone (K).</b> Incluímos a pergunta "O que mudou?" para exigir só o que mudou, como a especificação pede.',
+    '<b>Cartão CNPJ.</b> O sistema já lê o CNPJ na Receita: dá para não pedir o cartão ao cliente.',
+    '<b>Tipo "Outro".</b> Mostra todos os itens e marca "Análise especial" para a equipe olhar antes.'
+  ];
+  $('#sugestoes').innerHTML = '<ol>' + s.map(x=>`<li>${x}</li>`).join('') + '</ol>';
+}
+
+function tudo(){ desenhaCards(); desenhaPrevia(); }
+document.addEventListener('click', e => { const b = e.target.closest('.pv-card'); if (b) clicaCard(b.dataset.k); });
+desenhaTipos(); tudo(); desenhaLista(); desenhaRegras(); desenhaSugestoes();
+</script>
+</body>
+</html>
