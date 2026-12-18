@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=5">
 <link rel="stylesheet" href="../moldura.css?v=4">
-<link rel="stylesheet" href="onboarding.css?v=1">
+<link rel="stylesheet" href="onboarding.css?v=2">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -36,6 +36,6 @@
 <p class="ui-aviso" id="aviso" role="status"></p>
 
 <script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=15'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
-<script type="module" src="cliente.js?v=1"></script>
+<script type="module" src="cliente.js?v=2"></script>
 </body>
 </html>

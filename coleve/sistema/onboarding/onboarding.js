@@ -1,5 +1,5 @@
 // Sistema Coleve · gestão do onboarding (0040): passos por empresa (com os itens do societário e anexo por item)
-// e a trilha de vídeos do cliente (a equipe cola a url e ordena).
+// e a trilha de vídeos do cliente (a equipe cola a url e ordena; 0089: arte da etapa, que o cliente vê antes do vídeo).
 import { banco, quemSou } from '../conexao.js?v=2';
 import { anexar, baixar } from '../documentos.js?v=4';
 import { fonteVideo, NOME_FONTE } from './video.js?v=1';
@@ -34,13 +34,18 @@ document.querySelector('.ob-abas').addEventListener('click', e => { const b = e.
 if (!veCliente) $('aba-emp').remove();
 
 // ===================== vídeos =====================
-let videos = [], vistos = new Map();
+let videos = [], vistos = new Map(), artes = new Map();
+const ARTE_MAX = 20 * 1024 * 1024, ARTE_TIPOS = ['image/png', 'image/jpeg', 'application/pdf'];
 async function carregaVideos() {
   const [{ data }, { data: vs }] = await Promise.all([
     banco.from('onboarding_video').select('*').order('ordem').order('criado_em'),
     veCliente ? banco.from('onboarding_video_visto').select('video_id') : Promise.resolve({ data: [] })
   ]);
   videos = data || [];
+  // 0089: prévia das artes (link assinado de 1 h)
+  const caminhos = videos.map(v => v.arte).filter(Boolean);
+  artes = new Map();
+  if (caminhos.length) { const { data: us } = await banco.storage.from('onboarding').createSignedUrls(caminhos, 3600); (us || []).forEach(u => u.signedUrl && artes.set(u.path, u.signedUrl)); }
   vistos = new Map(); (vs || []).forEach(v => vistos.set(v.video_id, (vistos.get(v.video_id) || 0) + 1));
   desenhaVideos();
 }
@@ -54,10 +59,41 @@ function desenhaVideos() {
         <small>${v.url ? (f ? NOME_FONTE[f.tipo] : 'Link inválido') + ` · <a href="${esc(v.url)}" target="_blank" rel="noopener">abrir</a>` : '<span class="sx sx--novo">em gravação</span>'}${veCliente && vistos.get(v.id) ? ` · assistido por ${vistos.get(v.id)}` : ''}</small></span>
       <input class="ui-in ob-vid__dur" data-k="duracao_min" type="number" min="1" value="${v.duracao_min || ''}" placeholder="min" aria-label="Duração em minutos">
       <span class="ob-vid__ac"><label><input type="checkbox" data-k="ativo"${v.ativo ? ' checked' : ''}>No ar</label><button type="button" class="ui-btn ui-btn--fan" data-tira aria-label="Tirar vídeo">Tirar</button></span>
+      <span class="ob-vid__arte">${arteHTML(v)}</span>
     </li>`;
   }).join('') || '<li class="ob-vazio">Nenhum vídeo na trilha.</li>';
 }
+// 0089 (Manu 18/12): arte / papel de trabalho da etapa, que o cliente vê antes do vídeo
+function arteHTML(v) {
+  const u = v.arte && artes.get(v.arte);
+  const previa = !v.arte ? '<span class="ob-arte__vazia">sem arte</span>'
+    : v.arte_mime === 'application/pdf' ? `<a class="ob-arte__pdf" href="${esc(u || '#')}" target="_blank" rel="noopener">PDF</a>`
+    : `<a href="${esc(u || '#')}" target="_blank" rel="noopener"><img class="ob-arte__img" src="${esc(u || '')}" alt="Arte: ${esc(v.titulo)}" loading="lazy"></a>`;
+  return `<span class="ob-arte__rot">Arte (antes do vídeo)</span>${previa}
+    ${v.arte ? `<small>${esc(v.arte_nome || '')}</small>` : '<small>PNG, JPG ou PDF até 20 MB</small>'}
+    <span class="ui-btn ob-anexa">${v.arte ? 'Trocar' : 'Anexar arte'}<input type="file" accept="image/png,image/jpeg,application/pdf,.png,.jpg,.jpeg,.pdf" data-arte aria-label="Anexar arte de ${esc(v.titulo)}"></span>
+    ${v.arte ? '<button type="button" class="ui-btn ui-btn--fan" data-arte-tira>Tirar arte</button>' : ''}`;
+}
+async function trocaArte(v, f) {
+  const tipo = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : 'image/jpeg');
+  if (!ARTE_TIPOS.includes(tipo)) return avisa('A arte precisa ser PNG, JPG ou PDF.');
+  if (f.size > ARTE_MAX) return avisa('A arte pode ter até 20 MB.');
+  avisa('Enviando a arte…');
+  const nome = f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+  const caminho = `arte/${v.id}/${Date.now()}-${nome}`;
+  const { error } = await banco.storage.from('onboarding').upload(caminho, f, { contentType: tipo });
+  if (error) return avisa('Não deu para enviar a arte: ' + error.message);
+  const { error: e2 } = await banco.from('onboarding_video').update({ arte: caminho, arte_nome: f.name, arte_mime: tipo, atualizado_em: new Date().toISOString() }).eq('id', v.id);
+  if (e2) { await banco.storage.from('onboarding').remove([caminho]); return avisa('Não deu para salvar a arte.'); }
+  if (v.arte) await banco.storage.from('onboarding').remove([v.arte]);
+  avisa('Arte salva. O cliente vê antes do vídeo.'); carregaVideos();
+}
 $('vid').addEventListener('change', async e => {
+  if (e.target.matches('[data-arte]')) {
+    const v = videos.find(x => x.id === e.target.closest('[data-v]').dataset.v), f = e.target.files[0]; e.target.value = '';
+    if (v && f) await trocaArte(v, f);
+    return;
+  }
   const li = e.target.closest('[data-v]'), k = e.target.dataset.k; if (!li || !k) return;
   let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value.trim();
   if (k === 'titulo' && !v) { avisa('O título não pode ficar vazio.'); return carregaVideos(); }
@@ -77,8 +113,18 @@ $('vid').addEventListener('click', async e => {
     await Promise.all(videos.map((v, k) => v.ordem === k + 1 ? null : banco.from('onboarding_video').update({ ordem: k + 1 }).eq('id', v.id)));
     return carregaVideos();
   }
+  if (e.target.closest('[data-arte-tira]')) {
+    const v = videos.find(x => x.id === li.dataset.v);
+    if (!v?.arte || !confirm('Tirar a arte desta etapa?')) return;
+    const { error } = await banco.from('onboarding_video').update({ arte: null, arte_nome: null, arte_mime: null, atualizado_em: new Date().toISOString() }).eq('id', v.id);
+    if (error) return avisa('Não deu para tirar.');
+    await banco.storage.from('onboarding').remove([v.arte]); avisa('Arte tirada.'); return carregaVideos();
+  }
   if (e.target.closest('[data-tira]') && confirm('Tirar este vídeo da trilha? Quem já assistiu perde a marcação.')) {
-    await banco.from('onboarding_video').delete().eq('id', li.dataset.v); carregaVideos();
+    const v = videos.find(x => x.id === li.dataset.v);
+    await banco.from('onboarding_video').delete().eq('id', li.dataset.v);
+    if (v?.arte) await banco.storage.from('onboarding').remove([v.arte]);
+    carregaVideos();
   }
 });
 $('vid-novo').onclick = async () => {
