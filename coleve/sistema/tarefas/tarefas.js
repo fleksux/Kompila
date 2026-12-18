@@ -366,7 +366,7 @@ $('d-sub-nova').onsubmit = async e => {
 Object.entries(TIPOS).forEach(([k, v]) => $('d-doc-tipo').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
 let docs = [];
 async function carregaDocs(id) {
-  const { data } = await banco.from('documento').select('id,nome,tipo,valor,vencimento,criado_em,protocolo(canal,enviado_em,lido_em,destinatario,status)').eq('tarefa_id', id).order('criado_em');
+  const { data } = await banco.from('documento').select('id,nome,tipo,valor,vencimento,criado_em,vindo_do_cliente,protocolo(canal,enviado_em,lido_em,destinatario,status)').eq('tarefa_id', id).order('criado_em');
   if (aberta?.id !== id) return;
   docs = data || [];
   $('d-doc-lista').innerHTML = docs.map(d => {
@@ -380,6 +380,8 @@ async function carregaDocs(id) {
   const novos = docs.filter(d => !d.protocolo?.length).length;
   $('d-entregar').hidden = !novos;
   $('d-entregar').textContent = novos > 1 ? `Enviar ${novos} documentos ao cliente` : 'Enviar ao cliente';
+  // 0080 (Manu 18/12): o que já foi entregue pode ir de novo pelo WhatsApp/e-mail
+  $('d-reenviar').hidden = !docs.some(d => d.protocolo?.length && !d.vindo_do_cliente);
 }
 $('d-arq').onchange = () => { $('d-arq-nome').textContent = $('d-arq').files[0]?.name || 'Escolher arquivo'; };
 $('d-anexo').onsubmit = async e => {
@@ -400,6 +402,15 @@ $('d-doc-lista').addEventListener('click', async e => {
   try { await baixar(docs.find(d => d.id === b.dataset.id)); } catch (err) { avisa(err.message); }
   b.disabled = false; b.textContent = 'Baixar';
 });
+$('d-reenviar').onclick = async () => {
+  if (!aberta) return;
+  const t = aberta, b = $('d-reenviar'); b.disabled = true; b.textContent = 'Reenviando…';
+  const { data, error } = await banco.rpc('reenviar_documentos', { p_tarefa: t.id });
+  b.disabled = false; b.textContent = 'Reenviar ao cliente';
+  if (error) return avisa('Não deu para reenviar: ' + error.message);
+  avisa(`Reenviado (${data} envio${data > 1 ? 's' : ''}). O comprovante novo aparece na lista de documentos.`);
+  carregaDocs(t.id); carregaAtividade(t.id);
+};
 $('d-entregar').onclick = async () => {
   if (!aberta) return;
   const t = aberta, b = $('d-entregar'); b.disabled = true;

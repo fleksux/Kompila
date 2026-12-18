@@ -247,7 +247,7 @@ function desenhaGrupos(TOP) {
             if (!x) return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>·</td><td><span class="rf-cel" data-s="a_fazer">a gerar</span></td><td></td></tr>`;
             return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>${esc(x.responsavel_nome || '·')}</td>
               <td><span class="rf-cel" data-s="${x.status}"${atrasada(x) ? ' data-atr' : ''}>${ST[x.status]} · ${dm(x.prazo)}</span></td>
-              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${PAG.has(x.id) ? (PAG.get(x.id).pago_em ? `<button type="button" class="ui-btn" data-despaga="${PAG.get(x.id).id}" title="Desfazer: volta a avisar na véspera e no dia">Cliente pagou ✓</button>` : `<button type="button" class="ui-btn" data-paga="${PAG.get(x.id).id}" title="Para os avisos de vencimento desta guia">Cliente pagou</button>`) : ''}${guias.has(x.id) ? confere(x) : x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
+              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${x.status === 'enviado' ? `<button type="button" class="ui-btn" data-reenv="${x.id}" title="Manda de novo pelo WhatsApp e e-mail, com comprovante novo">Reenviar</button>` : ''}${PAG.has(x.id) ? (PAG.get(x.id).pago_em ? `<button type="button" class="ui-btn" data-despaga="${PAG.get(x.id).id}" title="Desfazer: volta a avisar na véspera e no dia">Cliente pagou ✓</button>` : `<button type="button" class="ui-btn" data-paga="${PAG.get(x.id).id}" title="Para os avisos de vencimento desta guia">Cliente pagou</button>`) : ''}${guias.has(x.id) ? confere(x) : x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
           }).join('')}</tbody></table>
           <p class="rf-fonte" style="padding:8px 14px 0">Base do prazo: ${esc(t.o.fonte_prazo || 'a conferir')}</p></details>`;
       }).join('')}</section>`;
@@ -259,6 +259,13 @@ $('mes').onchange = () => { sel = null; carrega(); };
 $('regime').onclick = e => { const b = e.target.closest('button'); if (!b) return; regime = b.dataset.r;
   $('regime').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenha(); };
 document.addEventListener('click', async e => {
+  const r = e.target.closest('[data-reenv]');
+  if (r) {
+    r.disabled = true; r.textContent = 'Reenviando…';
+    const { error } = await banco.rpc('reenviar_documentos', { p_tarefa: r.dataset.reenv });
+    r.disabled = false; r.textContent = error ? 'Reenviar' : 'Reenviado ✓'; if (error) r.title = error.message;
+    return;
+  }
   const p = e.target.closest('[data-paga],[data-despaga]');
   if (p) {
     p.disabled = true;
