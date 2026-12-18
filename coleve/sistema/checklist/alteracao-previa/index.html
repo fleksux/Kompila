@@ -46,7 +46,7 @@
 .pv-campo > span small{font-weight:400;color:var(--cinza-2);font-size:12px}
 .pv-campo > span u{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--azul-2)}
 .pv-campo .ck-in[disabled]{background:#FAFBFD;color:var(--cinza-2)}
-.pv-campo .ck-esc span{opacity:.75;cursor:default;min-height:38px;font-size:14px;padding:0 13px}
+.pv-campo .ck-esc span{min-height:38px;font-size:14px;padding:0 13px}
 .pv-anexo{display:flex;align-items:center;gap:10px;border:1.5px dashed #C9D6EE;border-radius:12px;padding:10px 12px;font-size:14px}
 .pv-anexo::before{content:"";flex:none;width:28px;height:28px;border-radius:8px;background:var(--azul-claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A71FF' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/16px no-repeat}
 .pv-anexo i{font-style:normal;color:var(--laranja)}
@@ -122,7 +122,7 @@ const TIPOS = [['mei','MEI'],['ei','Empresário Individual'],['ltda1','LTDA com 
 const SN = ['Sim','Não'];
 // f(rótulo, obrigatório, tipo, extra): tipo = txt | area | esc | data | num | sn ; extra = {o:opções, d:dica, c:condição, ph:exemplo, cad:true se vem do cadastro, so:[tipos onde aparece]}
 const f = (l, ob, t='txt', x={}) => ({l, ob, t, ...x});
-const a = (l, ob, c) => ({l, ob, c});
+const a = (l, ob, c, se) => ({l, ob, c, se});
 
 const ITENS = [
  {k:'A', t:'Razão social', s:'O nome oficial da empresa', campos:[
@@ -132,19 +132,19 @@ const ITENS = [
    f('Motivo da troca', 0, 'area', {ph:'Ex.: mudamos de ramo'})],
   anexos:[], regras:['MEI: aviso de que a troca do nome passa por análise da equipe da Coleve.']},
  {k:'B', t:'Nome fantasia', s:'O nome que aparece para o público', campos:[
-   f('O que você quer fazer?', 1, 'esc', {o:['Incluir','Trocar','Retirar']}),
-   f('Novo nome fantasia', 1, 'txt', {c:'se incluir ou trocar', ph:'Ex.: Casa Silva'})], anexos:[], regras:[]},
+   f('O que você quer fazer?', 1, 'esc', {k:'acao', o:['Incluir','Trocar','Retirar']}),
+   f('Novo nome fantasia', 1, 'txt', {c:'se incluir ou trocar', se:[['acao',['Incluir','Trocar']]], ph:'Ex.: Casa Silva'})], anexos:[], regras:[]},
  {k:'C', t:'Endereço', s:'Mudança de endereço da empresa', campos:[
    f('CEP', 1, 'txt', {ph:'00000-000', d:'preenche rua, bairro e cidade sozinho'}),
    f('Rua', 1), f('Número', 1), f('Complemento', 0, 'txt', {ph:'Ex.: sala 12'}),
    f('Bairro', 1), f('Cidade', 1), f('UF', 1),
    f('IPTU ou inscrição imobiliária', 1, 'txt', {d:'está na capa do carnê do IPTU'}),
    f('Área utilizada em m²', 1, 'num', {ph:'Ex.: 40'}),
-   f('Tipo do imóvel', 1, 'esc', {o:['Próprio','Alugado','Cedido','Coworking','Residência']}),
+   f('Tipo do imóvel', 1, 'esc', {k:'imovel', o:['Próprio','Alugado','Cedido','Coworking','Residência']}),
    f('Atende público no local?', 1, 'sn'),
    f('Tem estoque no local?', 1, 'sn'),
    f('Data prevista da mudança', 0, 'data')],
-  anexos:[a('Capa do IPTU', 1), a('Contrato de locação', 1, 'se alugado'), a('Contrato do coworking', 1, 'se coworking'), a('Autorização do proprietário', 1, 'se cedido'), a('AVCB/CLCB e licenças', 0, 'se houver')],
+  anexos:[a('Capa do IPTU', 1), a('Contrato de locação', 1, 'se alugado', [['imovel',['Alugado']]]), a('Contrato do coworking', 1, 'se coworking', [['imovel',['Coworking']]]), a('Autorização do proprietário', 1, 'se cedido', [['imovel',['Cedido']]]), a('AVCB/CLCB e licenças', 0, 'se houver')],
   regras:['Mudou de cidade ou de UF: aviso de que pode haver nova inscrição municipal ou estadual e baixa da antiga.']},
  {k:'D', t:'Atividades (CNAE)', s:'O que a empresa faz', campos:[
    f('O que você quer fazer?', 1, 'esc', {o:['Incluir atividade','Excluir atividade','Trocar a principal']}),
@@ -153,59 +153,60 @@ const ITENS = [
    f('Qual será a atividade principal?', 1),
    f('A atividade é feita no endereço da empresa?', 1, 'sn'),
    f('Vende mercadoria?', 1, 'sn'),
-   f('Precisa de registro em conselho profissional?', 1, 'sn', {d:'ex.: CREA, CRC, OAB'})],
-  anexos:[a('Registro no conselho', 1, 'se precisar')], regras:['A definição final do CNAE é da equipe da Coleve.']},
+   f('Precisa de registro em conselho profissional?', 1, 'sn', {k:'conselho', d:'ex.: CREA, CRC, OAB'})],
+  anexos:[a('Registro no conselho', 1, 'se precisar', [['conselho',['Sim']]])], regras:['A definição final do CNAE é da equipe da Coleve.']},
  {k:'E', t:'Capital social', s:'Aumentar ou reduzir o capital', campos:[
-   f('Aumento ou redução?', 1, 'esc', {o:['Aumento','Redução']}),
+   f('Aumento ou redução?', 1, 'esc', {k:'sentido', o:['Aumento','Redução']}),
    f('Valor atual', 1, 'txt', {cad:true}),
    f('Novo valor', 1, 'txt', {ph:'R$ 0,00'}),
-   f('Forma', 1, 'esc', {o:['Dinheiro','Bens','Lucros','Outro']}),
+   f('Forma', 1, 'esc', {k:'forma', o:['Dinheiro','Bens','Lucros','Outro']}),
    f('Já foi integralizado?', 1, 'sn', {d:'o dinheiro ou o bem já entrou na empresa'}),
    f('Prazo para integralizar', 0, 'data'),
    f('Divisão por sócio', 1, 'txt', {so:['ltda1','ltda2','outro','ei'], ph:'Ex.: João 50%, Maria 50%'}),
-   f('Motivo', 1, 'area', {c:'obrigatório na redução'})],
-  anexos:[a('Comprovante do aporte', 1, 'se dinheiro'), a('Relação e documentos dos bens', 1, 'se bens')],
+   f('Motivo da redução', 1, 'area', {c:'só na redução', se:[['sentido',['Redução']]]})],
+  anexos:[a('Comprovante do aporte', 1, 'se dinheiro', [['forma',['Dinheiro']]]), a('Relação e documentos dos bens', 1, 'se bens', [['forma',['Bens']]])],
   regras:['MEI: some a divisão por sócio.']},
  {k:'F', t:'Entrada de sócio', s:'Um ou mais sócios novos', campos:[
-   f('Nome completo', 1), f('CPF ou CNPJ', 1), f('RG', 1), f('Data de nascimento', 1, 'data'),
+   f('O novo sócio é', 1, 'esc', {k:'pessoa', o:['Pessoa física','Empresa']}),
+   f('Nome completo ou razão social', 1), f('CPF ou CNPJ', 1), f('RG', 1, 'txt', {c:'pessoa física', se:[['pessoa',['Pessoa física']]]}), f('Data de nascimento', 1, 'data'),
    f('Nacionalidade', 1, 'txt', {ph:'Ex.: brasileira'}),
-   f('Estado civil', 1, 'esc', {o:['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']}),
-   f('Regime de bens', 1, 'esc', {c:'se casado', o:['Comunhão parcial','Comunhão universal','Separação total','Outro']}),
+   f('Estado civil', 1, 'esc', {k:'ec', o:['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']}),
+   f('Regime de bens', 1, 'esc', {c:'se casado', se:[['ec',['Casado(a)','União estável']]], o:['Comunhão parcial','Comunhão universal','Separação total','Outro']}),
    f('Profissão', 1), f('Endereço completo', 1, 'txt', {d:'pelo CEP'}), f('E-mail', 1), f('Celular', 1),
    f('Participação em %', 1, 'num', {ph:'Ex.: 30'}),
    f('Como entra?', 1, 'esc', {o:['Compra de cotas','Aporte']}),
    f('Valor', 1, 'txt', {ph:'R$ 0,00'}),
    f('Será administrador?', 1, 'sn'),
    f('Tem outras empresas?', 1, 'sn', {d:'se sim, informar os CNPJs'})],
-  anexos:[a('RG e CPF, ou CNH', 1), a('Comprovante de residência', 1), a('Certidão de casamento', 1, 'se casado'), a('Contrato social e documento do representante', 1, 'se o sócio for empresa')],
+  anexos:[a('RG e CPF, ou CNH', 1, 'pessoa física', [['pessoa',['Pessoa física']]]), a('Comprovante de residência', 1), a('Certidão de casamento', 1, 'se casado', [['ec',['Casado(a)','União estável']]]), a('Contrato social da empresa sócia', 1, 'se o sócio for empresa', [['pessoa',['Empresa']]]), a('Documento do representante da empresa sócia', 1, 'se o sócio for empresa', [['pessoa',['Empresa']]])],
   regras:['Botão "Adicionar outro sócio" repete o bloco.','A soma das participações tem de dar 100%, senão o envio fica bloqueado.']},
  {k:'G', t:'Saída de sócio', s:'Um sócio deixa a empresa', campos:[
    f('Quem sai?', 1, 'esc', {o:['Sócio 1','Sócio 2'], d:'lista dos sócios do cadastro'}),
    f('Data da saída', 1, 'data'),
-   f('Motivo', 1, 'esc', {o:['Venda de cotas','Retirada','Falecimento','Exclusão']}),
+   f('Motivo', 1, 'esc', {k:'motivo', o:['Venda de cotas','Retirada','Falecimento','Exclusão']}),
    f('Quem recebe as cotas?', 1),
    f('Valor e forma de pagamento', 1, 'txt', {ph:'Ex.: R$ 20.000 em 4 vezes'}),
    f('O sócio concorda e vai assinar?', 1, 'sn')],
-  anexos:[a('Certidão de óbito e documentos do inventário', 1, 'se falecimento')],
+  anexos:[a('Certidão de óbito', 1, 'se falecimento', [['motivo',['Falecimento']]]), a('Documentos do inventário', 1, 'se falecimento', [['motivo',['Falecimento']]])],
   regras:['Falecimento, exclusão ou sócio que não concorda: vira "Análise especial" e a equipe é avisada antes de seguir.','Se ficar só um sócio: aviso de que a empresa passa a ter sócio único.']},
  {k:'H', t:'Transferência de cotas', s:'Entre os sócios que já estão', campos:[
    f('Quem transfere?', 1, 'esc', {o:['Sócio 1','Sócio 2']}), f('Quem recebe?', 1, 'esc', {o:['Sócio 1','Sócio 2']}),
    f('Percentual', 1, 'num', {ph:'Ex.: 10'}), f('Venda ou doação?', 1, 'esc', {o:['Venda','Doação']}), f('Valor', 1, 'txt', {ph:'R$ 0,00'})],
   anexos:[], regras:['Soma final das participações em 100%.']},
  {k:'I', t:'Administração', s:'Quem administra e assina', campos:[
-   f('Incluir ou retirar administrador?', 1, 'esc', {o:['Incluir','Retirar']}),
-   f('Nome', 1), f('É sócio?', 1, 'sn'),
+   f('Incluir ou retirar administrador?', 1, 'esc', {k:'acao', o:['Incluir','Retirar']}),
+   f('Nome', 1), f('É sócio?', 1, 'sn', {k:'socio'}),
    f('Assina sozinho ou em conjunto?', 1, 'esc', {o:['Sozinho','Em conjunto']}),
-   f('Terá pró-labore?', 1, 'sn'), f('Valor do pró-labore', 0, 'txt', {c:'se sim', ph:'R$ 0,00'})],
-  anexos:[a('Documento com foto', 1, 'se administrador novo'), a('Comprovante de residência', 1, 'se administrador novo')], regras:[]},
+   f('Terá pró-labore?', 1, 'sn', {k:'pl'}), f('Valor do pró-labore', 0, 'txt', {c:'se sim', se:[['pl',['Sim']]], ph:'R$ 0,00'})],
+  anexos:[a('Documento com foto', 1, 'administrador novo que não é sócio', [['acao',['Incluir']],['socio',['Não']]]), a('Comprovante de residência', 1, 'administrador novo que não é sócio', [['acao',['Incluir']],['socio',['Não']]])], regras:[]},
  {k:'J', t:'Dados de um sócio', s:'Nome, estado civil ou endereço', campos:[
    f('Qual sócio?', 1, 'esc', {o:['Sócio 1','Sócio 2']}),
-   f('O que mudou?', 1, 'esc', {o:['Nome','Estado civil','Endereço','Documento']}),
+   f('O que mudou?', 1, 'esc', {k:'oque', o:['Nome','Estado civil','Endereço','Documento']}),
    f('Novo dado', 1)],
-  anexos:[a('Comprovante do novo dado', 1, 'certidão, comprovante de residência ou documento novo')], regras:[]},
+  anexos:[a('Certidão (casamento, divórcio ou nascimento)', 1, 'se mudou nome ou estado civil', [['oque',['Nome','Estado civil']]]), a('Comprovante de residência', 1, 'se mudou endereço', [['oque',['Endereço']]]), a('Documento novo', 1, 'se mudou documento', [['oque',['Documento']]])], regras:[]},
  {k:'K', t:'E-mail e telefone', s:'Contato da empresa', campos:[
-   f('O que mudou?', 1, 'esc', {o:['E-mail','Telefone','Os dois']}),
-   f('Novo e-mail', 1, 'txt', {c:'se mudou'}), f('Novo telefone', 1, 'txt', {c:'se mudou'})], anexos:[], regras:['Só é obrigatório o que o cliente disser que mudou.']},
+   f('O que mudou?', 1, 'esc', {k:'oque', o:['E-mail','Telefone','Os dois']}),
+   f('Novo e-mail', 1, 'txt', {c:'se mudou', se:[['oque',['E-mail','Os dois']]]}), f('Novo telefone', 1, 'txt', {c:'se mudou', se:[['oque',['Telefone','Os dois']]]})], anexos:[], regras:['Só é obrigatório o que o cliente disser que mudou.']},
  {k:'L', t:'Porte', s:'ME, EPP ou sem enquadramento', campos:[
    f('Porte atual', 1, 'txt', {cad:true}),
    f('Porte desejado', 1, 'esc', {o:['ME','EPP','Sem enquadramento']}),
@@ -216,17 +217,17 @@ const ITENS = [
    f('Motivo', 1, 'area', {ph:'Ex.: vou ter um sócio'}),
    f('Data desejada', 0, 'data'),
    f('Faturamento do ano', 1, 'txt', {ph:'R$ 0,00'}),
-   f('Vai ter sócios?', 1, 'sn', {d:'se sim, abrem aqui os campos da entrada de sócio (F)'})], anexos:[], regras:['Se "Vai ter sócios" for sim, abre o bloco do item F.']},
+   f('Vai ter sócios?', 1, 'sn', {k:'socios', d:'se sim, abrem aqui os campos da entrada de sócio (F)'})], anexos:[], regras:['Se "Vai ter sócios" for sim, abre o bloco do item F.']},
  {k:'N', t:'Regime tributário', s:'Simples, Presumido ou Real', fiscal:true, campos:[
    f('Regime atual', 1, 'txt', {cad:true}),
    f('Regime desejado', 1, 'esc', {o:['Simples Nacional','Lucro Presumido','Lucro Real','Quero orientação da Coleve']}),
    f('Faturamento dos últimos 12 meses', 1, 'txt', {ph:'R$ 0,00'}),
    f('Folha de pagamento por mês', 1, 'txt', {ph:'R$ 0,00'})], anexos:[], regras:['Não é alteração contratual: abre tarefa para o Fiscal, com estudo antes da mudança.']},
  {k:'O', t:'Filial', s:'Abrir, alterar ou fechar', campos:[
-   f('O que você quer fazer?', 1, 'esc', {o:['Abrir','Alterar','Fechar']}),
-   f('CNPJ da filial', 1, 'txt', {c:'se já existir'}),
+   f('O que você quer fazer?', 1, 'esc', {k:'acao', o:['Abrir','Alterar','Fechar']}),
+   f('CNPJ da filial', 1, 'txt', {c:'se já existir', se:[['acao',['Alterar','Fechar']]]}),
    f('Atividades da filial', 1, 'area'),
-   f('Endereço da filial', 1, 'txt', {c:'se abrir ou mudar de endereço: usa os campos do item C'})], anexos:[], regras:[]},
+   f('Endereço da filial', 1, 'txt', {c:'se abrir ou alterar: usa os campos do item C', se:[['acao',['Abrir','Alterar']]], ph:'CEP, rua, número'})], anexos:[a('Capa do IPTU do endereço da filial', 1, 'se abrir ou alterar', [['acao',['Abrir','Alterar']]]), a('Contrato de locação ou autorização do imóvel da filial', 0, 'se o imóvel não for próprio', [['acao',['Abrir','Alterar']]])], regras:[]},
  {k:'P', t:'Outra alteração', s:'Algo que não está na lista', campos:[
    f('Conte o que você quer alterar', 1, 'area')], anexos:[a('Arquivos', 0, 'se tiver')], regras:[]},
 ];
@@ -285,7 +286,7 @@ function desenhaCards(){
 function clicaCard(k){
   if (estado(k)==='migrar'){
     $('#migra').innerHTML = `<div class="pv-msg pv-msg--alerta"><div>${MIGRA_TXT[tipo][k]} Isso é feito pelo item M, Tipo de empresa.<br><button type="button" class="ck-btn ck-btn--pri" id="oferM">Marcar o item M${k==='F'?' com sócio':''}</button></div></div>`;
-    $('#oferM').onclick = () => { marc.add('M'); if (k==='F') fViaM = true; tudo(); aviso('Item M marcado'); };
+    $('#oferM').onclick = () => { marc.add('M'); if (k==='F') fViaM = true; tudo(); if (k==='F') { const r = document.querySelector('#previa [data-blk="M"] input[data-k="socios"][value="Sim"]'); if (r) r.checked = true; } aviso('Item M marcado'); };
     return;
   }
   if (marc.has(k)){ marc.delete(k); if (k==='M') fViaM=false; aviso('Ao desmarcar com algo já digitado, o sistema pergunta antes de apagar.'); }
@@ -293,41 +294,74 @@ function clicaCard(k){
   tudo();
 }
 
-function campoHTML(c){
+let nb = 0;
+const seAttr = se => se ? ` data-se='${JSON.stringify(se).replace(/'/g,'&#39;')}'` : '';
+function campoHTML(c, blk){
   const rot = `<span>${esc(c.l)}${c.ob?' <i>*</i>':''}${c.c?` <small>(${esc(c.c)})</small>`:''}${c.cad?' <small>(já vem do cadastro, ele só confere)</small>':''}<u>Não sei</u></span>`;
-  let inp;
-  if (c.t==='esc' || c.t==='sn') inp = `<div class="ck-esc">${(c.o||SN).map(o=>`<label><input type="radio" disabled><span>${esc(o)}</span></label>`).join('')}</div>`;
-  else if (c.t==='area') inp = `<textarea class="ck-in" disabled placeholder="${esc(c.ph||'')}"></textarea>`;
-  else inp = `<input class="ck-in" disabled placeholder="${esc(c.cad?'Ex.: valor do cadastro':(c.t==='data'?'dd/mm/aaaa':(c.ph||'')))}">`;
-  return `<label class="pv-campo">${rot}${inp}${c.d?`<small class="ck-nota" style="margin:0">${esc(c.d)}</small>`:''}</label>`;
+  let inp; const nome = blk + '_' + (c.k || ('x' + (++nb)));
+  if (c.t==='esc' || c.t==='sn') inp = `<div class="ck-esc">${(c.o||SN).map(o=>`<label><input type="radio" name="${nome}" value="${esc(o)}"${c.k?` data-k="${c.k}"`:''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+  else if (c.t==='area') inp = `<textarea class="ck-in" placeholder="${esc(c.ph||'')}"></textarea>`;
+  else inp = `<input class="ck-in" placeholder="${esc(c.cad?'Ex.: valor do cadastro':(c.t==='data'?'dd/mm/aaaa':(c.ph||'')))}">`;
+  return `<label class="pv-campo"${seAttr(c.se)}${c.se?' hidden':''}>${rot}${inp}${c.d?`<small class="ck-nota" style="margin:0">${esc(c.d)}</small>`:''}</label>`;
 }
-const anexoHTML = x => `<div class="pv-anexo"><div>${esc(x.l)}${x.ob?' <i>*</i>':''}${x.c?`<small>${esc(x.c)}</small>`:''}</div></div>`;
+// anexo de verdade: botão que abre a câmera ou os arquivos (na prévia o arquivo não sai do aparelho)
+const anexoHTML = x => `<div class="pv-anexo"${seAttr(x.se)}${x.se?' hidden':''}><div style="flex:1;min-width:0">${esc(x.l)}${x.ob?' <i>*</i>':''}${x.c?`<small>${esc(x.c)}</small>`:''}<small class="pv-arq" data-arq></small></div>
+  <label class="ck-btn ck-btn--pri" style="min-height:38px;padding:0 14px;font-size:14px;flex:none">Anexar<input type="file" hidden multiple accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png" data-pv-arq></label></div>`;
 
-function blocoHTML(it, titulo){
+function blocoHTML(it, titulo, blk){
+  blk = blk || it.k;
   const cs = it.campos.filter(campoVis);
-  return `<section class="ck-card pv-item"><h3><span class="pv-card__l">${it.k}</span>${esc(titulo||it.t)}</h3>
-    <div class="ck-campos ck-campos--2">${cs.map(campoHTML).join('')}</div>
-    ${it.anexos.length?`<p class="pv-sub" style="margin-top:16px">Anexos</p><div class="ck-campos" style="margin-top:10px">${it.anexos.map(anexoHTML).join('')}</div>`:''}
-    <p class="ck-nota" style="margin-top:12px">Foto, PDF, JPG ou PNG, até 20 MB por arquivo.</p></section>`;
+  return `<section class="ck-card pv-item" data-blk="${blk}"><h3><span class="pv-card__l">${it.k}</span>${esc(titulo||it.t)}</h3>
+    <div class="ck-campos ck-campos--2">${cs.map(c=>campoHTML(c, blk)).join('')}</div>
+    ${it.k==='G'?'<p class="pv-msg pv-msg--alerta" data-especial hidden>Falecimento, exclusão ou sócio que não concorda: vira "Análise especial". A equipe da Coleve fala com você antes de seguir.</p>':''}
+    ${it.anexos.length?`<p class="pv-sub" style="margin-top:16px">Documentos para anexar</p><div class="ck-campos" style="margin-top:10px">${it.anexos.map(anexoHTML).join('')}</div>
+    <p class="ck-nota" style="margin-top:10px">Foto, PDF, JPG ou PNG, até 20 MB por arquivo. Os que dependem de uma resposta aparecem quando você responde.</p>`:''}
+    ${it.k==='F'?'<button type="button" class="ck-btn" style="margin-top:12px" disabled>+ Adicionar outro sócio</button>':''}</section>`;
+}
+
+function aplicaSe(sec){
+  const val = {};
+  sec.querySelectorAll('input[type=radio][data-k]:checked').forEach(r => val[r.dataset.k] = r.value);
+  sec.querySelectorAll('[data-se]').forEach(el => {
+    const se = JSON.parse(el.dataset.se);
+    el.hidden = !se.every(([k, em]) => em.includes(val[k]));
+  });
+  const esp = sec.querySelector('[data-especial]');
+  if (esp) esp.hidden = !(['Falecimento','Exclusão'].includes(val.motivo) || sec.querySelector('input[type=radio]:checked[value="Não"]')?.closest('.pv-campo')?.textContent.includes('concorda'));
+  if (sec.dataset.blk === 'M') { if (!val.socios) return; const quer = val.socios === 'Sim'; if (quer !== fViaM) { fViaM = quer; desenhaPrevia(); } }
 }
 
 function desenhaPrevia(){
   const lista = ITENS.filter(it => marc.has(it.k));
   let n = 0;
-  lista.forEach(it => n += it.campos.filter(c=>campoVis(c)&&c.ob).length + it.anexos.filter(x=>x.ob&&!x.c).length);
+  lista.forEach(it => n += it.campos.filter(c=>campoVis(c)&&c.ob&&!c.se).length + it.anexos.filter(x=>x.ob&&!x.se).length);
   if (!lista.length){ $('#conta').innerHTML = 'Nenhum item marcado. Marque um cartão para ver a Etapa 3 aparecer aqui.'; $('#previa').innerHTML=''; return; }
-  $('#conta').innerHTML = `Etapa 3 que o cliente vai ver: <b>${lista.length} ${lista.length>1?'itens':'item'}</b>, <b>${n}</b> respostas obrigatórias. Nada do que não foi marcado aparece.`;
+  const antes = {};
+  document.querySelectorAll('#previa input[type=radio]:checked').forEach(r => antes[r.name] = r.value);
+  $('#conta').innerHTML = `Etapa 3 que o cliente vai ver: <b>${lista.length} ${lista.length>1?'itens':'item'}</b>, <b>${n}</b> respostas e documentos obrigatórios (mais os que aparecem conforme as respostas). Nada do que não foi marcado aparece. Pode clicar nas opções e anexar para testar: nada sai do seu aparelho.`;
   let h = '';
   lista.forEach(it => {
     h += blocoHTML(it);
-    if (it.k==='M' && fViaM) h += blocoHTML(ITENS.find(x=>x.k==='F'), 'Novo sócio (campos do item F, abertos pelo item M)');
+    if (it.k==='M' && fViaM) h += blocoHTML(ITENS.find(x=>x.k==='F'), 'Novo sócio (campos do item F, abertos pelo item M)', 'MF');
   });
   h += `<section class="ck-card pv-item" style="border-top-color:var(--grafite)"><h3>Documentos gerais</h3>
     <p class="ck-nota" style="margin:0 0 12px">Pedidos uma vez só, e só o que ainda não estiver no sistema.</p>
-    <div class="ck-campos">${GERAIS.campos.map(campoHTML).join('')}${GERAIS.anexos.map(anexoHTML).join('')}</div>
+    <div class="ck-campos">${GERAIS.campos.map(c=>campoHTML(c,'G0')).join('')}${GERAIS.anexos.map(anexoHTML).join('')}</div>
     <div class="ck-gov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>A Coleve nunca pede senha do gov.br, do certificado digital ou do banco.</span></div></section>`;
   $('#previa').innerHTML = h;
+  Object.entries(antes).forEach(([nm, v]) => { const r = [...document.querySelectorAll(`#previa input[name="${nm}"]`)].find(x => x.value === v); if (r) r.checked = true; });
+  document.querySelectorAll('#previa [data-blk]').forEach(s => { if (s.dataset.blk !== 'M') aplicaSe(s); });
 }
+document.addEventListener('change', e => {
+  const sec = e.target.closest('#previa [data-blk]');
+  if (sec && e.target.type === 'radio') aplicaSe(sec);
+  if (e.target.matches('[data-pv-arq]')) {
+    const fs = [...e.target.files]; const box = e.target.closest('.pv-anexo');
+    if (fs.some(f => f.size > 20*1024*1024)) { aviso('Cada arquivo pode ter até 20 MB.'); e.target.value=''; return; }
+    box.querySelector('[data-arq]').textContent = fs.map(f => f.name).join(', ') + ' (prévia: não foi enviado)';
+    box.style.borderColor = '#16A34A'; box.style.borderStyle = 'solid';
+  }
+});
 
 function desenhaLista(){
   const nomeT = Object.fromEntries(TIPOS);
