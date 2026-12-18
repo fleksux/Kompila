@@ -400,7 +400,7 @@ async function recarregaGaveta() {
   if (aberto?.id !== id) return;
   const p = procs.find(x => x.id === id); if (p) aberto = p;
   abertoEt = et || []; abertoDocs = ds || []; abertoMov = mv || [];
-  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs(); desenhaAlteracao(); desenhaFichaCliente();
+  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs(); desenhaAlteracao(); desenhaFichaCliente(); desenhaLembrete();
   const f = falta || [];
   $('d-falta').hidden = aberto.situacao !== 'andamento' || !f.length || !['entrega'].includes(aberto.etapa_papel);
   $('d-falta').innerHTML = '<b>Falta para concluir:</b> ' + f.map(esc).join(' · ');
@@ -863,4 +863,27 @@ async function desenhaFichaCliente() {
   const n = await desenhaCadastro($('d-cad'), { processo: id });
   if (aberto?.id !== id) return;
   $('d-cad-conta').textContent = n ? `${n} pendente${n > 1 ? 's' : ''}` : '';
+}
+
+// ---------- 0088 (Manu 18/12): lembrete diário às 10h (dias úteis) enquanto o cliente não envia o checklist; pausa por card ----------
+async function desenhaLembrete() {
+  const el = $('d-lembrete');
+  if (!aberto) { el.hidden = true; return; }
+  const id = aberto.id;
+  const { data: l } = await banco.rpc('checklist_lembrete_estado', { p_processo: id });
+  if (aberto?.id !== id) return;
+  if (!l || !l.enviado_em) { el.hidden = true; return; }
+  const dm = d => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const situ = l.cliente_enviou ? 'cliente já enviou, lembrete parado' : l.vencido ? 'link vencido, lembrete parado'
+    : l.pausado ? 'pausado neste card' : !l.ligado_geral ? 'desligado na chave geral' : 'todo dia útil às 10h até o cliente enviar';
+  el.innerHTML = `Lembrete do checklist: ${esc(situ)} · ${l.lembretes} enviado${l.lembretes === 1 ? '' : 's'}${l.ultimo ? ', último em ' + dm(l.ultimo) : ''}
+    ${!l.cliente_enviou && !l.vencido ? `<button type="button" class="ui-btn" id="d-lembrete-bt">${l.pausado ? 'Retomar' : 'Pausar'}</button>` : ''}`;
+  el.hidden = false;
+  const bt = $('d-lembrete-bt');
+  if (bt) bt.onclick = async () => {
+    bt.disabled = true;
+    const { error } = await banco.rpc('checklist_lembrete_pausar', { p_processo: id, p_pausar: !l.pausado });
+    if (error) { bt.disabled = false; return avisa('Não salvou: ' + erroBanco(error)); }
+    avisa(l.pausado ? 'Lembrete retomado.' : 'Lembrete pausado neste card.'); recarregaGaveta();
+  };
 }
