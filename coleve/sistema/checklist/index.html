@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checklist · Coleve</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1A71FF">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="checklist.css?v=1">
+</head>
+<body class="carregando">
+<header class="ck-hero">
+  <span class="ck-hero__forma" aria-hidden="true"></span>
+  <span class="ck-hero__gota"><img src="../../img/logo_contabilidade.svg" alt="Coleve" width="1583" height="561"></span>
+  <div class="ck-hero__txt">
+    <p class="ck-hero__olho" id="olho">Checklist digital</p>
+    <h1 id="titulo">Carregando…</h1>
+    <p class="ck-hero__quem" id="quem"></p>
+  </div>
+</header>
+
+<main class="ck" id="miolo">
+  <section class="ck-prog" id="prog" hidden>
+    <div class="ck-prog__anel"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" id="anel"/></svg><b id="pct">0%</b></div>
+    <div><b id="prog-t"></b><small id="prog-s"></small></div>
+  </section>
+  <div id="corpo" aria-live="polite"></div>
+</main>
+
+<footer class="ck-rodape" id="rodape" hidden><p id="rodape-t"></p></footer>
+<p class="ck-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="checklist.js?v=1"></script>
+</body>
+</html>

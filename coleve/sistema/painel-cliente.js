@@ -143,6 +143,17 @@ export async function painelCliente(main, empresaId = null) {
       </article>
     </section>`;
 
+  // 18/12 (Manu): checklist digital de imposto de renda e abertura de empresa, no topo quando tiver algo para mandar
+  banco.rpc('checklist_do_cliente').then(({ data: ck }) => {
+    if (!ck?.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'pn-ck';
+    sec.setAttribute('aria-label', 'Checklists');
+    sec.innerHTML = ck.map(c => `<a class="pn-ck__i" href="${esc(c.url)}"><span><small>Checklist para você</small><b>${esc(c.titulo)}</b></span>
+      <span class="pn-st ${c.faltam ? 'pn-st--at' : 'pn-st--ok'}">${c.faltam ? `falta${c.faltam > 1 ? 'm' : ''} ${c.faltam}` : 'tudo enviado'}</span><i aria-hidden="true">›</i></a>`).join('');
+    main.querySelector('.pn-kpis')?.before(sec);
+  });
+
   const ultimoIdx = imp.length - 1;
   colunas(document.getElementById('gf-imp'), {
     titulo: 'Impostos por mês, últimos 12 meses',

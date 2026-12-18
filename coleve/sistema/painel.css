@@ -112,3 +112,11 @@ a.pn-kpi:hover{box-shadow:var(--ui-sombra-2)}
 .pn a.ui-btn--fan{color:var(--ui-txt-2)}
 @media (max-width:1100px){.pn-c--3{grid-column:span 6}}
 @media (max-width:860px){.pn-c--3{grid-column:span 12}}
+/* checklist digital (18/12) */
+.pn-ck{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:10px;min-width:0}
+.pn-ck__i{min-width:0;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--ui-r2);background:#1A71FF;color:#fff;text-decoration:none}
+.pn-ck__i > span:first-child{flex:1;min-width:0}
+.pn-ck__i small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.pn-ck__i b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.pn-ck__i .pn-st{background:#fff}
+.pn-ck__i i{font-style:normal;font-size:22px;line-height:1}

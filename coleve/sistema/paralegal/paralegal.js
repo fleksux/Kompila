@@ -2,6 +2,7 @@
 // Kanban de processos (abertura, alteração, baixa, regularização, licenças, outros). Etapa e histórico mudam só
 // pelas funções do banco (paralegal_mover, paralegal_marcar_etapa, paralegal_exigencia...), que gravam quem, quando,
 // observação e próxima ação. O resto do card é editado direto e o banco anota no histórico.
+import { enviarChecklist } from '../checklist/enviar.js?v=1';
 import { banco, quemSou } from '../conexao.js?v=2';
 
 const eu = await quemSou().catch(() => null);
@@ -380,7 +381,7 @@ async function recarregaGaveta() {
   const id = aberto.id;
   const [{ data: et }, { data: ds }, { data: mv }, { data: falta }] = await Promise.all([
     banco.from('paralegal_processo_etapa').select('*').eq('processo_id', id),
-    banco.from('paralegal_doc_item').select('*').eq('processo_id', id).order('grupo').order('ordem').order('nome'),
+    banco.from('paralegal_doc_item').select('*, paralegal_doc_arquivo(id,nome,arquivo,criado_em)').eq('processo_id', id).order('grupo').order('ordem').order('nome'),
     banco.from('paralegal_movimento').select('*').eq('processo_id', id).order('criado_em', { ascending: false }).order('id', { ascending: false }),
     banco.rpc('paralegal_falta_concluir', { p_processo: id }),
     banco.from('paralegal_socio').select('*').eq('processo_id', id).order('ordem').order('criado_em')
@@ -405,7 +406,7 @@ function desenhaCabecalho() {
     ${p.entregue_em ? `<span>Entregue em ${dataBR(p.entregue_em)}</span>` : ''}${sit}`;
   const vivo = p.situacao === 'andamento';
   $('a-avancar').hidden = !vivo || p.etapa_papel === 'concluido';
-  $('a-exig').hidden = !vivo; $('a-entrega').hidden = !vivo; $('a-cancelar').hidden = !vivo;
+  $('a-exig').hidden = !vivo; $('a-entrega').hidden = !vivo; $('a-cancelar').hidden = !vivo; $('a-checklist').hidden = !vivo;
   $('a-entrega').textContent = p.entregue_em ? 'Entrega registrada' : 'Registrar entrega';
   $('a-entrega').disabled = !!p.entregue_em;
   $('a-mover').hidden = p.situacao === 'cancelado';
@@ -417,7 +418,7 @@ function desenhaCabecalho() {
 const CAMPOS = [
   ['empresa_id', 'Empresa', 'emp'], ['razao_social', 'Razão social', 'txt'], ['cnpj', 'CNPJ', 'txt'], ['tipo_juridico', 'Tipo jurídico', 'tj'],
   ['nome_fantasia', 'Nome fantasia', 'txt', 'abertura'], ['porte', 'Porte', 'porte', 'abertura'], ['atuacao', 'Atuação', 'atu', 'abertura'],
-  ['capital_social', 'Capital social (R$)', 'din', 'abertura'], ['descricao_atividades', 'Atividades', 'area', 'abertura'],
+  ['capital_social', 'Capital social (R$)', 'din', 'abertura'], ['descricao_atividades', 'Atividades', 'area', 'abertura'], ['endereco', 'Endereço da empresa', 'txt', 'abertura'],
   ['natureza_desc', 'Natureza', 'txt'], ['municipio', 'Município', 'txt'], ['uf', 'UF', 'uf'], ['orgaos', 'Órgãos', 'txt'],
   ['responsavel_id', 'Responsável', 'pes'], ['executor_id', 'Executor', 'pes'], ['aberto_em', 'Aberto em', 'data'], ['prioridade', 'Prioridade', 'pr'],
   ['prazo_interno', 'Prazo interno', 'data'], ['prazo_externo', 'Prazo externo', 'data'], ['prazo_externo_validado', 'Externo validado', 'chk'],
@@ -548,6 +549,8 @@ function desenhaDocs() {
       <select class="ui-in pl-doc-st" data-s="${d.status}" data-doc-st aria-label="Status do documento">${Object.entries(DOC_ST).map(([k, n]) => `<option value="${k}"${d.status === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <span class="pl-doc-link"><input class="ui-in" type="url" data-doc-link value="${esc(d.link)}" placeholder="Link do arquivo na pasta" aria-label="Link do arquivo">${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir</a>` : ''}</span>
       ${d.status === 'dispensado' && d.observacao ? `<span class="pl-et-info" style="grid-column:1/-1">Dispensado: ${esc(d.observacao)}</span>` : ''}
+      ${d.resposta ? `<span class="pl-et-info pl-doc-resp" style="grid-column:1/-1">O cliente escreveu: ${esc(d.resposta)}</span>` : ''}
+      ${(d.paralegal_doc_arquivo || []).length > 1 ? `<span class="pl-doc-arqs" style="grid-column:1/-1">${d.paralegal_doc_arquivo.sort((a, b) => a.criado_em < b.criado_em ? -1 : 1).map(a => `<a href="https://drive.google.com/file/d/${esc(a.arquivo.slice(6))}/view" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join('')}</span>` : ''}
     </li>`).join('');
   };
   $('d-docs').innerHTML = grupo('cliente', 'Do cliente') + grupo('final', 'Entregáveis (guardar antes de concluir)') || '<li class="pl-et-info">Sem documentos na lista.</li>';
@@ -745,3 +748,9 @@ $('d-socios').addEventListener('click', async e => {
   if (error) return avisa('Não removeu: ' + erroBanco(error));
   abertoSoc = abertoSoc.filter(x => x !== so); desenhaSocios();
 });
+
+// 18/12 (Manu): checklist digital por link; copia o link e, se quiser, manda pelo WhatsApp da Coleve
+$('a-checklist').onclick = () => {
+  const so = abertoSoc.find(x => x.responsavel_legal && x.telefone) || abertoSoc.find(x => x.telefone);
+  enviarChecklist('paralegal', aberto.id, so?.telefone || '');
+};

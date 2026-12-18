@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="sistema.css?v=30">
 <link rel="stylesheet" href="ui.css?v=5">
 <link rel="stylesheet" href="moldura.css?v=4">
-<link rel="stylesheet" href="painel.css?v=2">
+<link rel="stylesheet" href="painel.css?v=4">
 </head>
 <body class="ui carregando">
 
@@ -175,7 +175,7 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
   const { montarMoldura } = await import('./moldura.js?v=15');
-  const { painelCliente } = await import('./painel-cliente.js?v=6');
+  const { painelCliente } = await import('./painel-cliente.js?v=7');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();
   await painelCliente(document.querySelector('main.miolo'));

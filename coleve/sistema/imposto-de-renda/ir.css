@@ -21,3 +21,5 @@
 .ir-acoes{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-start}
 .ir-acoes .ui-btn{height:26px;font-size:12px}
 @media (max-width:700px){.ir-linha{grid-template-columns:1fr}.ir-item{grid-template-columns:1fr}.ir-acoes{justify-content:flex-start}.tf-topo{flex-wrap:wrap}}
+.ir-cab-acoes{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ir-resp{margin:4px 0 0;padding:6px 8px;border-radius:6px;background:#F4F6FA;font-size:12px;white-space:pre-wrap}

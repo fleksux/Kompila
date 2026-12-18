@@ -2,6 +2,7 @@
 // Lista de declarações, checklist de cada uma, marcar recebido, conferido, dispensado ou recusado (com motivo).
 // O acesso Gov.br é só um marcador: a senha NUNCA é guardada. Arquivos chegam pelo WhatsApp (função whatsapp_docs).
 import { banco, quemSou } from '../conexao.js?v=2';
+import { enviarChecklist } from '../checklist/enviar.js?v=1';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -80,9 +81,9 @@ function desenhaItens() {
          i.status !== 'recusado' && i.status !== 'pendente' && i.status !== 'dispensado' && b('recusado', 'Recusar'),
          i.status !== 'dispensado' && i.status === 'pendente' && b('dispensado', 'Não se aplica'), i.status !== 'pendente' && b('pendente', 'Voltar a faltar')].filter(Boolean).join('');
     return `<div class="ir-item" data-item="${i.id}"><div><b>${esc(t.nome)}</b><span class="ir-st ir-st--${i.status}">${ST[i.status]}</span>
-        <small>${esc(i.observacao || t.explica || '')}${i.atualizado_em && i.status !== 'pendente' ? ' · ' + dia(i.atualizado_em) : ''}</small></div>
+        <small>${esc(i.observacao || t.explica || '')}${i.atualizado_em && i.status !== 'pendente' ? ' · ' + dia(i.atualizado_em) : ''}</small>${i.resposta ? `<p class="ir-resp">O cliente escreveu: ${esc(i.resposta)}</p>` : ''}</div>
       <div class="ir-acoes">${acoes}</div>
-      ${i.arquivos.length ? `<div class="ir-arqs">${i.arquivos.map(a => `<button type="button" data-arq="${a.id}" title="${a.origem === 'whatsapp' ? 'Chegou pelo WhatsApp' : 'Entrou pela equipe'}">${esc(a.nome)}</button>`).join('')}</div>` : ''}</div>`;
+      ${i.arquivos.length ? `<div class="ir-arqs">${i.arquivos.map(a => `<button type="button" data-arq="${a.id}" title="${a.origem === 'whatsapp' ? 'Chegou pelo WhatsApp' : a.origem === 'cliente' ? 'O cliente mandou pelo checklist' : 'Entrou pela equipe'}">${esc(a.nome)}</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
 }
 
@@ -124,6 +125,7 @@ $('dl-resp').onchange = async () => {
   if (error) return avisa('Não salvou: ' + error.message);
   avisa('Responsável salvo.'); carrega();
 };
+$('dl-checklist').onclick = () => enviarChecklist('ir', atual.id, atual.telefone || '');
 $('d-decl').addEventListener('close', () => history.replaceState(null, '', location.pathname));
 
 let verUrl;

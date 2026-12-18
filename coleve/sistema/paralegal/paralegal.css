@@ -165,3 +165,6 @@
 .pl-socio__t b{font-weight:600}
 .pl-socio-vazio{padding:6px 0;font-size:12px;color:var(--ui-txt-3)}
 #d-soc-aviso{margin:0 0 8px}
+.pl-doc-resp{white-space:pre-wrap;background:#F4F6FA;border-radius:6px;padding:4px 8px}
+.pl-doc-arqs{display:flex;flex-wrap:wrap;gap:6px}
+.pl-doc-arqs a{font-size:11px;color:var(--ui-azul);border:1px solid var(--ui-linha);border-radius:10px;padding:1px 8px;text-decoration:none}

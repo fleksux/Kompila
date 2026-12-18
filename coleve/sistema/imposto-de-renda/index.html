@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
 <link rel="stylesheet" href="../guias/guias.css?v=1">
 <link rel="stylesheet" href="../documentos-whatsapp/dw.css?v=1">
-<link rel="stylesheet" href="ir.css?v=1">
+<link rel="stylesheet" href="ir.css?v=2">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -46,7 +46,7 @@
 </div>
 
 <dialog class="gu-dlg ir-dlg" id="d-decl" aria-labelledby="dl-t">
-  <header class="ir-cab"><div><h2 id="dl-t"></h2><p class="gu-obs" id="dl-sub"></p></div><button class="ui-btn" type="button" data-fecha>Fechar</button></header>
+  <header class="ir-cab"><div><h2 id="dl-t"></h2><p class="gu-obs" id="dl-sub"></p></div><div class="ir-cab-acoes"><button class="ui-btn ui-btn--pri" type="button" id="dl-checklist">Enviar checklist ao cliente</button><button class="ui-btn" type="button" data-fecha>Fechar</button></div></header>
   <div class="ir-sit"><label>Situação<select class="ui-in" id="dl-status">
     <option value="coletando">Coletando documentos</option><option value="conferencia">Em conferência</option>
     <option value="transmitida">Transmitida</option><option value="cancelada">Cancelada</option></select></label>
@@ -86,7 +86,7 @@
 </dialog>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="ir.js?v=1"></script>
+<script type="module" src="ir.js?v=2"></script>
 <script type="module" src="../chat-canto.js?v=19"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
