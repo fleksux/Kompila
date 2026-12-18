@@ -2,7 +2,7 @@
 // Kanban de processos (abertura, alteração, baixa, regularização, licenças, outros). Etapa e histórico mudam só
 // pelas funções do banco (paralegal_mover, paralegal_marcar_etapa, paralegal_exigencia...), que gravam quem, quando,
 // observação e próxima ação. O resto do card é editado direto e o banco anota no histórico.
-import { enviarChecklist } from '../checklist/enviar.js?v=1';
+import { enviarChecklist } from '../checklist/enviar.js?v=2';
 import { banco, quemSou } from '../conexao.js?v=2';
 
 const eu = await quemSou().catch(() => null);

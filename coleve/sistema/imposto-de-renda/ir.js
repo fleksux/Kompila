@@ -2,7 +2,7 @@
 // Lista de declarações, checklist de cada uma, marcar recebido, conferido, dispensado ou recusado (com motivo).
 // O acesso Gov.br é só um marcador: a senha NUNCA é guardada. Arquivos chegam pelo WhatsApp (função whatsapp_docs).
 import { banco, quemSou } from '../conexao.js?v=2';
-import { enviarChecklist } from '../checklist/enviar.js?v=1';
+import { enviarChecklist } from '../checklist/enviar.js?v=2';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
