@@ -399,7 +399,7 @@ async function recarregaGaveta() {
   if (aberto?.id !== id) return;
   const p = procs.find(x => x.id === id); if (p) aberto = p;
   abertoEt = et || []; abertoDocs = ds || []; abertoMov = mv || [];
-  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs();
+  desenhaCabecalho(); desenhaProps(); desenhaSocios(); desenhaEtapas(); desenhaDocs(); desenhaHist(); desenhaExigs(); desenhaAlteracao();
   const f = falta || [];
   $('d-falta').hidden = aberto.situacao !== 'andamento' || !f.length || !['entrega'].includes(aberto.etapa_papel);
   $('d-falta').innerHTML = '<b>Falta para concluir:</b> ' + f.map(esc).join(' · ');
@@ -764,3 +764,91 @@ $('a-checklist').onclick = () => {
   const so = abertoSoc.find(x => x.responsavel_legal && x.telefone) || abertoSoc.find(x => x.telefone);
   enviarChecklist('paralegal', aberto.id, so?.telefone || '');
 };
+
+
+// ---------- 0085 (Manu 18/12): o que o cliente respondeu no checklist de alteração; aprovar ou recusar cada campo e anexo ----------
+const ALT_ST = { rascunho: 'Cliente ainda preenchendo', enviado: 'Enviado', em_analise: 'Em análise', falta_documento: 'Falta documento',
+  aguardando_assinatura: 'Aguardando assinatura', no_orgao: 'No órgão', concluido: 'Concluído' };
+const ALT_TIPO = { mei: 'MEI', ei: 'Empresário Individual', ltda1: 'LTDA com 1 sócio', ltda2: 'LTDA com 2 ou mais sócios', outro: 'Outro' };
+let alt = null;
+async function desenhaAlteracao() {
+  const sec = $('d-alt-sec');
+  if (!aberto || aberto.tipo !== 'alteracao') { sec.hidden = true; return; }
+  const id = aberto.id;
+  const { data, error } = await banco.rpc('alteracao_da_equipe', { p_processo: id });
+  if (aberto?.id !== id) return;
+  sec.hidden = false;
+  alt = data;
+  if (error) { $('d-alt').innerHTML = `<p class="pl-et-info">Não carregou: ${esc(erroBanco(error))}</p>`; return; }
+  if (!alt) { $('d-alt-conta').textContent = ''; $('d-alt').innerHTML = '<p class="pl-et-info">O cliente ainda não abriu o checklist. Use "Enviar checklist" para mandar o link: ele marca o que quer alterar e só vê as perguntas e os documentos daquilo.</p>'; return; }
+  const r = alt.respostas || {}, sn = alt.socios_novos || [], rev = alt.revisao || {};
+  const cond = (f, s) => !f.condicao || f.condicao.every(([k, vs]) => vs.includes(String((s ? (sn[s - 1] || {})[k] : undefined) ?? r[k] ?? '')));
+  const txt = v => v == null || v === '' ? '' : Array.isArray(v) ? v.filter(x => x.nome).map(x => `${x.nome}${x.percentual != null && x.percentual !== '' ? ' ' + x.percentual + '%' : ''}`).join(', ')
+    : typeof v === 'object' ? [v.rua, v.numero, v.complemento, v.bairro, v.cidade, v.uf, v.cep].filter(Boolean).join(', ') : String(v);
+  const enviado = alt.status !== 'rascunho';
+  const botoes = k => !enviado ? '' : `<span class="pl-alt-rev">${rev[k]?.status === 'aprovado' ? '<b class="pl-alt-ok">Aprovado</b>' : rev[k]?.status === 'recusado' ? `<b class="pl-alt-no" title="${esc(rev[k].motivo || '')}">Recusado</b>` : rev[k]?.status === 'reenviado' ? '<b class="pl-alt-re">Reenviado</b>' : ''}
+    <button type="button" class="ui-btn" data-alt-rev="${esc(k)}" data-st="aprovado" title="Aprovar">✓</button><button type="button" class="ui-btn" data-alt-rev="${esc(k)}" data-st="recusado" title="Recusar e pedir de novo">✗</button></span>`;
+  const linha = (f, s) => {
+    const k = f.chave + (s ? '#' + s : '');
+    if (f.tipo === 'arquivo') {
+      const as = (alt.arquivos || []).filter(a => a.chave === f.chave && a.socio === (s || 0));
+      if (!as.length && !(alt.ajuda || []).includes(k)) return '';
+      return `<li><span><small>${esc(f.rotulo)}${s ? ` (sócio novo ${s})` : ''}</small>${as.map(a => `<a href="https://drive.google.com/file/d/${esc(a.arquivo.slice(6))}/view" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(' · ') || '<em>Não sei, precisa de ajuda</em>'}</span>${botoes(k)}</li>`;
+    }
+    const v = txt(s ? (sn[s - 1] || {})[f.chave] : r[f.chave]);
+    if (!v && !(alt.ajuda || []).includes(k)) return '';
+    return `<li><span><small>${esc(f.rotulo)}${s ? ` (sócio novo ${s})` : ''}</small>${v ? esc(v) : '<em>Não sei, precisa de ajuda</em>'}</span>${botoes(k)}</li>`;
+  };
+  const vistos = new Set();
+  const bloco = (cod, nome) => {
+    const fs = (alt.campos || []).filter(f => f.item === cod && (!f.so_tipos || f.so_tipos.includes(alt.tipo_empresa || 'outro')));
+    let h = '';
+    for (const f of fs) {
+      if (!f.por_socio) { if (vistos.has(f.chave)) continue; vistos.add(f.chave); if (cond(f, 0)) h += linha(f, 0); }
+      else sn.forEach((_, i) => { if (cond(f, i + 1)) h += linha(f, i + 1); });
+    }
+    return h ? `<div class="pl-alt-it"><b>${cod.length === 1 ? cod + ') ' : ''}${esc(nome)}</b><ul>${h}</ul></div>` : '';
+  };
+  const nomes = alt.itens_nome || {};
+  const pend = (alt.pendencias || []);
+  $('d-alt-conta').textContent = alt.protocolo || '';
+  $('d-alt').innerHTML = `<div class="pl-alt-topo">
+      <label>Status para o cliente <select class="ui-in" id="d-alt-st"${enviado ? '' : ' disabled'}>${Object.entries(ALT_ST).filter(([k]) => enviado ? k !== 'rascunho' : k === 'rascunho').map(([k, n]) => `<option value="${k}"${(enviado ? alt.status : 'rascunho') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <span class="pl-et-info">${esc(ALT_TIPO[alt.tipo_empresa] || 'Tipo não informado')} · cliente vê: ${esc(ALT_ST[alt.status_cliente] || '')}${alt.enviado_em ? ' · enviado em ' + hora(alt.enviado_em) : ''}</span>
+      ${alt.resumo_arquivo ? `<a href="https://drive.google.com/file/d/${esc(alt.resumo_arquivo.slice(6))}/view" target="_blank" rel="noopener">Resumo em PDF</a>` : ''}
+      ${alt.tarefa_fiscal ? `<a href="../tarefas/#${esc(alt.tarefa_fiscal)}">Tarefa do Fiscal (regime)</a>` : ''}
+    </div>
+    ${alt.analise_especial ? `<p class="pl-falta">Análise especial: ${esc(alt.especial_motivo || '')}. Falar com o cliente antes de seguir.</p>` : ''}
+    ${!enviado && pend.length ? `<p class="pl-et-info">Ainda falta o cliente responder ${pend.filter(x => x.tipo === 'falta').length} item(ns).</p>` : ''}
+    ${bloco('ID', 'Identificação')}${(alt.itens || []).map(c => bloco(c, nomes[c] || c)).join('')}${bloco('GERAL', 'Documentos gerais')}
+    ${enviado ? '<button type="button" class="ui-btn ui-btn--fan" id="d-alt-reabrir">Devolver ao cliente para editar tudo</button>' : ''}`;
+}
+$('d-alt').addEventListener('click', e => {
+  const b = e.target.closest('[data-alt-rev]');
+  if (b) {
+    const k = b.dataset.altRev, st = b.dataset.st;
+    const vai = async motivo => {
+      const { data, error } = await banco.rpc('alteracao_revisar', { p_processo: aberto.id, p_chave: k, p_status: st, p_motivo: motivo || null });
+      if (error) return avisa('Não salvou: ' + erroBanco(error));
+      avisa(st === 'recusado' ? 'Recusado. O cliente vê o motivo no mesmo link e reenvia só isso.' : 'Aprovado.');
+      await carrega(); recarregaGaveta();
+      return data;
+    };
+    if (st === 'recusado') pedeTexto('O que o cliente precisa corrigir? (ele vai ler)', 'Recusar', true, vai);
+    else vai();
+    return;
+  }
+  if (e.target.closest('#d-alt-reabrir')) {
+    pedeTexto('Por que devolver o checklist inteiro ao cliente?', 'Devolver', true, async motivo => {
+      const { error } = await banco.rpc('alteracao_reabrir', { p_processo: aberto.id, p_motivo: motivo });
+      if (error) return avisa('Não devolveu: ' + erroBanco(error));
+      avisa('Devolvido. O cliente pode editar e enviar de novo pelo mesmo link.'); recarregaGaveta();
+    });
+  }
+});
+$('d-alt').addEventListener('change', async e => {
+  if (e.target.id !== 'd-alt-st') return;
+  const { error } = await banco.rpc('alteracao_mudar_status', { p_processo: aberto.id, p_status: e.target.value });
+  if (error) return avisa('Não salvou: ' + erroBanco(error));
+  avisa('Status do cliente atualizado.'); recarregaGaveta();
+});

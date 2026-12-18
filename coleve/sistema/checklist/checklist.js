@@ -71,6 +71,8 @@ async function carrega() {
     return fim(/encerrado/.test(m) ? 'Este checklist já foi encerrado' : 'Link vencido ou inválido',
       /encerrado/.test(m) ? 'A Coleve já recebeu tudo o que precisava. Obrigado!' : 'Peça um link novo para a Coleve pelo WhatsApp.');
   }
+  // 0085 (Manu 18/12): card de alteração abre o checklist de alteração (marca o que quer alterar)
+  if (data.tipo === 'alteracao') { const m = await import('./alteracao.js?v=1'); return m.inicia(data, token); }
   C = data; socios = (C.socios || []).map(s => ({ ...s }));
   desenha();
 }
