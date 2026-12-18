@@ -69,6 +69,8 @@ export function menuEquipe(p) {
     mk ? null : { titulo: 'Rotina do mês', itens: [
       { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
       { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
+      { id: 'docs_whatsapp', nome: 'Documentos do WhatsApp', href: 'documentos-whatsapp/', ico: 'conv' },
+      { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' },
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },

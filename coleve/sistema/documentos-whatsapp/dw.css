@@ -1,0 +1,21 @@
+/* Sistema Coleve · Documentos do WhatsApp (18/12/2026). Depende de ../ui.css, ../tarefas/tf.css e ../guias/guias.css */
+.dw-estado{margin:6px 0 8px;font-size:12px;color:var(--ui-txt-2)}
+.dw-estado b{font-weight:600;color:var(--ui-txt)}
+.dw-estado .dw-off{color:#9A5B00}
+.dw-estado .ui-btn{margin-left:8px}
+.dw-mao{margin:4px 0 8px;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup)}
+.dw-mao summary{padding:10px 14px;cursor:pointer;font-size:13px;font-weight:500}
+.dw-mao__corpo{display:grid;gap:8px;padding:0 14px 14px}
+.dw-mao__corpo>label:first-child{display:grid;gap:2px;max-width:260px;font-size:11px;color:var(--ui-txt-2)}
+.dw-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 14px}
+.dw-item+.dw-item{border-top:1px solid var(--ui-linha-2)}
+.dw-item .gu-nome small{white-space:normal}
+.dw-sug{display:block;margin-top:4px;font-size:12px;color:var(--ui-txt)}
+.dw-sug b{font-weight:600}
+.dw-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
+.dw-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:10px;background:var(--ui-hover);font-size:11px;color:var(--ui-txt-2)}
+.dw-tag--auto{background:#E8F7EE;color:#146C3A}
+.dw-campos{display:grid;gap:10px}
+.dw-campos label{display:grid;gap:2px;font-size:11px;color:var(--ui-txt-2)}
+.dw-campos label[hidden]{display:none}
+@media (max-width:700px){.dw-item{grid-template-columns:1fr}.dw-acoes{justify-content:flex-start}}

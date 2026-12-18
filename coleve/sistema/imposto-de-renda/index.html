@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imposto de renda · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="../guias/guias.css?v=1">
+<link rel="stylesheet" href="../documentos-whatsapp/dw.css?v=1">
+<link rel="stylesheet" href="ir.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf gu">
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo"><h1>Imposto de renda</h1><span class="tf-conta" id="total"></span></div>
+      <select class="ui-in" id="f-ano" aria-label="Ano-base"></select>
+      <div class="tf-vistas" role="group" aria-label="Situação">
+        <button type="button" data-v="abertas" class="is-on" aria-pressed="true">Em andamento</button>
+        <button type="button" data-v="transmitida" aria-pressed="false">Transmitidas</button>
+        <button type="button" data-v="cancelada" aria-pressed="false">Canceladas</button>
+      </div>
+      <button class="ui-btn ui-btn--pri" type="button" id="nova">Nova declaração</button>
+    </header>
+    <div class="tf-corpo">
+      <p class="dw-estado">O checklist segue a lista da Coleve. O acesso Gov.br é só marcado como passado: <b>a senha não fica no sistema</b>. O que o cliente manda no WhatsApp cai no item certo pelo número do telefone da declaração.</p>
+      <div id="lista"></div>
+    </div>
+  </main>
+</div>
+
+<dialog class="gu-dlg ir-dlg" id="d-decl" aria-labelledby="dl-t">
+  <header class="ir-cab"><div><h2 id="dl-t"></h2><p class="gu-obs" id="dl-sub"></p></div><button class="ui-btn" type="button" data-fecha>Fechar</button></header>
+  <div class="ir-sit"><label>Situação<select class="ui-in" id="dl-status">
+    <option value="coletando">Coletando documentos</option><option value="conferencia">Em conferência</option>
+    <option value="transmitida">Transmitida</option><option value="cancelada">Cancelada</option></select></label>
+    <label>Responsável<select class="ui-in" id="dl-resp"></select></label></div>
+  <div id="dl-itens"></div>
+</dialog>
+
+<dialog class="gu-dlg" id="d-nova" aria-labelledby="n-t">
+  <form method="dialog" id="f-nova">
+    <h2 id="n-t">Nova declaração</h2>
+    <div class="dw-campos">
+      <label>Nome do contribuinte<input class="ui-in" id="n-nome" required minlength="2"></label>
+      <label>CPF<input class="ui-in" id="n-cpf" inputmode="numeric" placeholder="000.000.000-00"></label>
+      <label>WhatsApp (é por ele que o documento cai aqui)<input class="ui-in" id="n-tel" inputmode="tel" placeholder="(11) 99999-9999"></label>
+      <label>E-mail para a cópia da declaração<input class="ui-in" id="n-email" type="email"></label>
+      <label>Ano-base<input class="ui-in" id="n-ano" type="number" min="2000" max="2100"></label>
+      <label>Sócio de qual cliente (opcional)<select class="ui-in" id="n-emp"></select></label>
+      <label class="tf-chk"><input type="checkbox" id="n-primeira"> Primeira declaração (pede título de eleitor, RG e CPF)</label>
+    </div>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="n-ok">Criar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="gu-dlg" id="d-motivo" aria-labelledby="m-t">
+  <form method="dialog" id="f-motivo">
+    <h2 id="m-t"></h2>
+    <p class="gu-obs" id="m-item"></p>
+    <label for="m-obs">Motivo</label>
+    <textarea class="ui-txt" id="m-obs" rows="3" required minlength="3"></textarea>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="m-ok">Salvar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="gu-dlg gu-dlg--pdf" id="d-ver" aria-label="Documento">
+  <header><b id="ver-nome"></b><button class="ui-btn" type="button" data-fecha>Fechar</button></header>
+  <iframe id="ver-pdf" title="Documento"></iframe>
+</dialog>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="ir.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=19"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

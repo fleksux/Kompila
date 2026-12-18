@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentos do WhatsApp · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="../guias/guias.css?v=1">
+<link rel="stylesheet" href="dw.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf gu">
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo"><h1>Documentos do WhatsApp</h1><span class="tf-conta" id="total"></span></div>
+      <div class="tf-vistas" role="group" aria-label="Situação">
+        <button type="button" data-v="aguardando" class="is-on" aria-pressed="true">Para conferir</button>
+        <button type="button" data-v="arquivado" aria-pressed="false">Arquivados</button>
+        <button type="button" data-v="descartado" aria-pressed="false">Descartados</button>
+      </div>
+    </header>
+    <div class="tf-corpo">
+      <p class="dw-estado" id="estado"></p>
+      <details class="dw-mao" id="mao">
+        <summary>Recebeu um documento por outro caminho? Entre com ele aqui</summary>
+        <div class="dw-mao__corpo">
+          <label>WhatsApp de quem mandou<input class="ui-in" id="mao-tel" inputmode="tel" placeholder="(11) 99999-9999"></label>
+          <label class="gu-solta" id="solta">
+            <input type="file" id="arquivos" multiple>
+            <b>Solte aqui o arquivo, ou clique para escolher</b>
+            <span>O sistema faz o mesmo caminho do WhatsApp: acha o cliente pelo número, lê o arquivo e põe no lugar ou deixa aqui para conferir.</span>
+          </label>
+        </div>
+      </details>
+      <p class="gu-sobe" id="sobe" role="status" aria-live="polite"></p>
+      <div id="lista"></div>
+    </div>
+  </main>
+</div>
+
+<dialog class="gu-dlg gu-dlg--pdf" id="d-ver" aria-label="Documento">
+  <header><b id="ver-nome"></b><button class="ui-btn" type="button" data-fecha>Fechar</button></header>
+  <iframe id="ver-pdf" title="Documento"></iframe>
+</dialog>
+
+<dialog class="gu-dlg" id="d-destino" aria-labelledby="dd-t">
+  <form method="dialog" id="f-destino">
+    <h2 id="dd-t">Para onde vai</h2>
+    <p class="gu-obs" id="dd-nome"></p>
+    <div class="dw-campos">
+      <label>Lugar<select class="ui-in" id="dd-tipo">
+        <option value="paralegal">Abertura e alterações (item do card)</option>
+        <option value="checklist">Checklist do mês (extrato e outros)</option>
+        <option value="ir">Imposto de renda (item da declaração)</option>
+        <option value="documento">Só guardar nos documentos do cliente</option>
+      </select></label>
+      <label id="dd-alvo-l">Item<select class="ui-in" id="dd-alvo"></select></label>
+      <label id="dd-emp-l">Cliente<select class="ui-in" id="dd-emp"></select></label>
+      <label id="dd-ptipo-l">O que é<select class="ui-in" id="dd-ptipo"></select></label>
+      <label id="dd-mes-l">Mês<input class="ui-in" type="month" id="dd-mes"></label>
+    </div>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="dd-ok">Arquivar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="gu-dlg" id="d-descarta" aria-labelledby="dc-t">
+  <form method="dialog" id="f-descarta">
+    <h2 id="dc-t">Descartar</h2>
+    <p class="gu-obs" id="dc-nome"></p>
+    <label for="dc-obs">Motivo</label>
+    <textarea class="ui-txt" id="dc-obs" rows="3" required minlength="3" placeholder="Ex.: foto repetida, não é documento"></textarea>
+    <p class="gu-obs">O arquivo continua guardado no Drive; só sai da fila.</p>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="dc-ok">Descartar</button></footer>
+  </form>
+</dialog>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="dw.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=19"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>

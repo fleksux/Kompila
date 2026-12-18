@@ -1,0 +1,23 @@
+/* Sistema Coleve · Imposto de renda (18/12/2026). Depende de ../ui.css, ../tarefas/tf.css, ../guias/guias.css e ../documentos-whatsapp/dw.css */
+.ir-linha{display:grid;grid-template-columns:minmax(0,1fr) 160px 120px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.ir-linha+.ir-linha{border-top:1px solid var(--ui-linha-2)}
+.ir-linha:hover{background:var(--ui-hover)}
+.ir-linha b{display:block;font-weight:600}
+.ir-linha small{color:var(--ui-txt-2);font-size:12px}
+.ir-barra{height:6px;border-radius:3px;background:var(--ui-hover);overflow:hidden}
+.ir-barra i{display:block;height:100%;background:var(--ui-azul)}
+.ir-dlg{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
+.ir-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ir-cab h2{margin:0}
+.ir-sit{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 12px}
+.ir-sit label{display:grid;gap:2px;font-size:11px;color:var(--ui-txt-2)}
+.ir-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--ui-linha-2)}
+.ir-item b{font-weight:500}
+.ir-item small{display:block;color:var(--ui-txt-2);font-size:12px}
+.ir-item .ir-arqs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.ir-item .ir-arqs button{padding:2px 8px;border:1px solid var(--ui-linha);border-radius:10px;background:var(--ui-sup);font-size:11px;color:var(--ui-azul);cursor:pointer}
+.ir-st{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;background:var(--ui-hover);color:var(--ui-txt-2)}
+.ir-st--recebido{background:#E8F0FF;color:#1A4FB3}.ir-st--conferido{background:#E8F7EE;color:#146C3A}.ir-st--recusado{background:#FDECEC;color:#B4232A}
+.ir-acoes{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-start}
+.ir-acoes .ui-btn{height:26px;font-size:12px}
+@media (max-width:700px){.ir-linha{grid-template-columns:1fr}.ir-item{grid-template-columns:1fr}.ir-acoes{justify-content:flex-start}.tf-topo{flex-wrap:wrap}}
