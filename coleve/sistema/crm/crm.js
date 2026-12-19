@@ -344,6 +344,7 @@ function desenhaGaveta(tudo) {
   $('a-whats').href = tel.length >= 10 ? `https://wa.me/${tel.length <= 11 ? '55' + tel : tel}` : '#';
   const ir = (o.funil || 'empresas') === 'ir_pf';
   $('a-proposta').hidden = ir; $('a-proposta').href = linkProposta(o); $('a-proposta').textContent = textoProposta(o);
+  $('a-plano').hidden = ir; $('a-plano').href = `../calculadoras/?${o.empresa_id ? 'empresa=' + o.empresa_id : 'lead=' + o.id}#comparar`;
   $('d-ir-sec').hidden = !ir; $('d-etiq-sec').hidden = ir;
   $('d-props-t').textContent = ir ? 'Cliente' : 'Contato e empresa';
   const dentro = el => el.contains(document.activeElement) && document.activeElement.dataset?.col;

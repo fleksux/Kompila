@@ -1,0 +1,1 @@
+pdf-lib 1.17.1 e @pdf-lib/fontkit 1.1.1 (MIT, LICENSE-pdf-lib.md). texto.ttf e negrito.ttf: Carlito; titulo.ttf: Gabarito (OFL). Logos da Coleve.

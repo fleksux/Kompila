@@ -1,7 +1,10 @@
-// Sistema Coleve · Calculadoras (equipe): calcular, conferir a tabela de alíquotas e ligar a versão do cliente.
+// Sistema Coleve · Calculadoras (equipe): a página de caixas, as contas, as tabelas de alíquotas e a chave da versão do cliente.
 import { banco, quemSou } from '../conexao.js?v=2';
 import { montarICMS } from './icms-tela.js?v=2';
 import { pct } from './motor-icms.js?v=1';
+import { montarPlano } from './plan-tela.js?v=1';
+import { montarParametros } from './plan-parametros.js?v=1';
+import { CALCULOS } from './plan-textos.js?v=1';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); await new Promise(() => {}); }
@@ -19,27 +22,61 @@ const avisa = t => { const a = $('aviso'); a.textContent = t; a.classList.add('i
 // regime das empresas que a Coleve já tem no cadastro (a RLS decide o que cada um vê)
 const regimePorCnpj = async docs => docs.length ? (await banco.from('empresa').select('cnpj,regime').in('cnpj', docs.map(d => d.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')))).data || [] : [];
 
-// calculadora nova = uma linha aqui e um arquivo que monta a tela dentro da seção
-const CALCULADORAS = [{ id: 'icms', nome: 'ICMS entre estados', monta: (el, tabela) => montarICMS(el, { tabela, empresas: regimePorCnpj }) }];
+// calculadora nova = uma linha aqui e um arquivo que monta a tela dentro da seção. 'vistas' são as abas do topo dela.
+const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const PLANO = [['simples', 'Simples'], ['presumido', 'Presumido'], ['real', 'Real'], ['comparar', 'Comparar'], ['tabelas-2027', 'Tabelas de 2027']];
+const plano = (id, ico) => ({ id, nome: CALCULOS[id].nome, resumo: CALCULOS[id].resumo, ico: I(ico), vistas: PLANO, monta: el => montarPlano(el, id, plan) });
+const CALCULADORAS = [
+  { id: 'icms', nome: 'ICMS entre estados', resumo: 'DIFAL, ICMS-ST e DIFAL-ST, com a nota em XML ou PDF.', ico: I('<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>'), vistas: [['icms', 'Calcular'], ['tabela', 'Tabela de alíquotas']], monta: el => montarICMS(el, { tabela, empresas: regimePorCnpj }) },
+  plano('simples', '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>'),
+  plano('presumido', '<path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>'),
+  plano('real', '<path d="M4 20h16M6 16l4-5 3 3 5-7"/>'),
+  plano('comparar', '<path d="M6 20V10M12 20V4M18 20v-7"/>')
+];
+const OUTRAS = { tabela: { nome: 'ICMS entre estados', vistas: CALCULADORAS[0].vistas }, 'tabelas-2027': { nome: 'Tabelas de 2027', vistas: PLANO } };
 
-let tabela = [], ligada = false;
+let tabela = [], ligada = false, parametros = [];
+// planejamento tributário: quem vê clientes guarda e publica (a RLS confere de novo no banco)
+const plan = { banco, avisa, pode: chefe || P.area !== 'marketing', P: null, fontes: [], conferido: null, empresas: [], leads: [], ufs: [], envio: false, abrir: null };
+async function carregaPlano() {
+  const { data, error } = await banco.from('plan_parametro').select('*').eq('ano', 2027).lte('vigencia_inicio', '2027-12-31').order('vigencia_inicio', { ascending: false });
+  if (error) return;
+  parametros = (data || []).sort((a, b) => a.nome.localeCompare(b.nome) || b.vigencia_inicio.localeCompare(a.vigencia_inicio));
+  const vale = Object.values(Object.fromEntries([...parametros].reverse().map(l => [l.chave, l])));   // a vigência mais nova de cada tabela
+  plan.P = vale.length ? Object.fromEntries(vale.map(l => [l.chave, l.valor])) : null;
+  plan.fontes = vale.filter(l => l.dispositivo && l.fonte_url).map(l => `${l.nome}: ${l.dispositivo}`);
+  plan.conferido = vale.map(l => l.conferido_em).filter(Boolean).sort()[0] || null;
+}
+async function carregaQuem() {
+  if (!plan.pode) return;
+  const [e, l, z] = await Promise.all([banco.from('empresa').select('id,razao_social,nome_fantasia,cnpj,regime,uf,municipio,teste').eq('ativo', true).order('razao_social'),
+    banco.from('crm_oportunidade').select('id,empresa_nome,telefone,cidade,uf,funil').eq('ativo', true).is('empresa_id', null).order('empresa_nome'), banco.rpc('plan_envio_ativo')]);
+  plan.empresas = (e.data || []).filter(x => !x.teste); plan.leads = (l.data || []).filter(x => x.funil !== 'ir_pf'); plan.envio = z.data === true;
+}
 async function carrega() {
   const [t, l] = await Promise.all([banco.from('calc_aliquota_uf').select('*').order('uf').order('vigencia_inicio', { ascending: false }), banco.rpc('calc_cliente_ativo')]);
   tabela = t.data || []; ligada = l.data === true;
   if (t.error) avisa('Não deu para carregar as alíquotas. Dá para digitar na mão.');
 }
 
-const vistas = [...CALCULADORAS.map(c => [c.id, CALCULADORAS.length > 1 ? c.nome : 'Calcular']), ['tabela', 'Tabela de alíquotas']];
-const nav = document.querySelector('.calc-vistas');
-function mostra(v) {
-  const c = CALCULADORAS.find(x => x.id === v);
-  nav.innerHTML = vistas.map(([id, n]) => `<button type="button" data-v="${id}"${id === v ? ' aria-current="true"' : ''}>${n}</button>`).join('');
-  $('vista-calculo').hidden = !c; $('vista-tabela').hidden = !!c;
-  if (c && $('vista-calculo').dataset.calc !== c.id) { c.monta($('vista-calculo'), tabela); $('vista-calculo').dataset.calc = c.id; }
-  if (!c) desenhaTabela();
-  history.replaceState(null, '', c ? location.pathname : '#tabela');
+const nav = document.querySelector('.calc-vistas'), DESC = document.querySelector('.pn-cab p'), H1 = document.querySelector('.pn-cab h1'), volta = $('volta');
+const uf = () => { const d = hoje(); return [...new Map(tabela.filter(l => (!l.vigencia_inicio || l.vigencia_inicio <= d) && (!l.vigencia_fim || l.vigencia_fim >= d)).map(l => [l.uf, l])).values()]; };
+function caixas() {
+  $('vista-caixas').innerHTML = CALCULADORAS.map(c => `<a class="cb" href="#${c.id}"><span class="cb__i">${c.ico}</span><b>${c.nome}</b><span>${c.resumo}</span></a>`).join('');
 }
-nav.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) mostra(b.dataset.v); });
+function mostra(v) {
+  const c = CALCULADORAS.find(x => x.id === v), o = c || OUTRAS[v];
+  nav.hidden = volta.hidden = !o; $('vista-caixas').hidden = !!o; $('vista-calculo').hidden = !c; $('vista-tabela').hidden = !o || !!c;
+  H1.textContent = o ? o.nome : 'Calculadoras'; DESC.textContent = c ? c.resumo : o ? '' : 'Escolha a conta. Todas mostram como chegaram no valor e a base legal.'; DESC.hidden = !DESC.textContent;
+  document.title = `${o ? o.nome : 'Calculadoras'} · Sistema Coleve`;
+  if (!o) return caixas();
+  nav.innerHTML = o.vistas.map(([id, n]) => `<a href="#${id}"${id === v ? ' aria-current="true"' : ''}>${n}</a>`).join(''); nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (c) { plan.ufs = uf(); if (c.id !== 'icms' || $('vista-calculo').dataset.calc !== c.id) c.monta($('vista-calculo')); $('vista-calculo').dataset.calc = c.id; }
+  else if (v === 'tabela') { $('vista-tabela').onclick = null; desenhaTabela(); }
+  else montarParametros($('vista-tabela'), { banco, linhas: parametros, admin: P.papel === 'admin', avisa, recarrega: async () => { await carregaPlano(); mostra('tabelas-2027'); } });
+}
+const rota = () => { const v = location.hash.slice(1); mostra(CALCULADORAS.some(c => c.id === v) || OUTRAS[v] ? v : ''); };
+addEventListener('hashchange', () => { rota(); scrollTo({ top: 0 }); });
 
 const BASE = { unica: 'Única', dupla: 'Dupla', dupla_dif: 'Dupla com diferença' };
 function desenhaTabela() {
@@ -103,6 +140,9 @@ function edita(l) {
   D.showModal();
 }
 
-await carrega();
-mostra(location.hash === '#tabela' ? 'tabela' : CALCULADORAS[0].id);
+await Promise.all([carrega(), carregaPlano(), carregaQuem()]);
+// link direto: #icms, #tabela, #simples, #presumido, #real, #comparar, #tabelas-2027; ?lead=, ?empresa= ou ?sim= já abrem preenchido
+const busca = new URLSearchParams(location.search);
+if (['lead', 'empresa', 'sim'].some(k => busca.get(k))) { plan.abrir = { lead: busca.get('lead'), empresa: busca.get('empresa'), sim: busca.get('sim') }; history.replaceState(null, '', location.pathname + (location.hash || '#comparar')); }
+rota();
 document.body.classList.remove('carregando');
