@@ -260,18 +260,24 @@ function listaAss(p, comBotoes) {
   return `<ul class="pp-ass">${ass.map((a, i) => `<li><span><b>${esc(a.nome || a.email || 'Signatário')}</b>${a.papel ? ` <small>${PAPEL[a.papel]}</small>` : ''}</span>${situacaoAss(a)}
     ${comBotoes && !a.assinado_em && a.link ? `<span class="pp-ass__b"><button type="button" class="sair" data-acao="ass-copiar" data-i="${i}">Copiar link</button>${a.papel !== 'coleve' ? `<button type="button" class="btn-a" data-acao="ass-whats" data-i="${i}">Mandar link pelo WhatsApp da Coleve</button>` : ''}</span>` : ''}</li>`).join('')}</ul>`;
 }
-// o que falta para o contrato montado sair (proposta_contrato_dados, 0103); CPF, endereço e WhatsApp dá para pôr aqui
+// dados que o contrato (modelo do Manu) precisa e o que falta para ele sair (proposta_contrato_dados, 0104)
+const numBR = t => { let s = String(t).replace(/[^\d.,]/g, ''); s = s.includes(',') || !/\.\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s; const n = parseFloat(s); return Number.isFinite(n) ? n : null; };   // 17,50 · 17.50 · 1.200 · 1.200,00
 function blocoFalta(p) {
   const f = p.contrato_faltando || [];
-  if (!f.length) return `<p class="pp-ok">Dados completos: o contrato já está montado${AUT.auto ? ' e sai sozinho em até 10 minutos' : ''}.</p>`;
   const campo = (rot, id, ph) => `<label class="cp-t">${rot}<input id="${id}" placeholder="${ph}"></label>`;
-  return `<div class="pp-falta"><p><b>Para o contrato sair falta:</b> ${f.map(esc).join(', ')}.</p>
-    <div class="pp-falta__c">${f.includes('CPF de quem assina') ? campo(`CPF de ${esc(primeiroNome(p.contato_nome) || 'quem assina')}`, 'c-cpf', '000.000.000-00') : ''}
-    ${f.includes('Endereço da empresa') ? campo('Endereço da empresa', 'c-end', 'Rua, número, bairro, CEP') : ''}
+  const opcao = (rot, id, v) => `<label class="cp-t">${rot}<select id="${id}"><option value="">Escolha</option><option value="nao"${v != null && +v === 0 ? ' selected' : ''}>Não contratado</option><option value="sim"${+v > 0 ? ' selected' : ''}>Contratado</option></select></label>
+    <label class="cp-t" id="${id}-l"${+v > 0 ? '' : ' hidden'}>Valor (R$)<input id="${id}-v" inputmode="decimal" placeholder="0,00" value="${+v > 0 ? (+v).toFixed(2).replace('.', ',') : ''}"></label>`;
+  return `<div class="${f.length ? 'pp-falta' : 'pp-falta pp-falta--ok'}"><p>${f.length ? `<b>Para o contrato sair falta:</b> ${f.map(esc).join(', ')}.` : `<b>Dados completos.</b> O contrato já está montado${AUT.auto ? ' e sai sozinho em até 10 minutos' : ''}.`}</p>
+    <div class="pp-falta__c">${opcao('BPO financeiro, por mês', 'c-bpo', p.contrato_bpo)}${opcao('Acréscimo por funcionário', 'c-func', p.contrato_funcionario)}</div>
+    <div class="pp-falta__c"><label class="cp-t">Vence todo dia<input id="c-venc" type="number" min="1" max="31" value="${p.contrato_vencimento ?? 10}"></label>
+    <label class="cp-t">Início do contrato<input id="c-ini" type="date" value="${p.contrato_inicio || ''}"></label>
+    <label class="cp-t">Data do contrato<input id="c-data" type="date" value="${p.contrato_data || ''}"></label></div>
+    <div class="pp-falta__c">${f.includes('Endereço da empresa') ? campo('Endereço da empresa', 'c-end', 'Rua, número, bairro, CEP') : ''}
     ${f.includes('WhatsApp de quem assina') ? campo('WhatsApp de quem assina', 'c-tel', '(11) 90000-0000') : ''}
-    ${['CPF de quem assina', 'Endereço da empresa', 'WhatsApp de quem assina'].some(x => f.includes(x)) ? '<button type="button" class="sair" data-acao="contrato-dados">Salvar</button>' : ''}</div>
-    <small>O que vier no checklist de abertura do cliente entra sozinho.</small></div>`;
+    <button type="button" class="sair" data-acao="contrato-dados">Salvar dados do contrato</button></div>
+    <small>O que vier no checklist de abertura do cliente entra sozinho. Sem BPO contratado, a parte de BPO sai do contrato.</small></div>`;
 }
+document.addEventListener('change', e => { if (['c-bpo', 'c-func'].includes(e.target.id)) $(e.target.id + '-l').hidden = e.target.value !== 'sim'; });
 
 function botoes(p) {
   const b = $('botoes');
@@ -307,7 +313,7 @@ function botoes(p) {
         <details class="pp-outro"><summary>Usar outro PDF</summary>
           <label class="cp-t pp-pdf">Contrato em PDF<input type="file" id="contrato-pdf" accept="application/pdf"></label>
           <button type="button" class="sair" data-acao="contrato-criar-pdf">Criar com este PDF</button></details>
-        ${ver}${mao}<button type="button" class="sair" data-acao="contrato-ver"${pronto ? '' : ' disabled'}>Ver o contrato</button>
+        ${ver}${mao}<button type="button" class="sair" data-acao="contrato-ver">${pronto ? 'Ver o contrato' : 'Ver como está'}</button>
         <button type="button" class="btn-a" data-acao="contrato-criar"${pronto ? '' : ' disabled title="Complete os dados acima"'}>Criar contrato para assinatura</button>`;
     } else {
       b.innerHTML = `<p class="pp-etapa">${aceite} Mande o contrato pelo Autentique; quando ele assinar, marque aqui e o cliente entra com o onboarding.</p>
@@ -363,10 +369,16 @@ $('botoes').addEventListener('click', async e => {
   const bt = e.target.closest('[data-acao]');
   if (a === 'contrato-dados') {
     const muda = {};
-    if ($('c-cpf')) { const c = soDig($('c-cpf').value); if (c && c.length !== 11) return $('g-salvo').textContent = 'CPF com 11 números.'; if (c) muda.representante_cpf = c; }
+    for (const [id, col, nome] of [['c-bpo', 'contrato_bpo', 'do BPO'], ['c-func', 'contrato_funcionario', 'do acréscimo']]) {
+      const o = $(id).value, v = o === 'nao' ? 0 : o === 'sim' ? numBR($(id + '-v').value) : null;
+      if (o === 'sim' && !(v > 0)) return $('g-salvo').textContent = `Escreva o valor ${nome}.`;
+      muda[col] = v;
+    }
+    const venc = parseInt($('c-venc').value, 10);
+    if (!(venc >= 1 && venc <= 31)) return $('g-salvo').textContent = 'Vencimento de 1 a 31.';
+    Object.assign(muda, { contrato_vencimento: venc, contrato_inicio: $('c-ini').value || null, contrato_data: $('c-data').value || null });
     if ($('c-end')?.value.trim()) muda.endereco = $('c-end').value.trim();
     if ($('c-tel')) { const t = soDig($('c-tel').value); if (t && t.length < 10) return $('g-salvo').textContent = 'WhatsApp com DDD.'; if (t) muda.contato_telefone = t; }
-    if (!Object.keys(muda).length) return $('g-salvo').textContent = 'Preencha o que falta.';
     const { error } = await banco.from('proposta').update(muda).eq('id', p.id);
     if (error) return $('g-salvo').textContent = 'Não deu: ' + error.message;
     await recarrega(); $('g-salvo').textContent = 'Guardado.';
@@ -509,6 +521,32 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta
 
 // ===== contratos no Autentique (gestor/admin): lista da conta e ligar a uma proposta aceita =====
 let autPag = 1;
+// modelo do contrato (só admin): quem assina pela Coleve e os valores dos serviços extras (contrato_representante e contrato_config, 0104)
+const REP = [['nome', 'Nome'], ['qualificacao', 'Nacionalidade, estado civil e profissão'], ['crc', 'CRC'], ['rg', 'RG'], ['rg_orgao', 'Órgão do RG'], ['cpf', 'CPF'], ['endereco', 'Endereço']];
+const EXTRAS = [['balanco', 'Balanço extra (R$)'], ['balanco_dias', 'Entrega do balanço (dias)'], ['segunda_via', 'Segunda via de guia (R$)'], ['certidao', 'Certidão avulsa (R$)'], ['abertura', 'Abertura, da 2ª em diante (R$)'], ['alteracao', 'Alteração de empresa (R$)'], ['alteracao_vezes', 'Alteração em quantas vezes'], ['irpf_socio', 'IR por sócio (R$)'], ['irpf_outro', 'IR de quem não é sócio (R$)'], ['regularizacao_fracao', 'Regularização (parte da mensalidade)'], ['regularizacao_meses', 'Regularização em até (meses)']];
+async function modeloForm() {
+  const [{ data: r }, { data: c }] = await Promise.all([banco.from('contrato_representante').select('*').maybeSingle(), banco.from('contrato_config').select('extras,extras_aprovado').maybeSingle()]);
+  if (!r || !c) return;
+  const cp = (g, k, rot, v) => `<label class="cp-t">${rot}<input data-${g}="${k}" value="${esc(String(typeof v === 'number' ? String(v).replace('.', ',') : v ?? ''))}"></label>`;
+  $('aut-modelo').hidden = false;
+  $('aut-modelo').innerHTML = `<summary>Modelo do contrato${r.rg_confirmado && c.extras_aprovado ? '' : ' (esperando confirmação)'}</summary>
+    <h3>Quem assina pela Coleve</h3><div class="pp-falta__c">${REP.map(([k, t]) => cp('rep', k, t, r[k])).join('')}</div>
+    <label class="pp-check"><input type="checkbox" id="rep-ok"${r.rg_confirmado ? ' checked' : ''}> RG confirmado. Sem isso nenhum contrato é criado.</label>
+    <button type="button" class="sair" data-modelo="rep">Salvar quem assina</button>
+    <h3>Serviços extras</h3><div class="pp-falta__c">${EXTRAS.map(([k, t]) => cp('ext', k, t, c.extras[k])).join('')}</div>
+    <label class="pp-check"><input type="checkbox" id="ext-ok"${c.extras_aprovado ? ' checked' : ''}> Texto dos serviços extras aprovado. Sem isso nenhum contrato é criado.</label>
+    <button type="button" class="sair" data-modelo="ext">Salvar serviços extras</button> <span id="modelo-msg" role="status"></span>`;
+}
+async function modeloSalva(qual) {
+  const le = g => Object.fromEntries([...$('aut-modelo').querySelectorAll(`[data-${g}]`)].map(x => [x.dataset[g], x.value.trim()]));
+  let r;
+  if (qual === 'rep') r = await banco.rpc('contrato_representante_salvar', { p: { ...le('rep'), rg_confirmado: $('rep-ok').checked } });
+  else {
+    const e = le('ext'); for (const k in e) if (k !== 'regularizacao_fracao') e[k] = numBR(e[k]);
+    r = await banco.rpc('contrato_extras_salvar', { p: e, p_aprovado: $('ext-ok').checked });
+  }
+  $('modelo-msg').textContent = r.error ? 'Não deu: ' + r.error.message : 'Guardado.';
+}
 async function autLista(pg) {
   autPag = Math.max(1, pg); $('aut-corpo').innerHTML = '<p class="pp-aut__sub">Lendo no Autentique…</p>';
   const r = await autentique({ acao: 'listar', pagina: autPag });
@@ -527,11 +565,12 @@ async function autLista(pg) {
 }
 if (chefe) {
   autentique({ acao: 'status' }).then(r => { if (r?.ligado) $('aut-lista').hidden = false; });
-  $('aut-lista').onclick = () => { $('aut-dlg').showModal(); autLista(1); };
+  $('aut-lista').onclick = () => { $('aut-dlg').showModal(); autLista(1); if (P.papel === 'admin') modeloForm(); };
   $('aut-ant').onclick = () => autLista(autPag - 1);
   $('aut-prox').onclick = () => autLista(autPag + 1);
   $('aut-dlg').addEventListener('click', async e => {
     if (e.target.closest('[data-aut-fecha]')) return $('aut-dlg').close();
+    const md = e.target.closest('[data-modelo]'); if (md) return modeloSalva(md.dataset.modelo);
     const abre_ = e.target.closest('[data-aut-abre]');
     if (abre_) { e.preventDefault(); $('aut-dlg').close(); return abre(abre_.dataset.autAbre); }
     const liga = e.target.closest('[data-aut-liga]');

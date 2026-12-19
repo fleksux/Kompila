@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=10">
 <link rel="stylesheet" href="../proposta-doc.css?v=6">
 <link rel="stylesheet" href="../painel.css?v=3">
-<link rel="stylesheet" href="propostas.css?v=6">
+<link rel="stylesheet" href="propostas.css?v=7">
 <link rel="stylesheet" href="../ui.css?v=5">
 </head>
 <body class="ui carregando">
@@ -49,6 +49,7 @@
 <dialog class="pp-aut" id="aut-dlg" aria-labelledby="aut-t">
   <div class="pp-aut__topo"><h2 id="aut-t">Contratos no Autentique</h2><button type="button" class="sair" data-aut-fecha>Fechar</button></div>
   <p class="pp-aut__sub">Tudo o que está na conta da Coleve no Autentique, inclusive o que foi mandado fora do sistema. Contrato de proposta aceita pode ser ligado a ela: o sistema passa a acompanhar as assinaturas e guarda o PDF assinado.</p>
+  <details class="pp-modelo" id="aut-modelo" hidden></details>
   <div id="aut-corpo"></div>
   <div class="pp-aut__pag"><button type="button" class="sair" id="aut-ant">Anteriores</button><span id="aut-pg"></span><button type="button" class="sair" id="aut-prox">Mais antigos</button></div>
 </dialog>
@@ -138,7 +139,7 @@
 <!-- prévia / PDF -->
 <div id="doc" hidden></div>
 
-<script type="module" src="propostas.js?v=13"></script>
+<script type="module" src="propostas.js?v=14"></script>
 <script type="module" src="../chat-canto.js?v=19"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

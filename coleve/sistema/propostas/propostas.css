@@ -177,3 +177,9 @@ body.ui .pp-res__vazio{color:#4B5563}
 .pp-notas summary{cursor:pointer;font-weight:700;color:var(--azul)}
 .pp-notas b{display:block;margin-top:10px;font-size:13px}
 .pp-notas p{margin:2px 0 0;white-space:pre-line;color:#4B5563}
+.pp-falta--ok{background:#F3F8FF;border-color:#CFE0FB}
+.pp-falta__c select{width:100%}
+.pp-falta__c .cp-t[hidden]{display:none}
+.pp-modelo{border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.pp-modelo summary{cursor:pointer;font-weight:600}
+.pp-modelo h3{font-size:15px;margin:14px 0 8px}
