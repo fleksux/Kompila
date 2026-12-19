@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../ui.css?v=5">
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
 <link rel="stylesheet" href="../paralegal/paralegal.css?v=2">
-<link rel="stylesheet" href="crm.css?v=4">
+<link rel="stylesheet" href="crm.css?v=5">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -46,6 +46,7 @@
         <h1 id="t-nome">CRM</h1>
         <span class="tf-conta" id="total"></span>
       </div>
+      <div class="tf-vistas crm-funil" id="f-funil" role="tablist" aria-label="Funil"><button role="tab" type="button" data-funil="empresas" class="is-on">Empresas</button><button role="tab" type="button" data-funil="ir_pf">IR Pessoa Física</button></div>
       <select class="ui-in tf-lista-cel" id="visao-cel" aria-label="Visão"></select>
       <div class="tf-vistas" role="tablist" aria-label="Vista">
         <button role="tab" data-v="quadro" class="is-on"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="7" y="2.5" width="3.5" height="7" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="12" y="2.5" width="2.5" height="9" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>Pipeline</button>
@@ -74,10 +75,11 @@
       <label><span>Contato</span><input class="ui-in" id="n-contato"></label>
       <label><span>WhatsApp</span><input class="ui-in" id="n-tel" inputmode="tel" placeholder="(11) 90000-0000"></label>
       <label><span>E-mail</span><input class="ui-in" id="n-email" type="email"></label>
+      <label id="n-cpf-l" hidden><span>CPF</span><input class="ui-in" id="n-cpf" inputmode="numeric" placeholder="000.000.000-00"></label>
       <label><span>Cidade</span><input class="ui-in" id="n-cidade"></label>
       <label><span>UF</span><input class="ui-in" id="n-uf" maxlength="2"></label>
       <label><span>Origem</span><select class="ui-in" id="n-origem"></select></label>
-      <label><span>Parceiro</span><input class="ui-in" id="n-parceiro" list="parceiros" placeholder="Proxy Energy"></label>
+      <label id="n-carga"><span>Parceiro</span><input class="ui-in" id="n-parceiro" list="parceiros" placeholder="Proxy Energy"></label>
       <label><span>Quem indicou</span><input class="ui-in" id="n-presp" placeholder="Carolina Alves"></label>
       <label><span>Responsável</span><select class="ui-in" id="n-resp"></select></label>
     </div>
@@ -140,7 +142,12 @@
         <button class="ui-btn ui-btn--fan" type="button" id="a-apagar">Apagar</button>
       </div>
 
-      <section class="tf-sec">
+      <section class="tf-sec" id="d-ir-sec" hidden>
+        <h3>Checklist do imposto de renda <span id="d-ir-conta"></span></h3>
+        <div id="d-ir"></div>
+      </section>
+
+      <section class="tf-sec" id="d-etiq-sec">
         <h3>Etiqueta</h3>
         <div class="pl-chips" id="d-etiq"></div>
       </section>
@@ -156,7 +163,7 @@
       </section>
 
       <section class="tf-sec">
-        <h3>Contato e empresa</h3>
+        <h3 id="d-props-t">Contato e empresa</h3>
         <dl class="tf-props" id="d-props"></dl>
       </section>
 
@@ -193,7 +200,7 @@
 </div>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="crm.js?v=4"></script>
+<script type="module" src="crm.js?v=5"></script>
 <script type="module" src="../chat-canto.js?v=19"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

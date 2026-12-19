@@ -229,7 +229,7 @@ function desenhaItens() {
     const ant = an && (an.resposta || (an.arquivos || []).length || an.nao_tinha)
       ? `<p class="ir-resp ir-resp--ant">Ano anterior: ${an.nao_tinha ? 'não tinha' : esc([an.resposta, (an.arquivos || []).join(', ')].filter(Boolean).join(' · '))}</p>` : '';
     return `<div class="ir-item" data-item="${i.id}"><div><b>${esc(t.nome)}</b><span class="ir-st ir-st--${i.status}">${ST[i.status]}</span>
-        <small>${esc(i.observacao || t.explica || '')}${i.atualizado_em && i.status !== 'pendente' ? ' · ' + dia(i.atualizado_em) : ''}</small>${i.resposta ? `<p class="ir-resp">O cliente escreveu: ${esc(i.resposta)}</p>` : ''}${ant}</div>
+        <small>${esc(i.observacao || String(t.explica || '').replaceAll('{ano}', atual.ano_base))}${i.atualizado_em && i.status !== 'pendente' ? ' · ' + dia(i.atualizado_em) : ''}</small>${i.resposta ? `<p class="ir-resp">O cliente escreveu: ${esc(i.resposta)}</p>` : ''}${ant}</div>
       <div class="ir-acoes">${acoes}</div>
       ${i.arquivos.length ? `<div class="ir-arqs">${i.arquivos.map(a => `<button type="button" data-arq="${a.id}" title="${a.origem === 'whatsapp' ? 'Chegou pelo WhatsApp' : a.origem === 'cliente' ? 'O cliente mandou pelo checklist' : 'Entrou pela equipe'}">${esc(a.nome)}</button>`).join('')}</div>` : ''}</div>`;
   }).join('');

@@ -2,6 +2,8 @@
 // com agenda, materiais (vídeos), repasse ao parceiro e histórico. Banco: migração 0051 (crm_*).
 // Etapa muda direto na linha; o gatilho do banco grava etapa_desde, fechado_em e o histórico.
 import { banco, quemSou } from '../conexao.js?v=2';
+import { enviarChecklist } from '../checklist/enviar.js?v=2';
+// 0101 (Manu 18/12 22h33): dois funis, Empresas e IR Pessoa Física; card de IR liga a declaração e mostra o checklist
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -33,14 +35,21 @@ const ORIGEM = { parceiro: 'Parceiro', checkup: 'Check-up Fiscal', indicacao: 'I
 const ETIQ = { avancada: ['Negociação avançada', '#1A71FF'], provavel: ['Fechamento provável', '#16A34A'], nutricao: ['Nutrição / Follow-up', '#CA8A04'], remarcar: ['Remarcar reunião', '#EA580C'] };
 const TIPO_AG = { reuniao: 'Reunião', ligacao: 'Ligação', followup: 'Follow-up', tarefa: 'Tarefa', outro: 'Outro' };
 
-const [rE, rP, rEm] = await Promise.all([
+const [rE, rP, rEm, rT] = await Promise.all([
   banco.from('crm_etapa').select('*').order('ordem'),
   banco.from('pessoa').select('id,nome').eq('tipo', 'equipe').eq('ativo', true).order('nome'),
-  banco.from('empresa').select('id,razao_social,nome_fantasia').eq('ativo', true).order('razao_social')
+  banco.from('empresa').select('id,razao_social,nome_fantasia').eq('ativo', true).order('razao_social'),
+  banco.from('ir_item_tipo').select('codigo,nome,ordem').order('ordem')
 ]);
 if (rE.error) { $('corpo').innerHTML = '<p class="pl-sem">Não deu para abrir o CRM.</p>'; document.body.classList.remove('carregando'); throw 0; }
-const ETAPAS = rE.data, equipe = rP.data || [], emps = rEm.data || [];
-const ETAPA = Object.fromEntries(ETAPAS.map(e => [e.codigo, e]));
+const ETAPAS_TODAS = rE.data, equipe = rP.data || [], emps = rEm.data || [];
+const ETAPA = Object.fromEntries(ETAPAS_TODAS.map(e => [e.codigo, e]));
+const IR_TIPO = Object.fromEntries((rT.data || []).map(t => [t.codigo, t]));
+const FUNIS = { empresas: 'Empresas', ir_pf: 'IR Pessoa Física' };
+let funil = 'empresas', ETAPAS = [];
+const IR = () => funil === 'ir_pf';
+const IR_ST = { pendente: 'Falta', recebido: 'Recebido', conferido: 'Conferido', recusado: 'Recusado', dispensado: 'Não se aplica' };
+const IR_SIT = { coletando: 'Coletando documentos', conferencia: 'Em preenchimento e conferência', transmitida: 'Transmitida', finalizada: 'Finalizada', cancelada: 'Cancelada' };
 const nomeDe = id => equipe.find(p => p.id === id)?.nome || '';
 const optsPes = (sel, vazio = 'Ninguém') => `<option value="">${vazio}</option>` + equipe.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.nome)}</option>`).join('');
 $('f-resp').insertAdjacentHTML('beforeend', equipe.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join(''));
@@ -50,7 +59,16 @@ $('n-origem').innerHTML = Object.entries(ORIGEM).map(([k, n]) => `<option value=
 const guarda = (k, v) => { try { localStorage.setItem('coleve_crm_' + k, JSON.stringify(v)); } catch {} };
 const lembra = (k, d) => { try { return JSON.parse(localStorage.getItem('coleve_crm_' + k)) ?? d; } catch { return d; } };
 let visao = lembra('visao', 'pipeline'), vista = lembra('vista', 'quadro'), origem = null, etiq = null;
-let ops = [], aberto = null;
+let ops = [], todas = [], aberto = null, decl = {};
+funil = FUNIS[lembra('funil', 'empresas')] ? lembra('funil', 'empresas') : 'empresas';
+function poeFunil(f) {
+  funil = f; guarda('funil', f);
+  ETAPAS = ETAPAS_TODAS.filter(e => (e.funil || 'empresas') === f);
+  $('f-funil').querySelectorAll('button').forEach(b => { b.classList.toggle('is-on', b.dataset.funil === f); b.setAttribute('aria-selected', b.dataset.funil === f); });
+  $('novo').lastChild.textContent = IR() ? 'Cliente de IR' : 'Oportunidade';
+  ops = todas.filter(o => (o.funil || 'empresas') === f);
+}
+$('f-funil').addEventListener('click', e => { const b = e.target.closest('[data-funil]'); if (!b || b.dataset.funil === funil) return; fecha(); origem = etiq = null; poeFunil(b.dataset.funil); desenhaLado(); desenha(); });
 
 const VISOES = [['pipeline', 'Pipeline aberto'], ['minhas', 'Minhas'], ['atrasadas', 'Ação atrasada'], ['sem_acao', 'Sem próxima ação'],
   ['convertidos', 'Convertidos'], ['retomar', 'Retomar'], ['perdidos', 'Não convertidos'], ['todas', 'Todas']];
@@ -64,7 +82,11 @@ const naVisao = (o, v) => v === 'pipeline' ? o.etapa_papel === 'aberto'
 async function carrega() {
   const { data, error } = await banco.from('v_crm').select('*').order('ordem');
   if (error) return avisa('Não deu para carregar: ' + erro(error));
-  ops = data || [];
+  todas = data || [];
+  const ids = todas.filter(o => o.ir_declaracao_id).map(o => o.ir_declaracao_id);
+  decl = {};
+  if (ids.length) { const { data: ds } = await banco.from('v_ir_declaracao').select('id,status,itens,recebidos,faltam,checklist_enviado_em,honorario_pago_em,ano_base').in('id', ids); (ds || []).forEach(d => { decl[d.id] = d; }); }
+  poeFunil(funil);
   const ufs = [...new Set(ops.map(o => o.uf).filter(Boolean))].sort();
   const ufSel = $('f-uf').value;
   $('f-uf').innerHTML = '<option value="">Estado</option>' + ufs.map(u => `<option${u === ufSel ? ' selected' : ''}>${u}</option>`).join('');
@@ -132,7 +154,9 @@ function rosto(o) {
 // proposta do lead: já existe, abre a mesma; senão nasce preenchida com os dados do card (Manu 16/12)
 const linkProposta = o => o.proposta_id ? '../propostas/#' + o.proposta_id : '../propostas/?lead=' + o.id;
 const textoProposta = o => o.proposta_id ? 'Ver proposta' : 'Fazer proposta';
-const botaoProposta = o => o.proposta_id || o.etapa_papel !== 'ganho' ? `<a class="ui-btn crm-prop" draggable="false" href="${linkProposta(o)}">${textoProposta(o)}</a>` : '';
+const irMini = o => { const d = decl[o.ir_declaracao_id]; if (!d) return '';
+  return `<div class="crm-ir"><div class="crm-ir__barra"><i style="width:${d.itens ? Math.round(100 * d.recebidos / d.itens) : 0}%"></i></div><small>${d.faltam ? `faltam ${d.faltam} de ${d.itens}` : 'documentos completos'}${d.checklist_enviado_em ? '' : ' · checklist não enviado'}${d.honorario_pago_em ? ' · pago' : ''}</small></div>`; };
+const botaoProposta = o => (o.funil || 'empresas') === 'ir_pf' ? '' : o.proposta_id || o.etapa_papel !== 'ganho' ? `<a class="ui-btn crm-prop" draggable="false" href="${linkProposta(o)}">${textoProposta(o)}</a>` : '';
 function cardHTML(o) {
   return `<article class="tf-card${o.atrasada ? ' tf-card--atraso' : ''}" draggable="true" data-id="${o.id}" tabindex="0">
     ${o.etiqueta ? `<div class="pl-card__top">${etiqHTML(o)}</div>` : ''}
@@ -140,7 +164,7 @@ function cardHTML(o) {
     <p class="tf-card__emp">${esc([o.contato_nome, ondeHTML(o)].filter(Boolean).join(' · '))}</p>
     ${o.proxima_acao && o.etapa_papel !== 'ganho' ? `<p class="pl-prox"><b>Próxima:</b> ${esc(o.proxima_acao)}</p>` : ''}
     <div class="tf-card__pe">${acaoHTML(o)}${o.materiais ? `<span class="pl-docs-mini" title="Materiais">${ICO.clip}${o.materiais}</span>` : ''}${o.parceiro ? `<span class="crm-parc">${esc(o.parceiro)}</span>` : ''}<span class="pl-dias${o.dias_na_etapa > 14 && o.etapa_papel === 'aberto' ? ' is-muito' : ''}" title="Dias nesta etapa">${o.dias_na_etapa}d</span><div class="tf-resp">${rosto(o)}</div></div>
-    ${botaoProposta(o)}
+    ${irMini(o)}${botaoProposta(o)}
   </article>`;
 }
 
@@ -184,7 +208,7 @@ function desenhaPainel() {
       ${n('Convertidos', ganhos.length, 'convertidos')}
       ${n('Convertidos no mês', ganhos.filter(o => String(o.fechado_em || '').startsWith(mes)).length, 'convertidos')}
       ${n('Conversão geral', taxa + '%', 'todas')}
-      ${n('Propostas em aberto (R$/mês)', valor ? reais(valor) : '·', 'pipeline')}
+      ${n(IR() ? 'Honorários em aberto (R$)' : 'Propostas em aberto (R$/mês)', valor ? reais(valor) : '·', 'pipeline')}
       ${n('Repasse ao parceiro a pagar', repasse ? reais(repasse) : '·', 'convertidos', repasse > 0)}
     </div>
     <div class="pl-duas">
@@ -244,7 +268,10 @@ async function mudaEtapa(id, etapa) {
 // ===== diálogos =====
 document.querySelectorAll('[data-fecha-dlg]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('novo').onclick = () => {
-  $('f-novo').reset(); $('n-resp').innerHTML = optsPes(P.id); $('n-prox').value = 'Agendar 1ª reunião';
+  $('f-novo').reset(); $('n-resp').innerHTML = optsPes(P.id); $('n-prox').value = IR() ? 'Mandar orçamento do imposto de renda' : 'Agendar 1ª reunião';
+  $('n-empresa').placeholder = IR() ? 'Nome do cliente (pessoa física)' : 'Nome da empresa ou do eletroposto';
+  $('n-cpf-l').hidden = !IR(); $('n-carga').hidden = IR();
+  $('n-demanda').placeholder = IR() ? 'Ex.: declaração completa, tem aluguel e dependentes' : 'Ex.: CNAE, regime e nota da recarga';
   $('dlg-novo').showModal(); $('n-empresa').focus();
 };
 $('n-origem').onchange = () => { if ($('n-origem').value === 'parceiro' && !$('n-parceiro').value) $('n-parceiro').value = 'Proxy Energy'; };
@@ -254,7 +281,12 @@ $('f-novo').onsubmit = async ev => {
   const linha = { empresa_nome: v('n-empresa'), contato_nome: v('n-contato'), telefone: v('n-tel'), email: v('n-email'), cidade: v('n-cidade'),
     uf: v('n-uf')?.toUpperCase() || null, origem: $('n-origem').value, parceiro: v('n-parceiro'), parceiro_resp: v('n-presp'),
     responsavel_id: v('n-resp'), demanda: v('n-demanda'), contexto: v('n-contexto'), proxima_acao: v('n-prox'),
-    proxima_resp_id: v('n-resp'), proxima_em: v('n-prox') ? hojeISO() : null, indicado_em: hojeISO() };
+    proxima_resp_id: v('n-resp'), proxima_em: v('n-prox') ? hojeISO() : null, indicado_em: hojeISO(), funil };
+  if (IR()) {
+    const cpf = ($('n-cpf').value || '').replace(/\D/g, '');
+    if (cpf && cpf.length !== 11) return avisa('CPF com 11 números, por favor.');
+    linha.cpf = cpf || null; linha.contato_nome = linha.contato_nome || linha.empresa_nome;
+  }
   const { data, error } = await banco.from('crm_oportunidade').insert(linha).select('id').single();
   if (error) return avisa('Não criou: ' + erro(error));
   $('dlg-novo').close(); await carrega(); abre(data.id);
@@ -268,7 +300,7 @@ function fecha() { gav.hidden = true; aberto = null; if (location.hash) history.
 function abre(id) {
   const o = ops.find(x => x.id === id); if (!o) return;
   aberto = o; gav.hidden = false; history.replaceState(null, '', '#' + id);
-  desenhaGaveta(true); recarregaGaveta(); $('d-miolo').scrollTop = 0;
+  desenhaGaveta(true); recarregaGaveta(); desenhaIR(); $('d-miolo').scrollTop = 0;
 }
 const CAMPOS = [
   ['contato_nome', 'Contato', 'txt'], ['contato_cargo', 'Cargo', 'txt'], ['telefone', 'WhatsApp', 'txt'], ['email', 'E-mail', 'txt'],
@@ -277,6 +309,12 @@ const CAMPOS = [
   ['parceiro', 'Parceiro', 'parc'], ['parceiro_resp', 'Quem indicou', 'txt'], ['responsavel_id', 'Responsável', 'pes'],
   ['indicado_em', 'Indicado em', 'data'], ['reuniao_em', 'Reunião conjunta', 'dh'], ['valor_proposta', 'Proposta (R$/mês)', 'din'],
   ['empresa_id', 'Cliente no sistema', 'emp'], ['fechado_em', 'Fechado em', 'data'], ['motivo_perda', 'Motivo de perda', 'area']
+];
+const CAMPOS_IR = [
+  ['telefone', 'WhatsApp', 'txt'], ['email', 'E-mail', 'txt'], ['cpf', 'CPF', 'txt'], ['ir_ano_base', 'Ano-base', 'num'],
+  ['cidade', 'Cidade', 'txt'], ['uf', 'UF', 'uf'], ['demanda', 'O que precisa', 'area'], ['origem', 'Origem', 'orig'],
+  ['origem_detalhe', 'Detalhe da origem', 'txt'], ['responsavel_id', 'Responsável', 'pes'], ['indicado_em', 'Chegou em', 'data'],
+  ['valor_proposta', 'Honorário (R$)', 'din'], ['fechado_em', 'Entregue em', 'data'], ['motivo_perda', 'Motivo de perda', 'area']
 ];
 const PROX = [['proxima_acao', 'O quê', 'area'], ['proxima_resp_id', 'Quem', 'pes'], ['proxima_em', 'Até', 'data']];
 const REP = [['repasse_pct', 'Percentual (%)', 'pct'], ['repasse_validado', 'Percentual validado', 'chk']];
@@ -304,14 +342,50 @@ function desenhaGaveta(tudo) {
   const tel = String(o.telefone || '').replace(/\D/g, '');
   $('a-whats').hidden = tel.length < 10;
   $('a-whats').href = tel.length >= 10 ? `https://wa.me/${tel.length <= 11 ? '55' + tel : tel}` : '#';
-  $('a-proposta').href = linkProposta(o); $('a-proposta').textContent = textoProposta(o);
+  const ir = (o.funil || 'empresas') === 'ir_pf';
+  $('a-proposta').hidden = ir; $('a-proposta').href = linkProposta(o); $('a-proposta').textContent = textoProposta(o);
+  $('d-ir-sec').hidden = !ir; $('d-etiq-sec').hidden = ir;
+  $('d-props-t').textContent = ir ? 'Cliente' : 'Contato e empresa';
   const dentro = el => el.contains(document.activeElement) && document.activeElement.dataset?.col;
-  if (tudo || !dentro($('d-props'))) $('d-props').innerHTML = CAMPOS.map(c => campoHTML(o, c)).join('');
+  if (tudo || !dentro($('d-props'))) $('d-props').innerHTML = (ir ? CAMPOS_IR : CAMPOS).map(c => campoHTML(o, c)).join('');
   if (tudo || !dentro($('d-prox'))) $('d-prox').innerHTML = PROX.map(c => campoHTML(o, c)).join('');
   if (tudo || !dentro($('d-rep'))) $('d-rep').innerHTML = REP.map(c => campoHTML(o, c)).join('');
   if (tudo || document.activeElement !== $('d-contexto')) $('d-contexto').value = o.contexto || '';
-  $('d-rep-sec').hidden = !o.parceiro;
+  $('d-rep-sec').hidden = !o.parceiro || ir;
 }
+// 0101: checklist do imposto de renda dentro do card
+async function desenhaIR() {
+  const o = aberto; if (!o || (o.funil || 'empresas') !== 'ir_pf') return;
+  if (!o.ir_declaracao_id) {
+    $('d-ir-conta').textContent = '';
+    $('d-ir').innerHTML = `<p class="crm-vazio">Ainda sem declaração. Quando o card for para Aprovado, a declaração do ano-base ${o.ir_ano_base || ''} é ligada sozinha (pelo CPF ou WhatsApp, sem duplicar) e o checklist aparece aqui.</p>
+      <button type="button" class="ui-btn" id="ir-ligar">Ligar declaração agora</button>`;
+    return;
+  }
+  const id = o.ir_declaracao_id;
+  const [{ data: d }, { data: its }] = await Promise.all([
+    banco.from('v_ir_declaracao').select('*').eq('id', id).maybeSingle(),
+    banco.from('ir_item').select('id,tipo,status').eq('declaracao_id', id)
+  ]);
+  if (aberto?.id !== o.id || !d) return;
+  const lista = (its || []).filter(i => !(i.status === 'dispensado' && i.tipo === 'documentos_pessoais')).sort((a, b) => (IR_TIPO[a.tipo]?.ordem ?? 0) - (IR_TIPO[b.tipo]?.ordem ?? 0));
+  $('d-ir-conta').textContent = `${d.recebidos} de ${d.itens}`;
+  $('d-ir').innerHTML = `<p class="crm-ir__sit">IR ${d.ano_base + 1} (ano-base ${d.ano_base}) · ${esc(IR_SIT[d.status] || d.status)} · ${d.checklist_enviado_em ? 'checklist enviado em ' + dataBR(d.checklist_enviado_em) : 'checklist ainda não enviado ao cliente'}</p>
+    <div class="crm-ir"><div class="crm-ir__barra"><i style="width:${d.itens ? Math.round(100 * d.recebidos / d.itens) : 0}%"></i></div></div>
+    <ul class="crm-ir__itens">${lista.map(i => `<li class="is-${i.status}"><span>${esc(IR_TIPO[i.tipo]?.nome || i.tipo)}</span><b>${IR_ST[i.status] || i.status}</b></li>`).join('')}</ul>
+    <div class="pl-acoes"><button type="button" class="ui-btn ui-btn--pri" id="ir-enviar">Enviar checklist ao cliente</button><a class="ui-btn" href="../imposto-de-renda/#${id}">Abrir a declaração</a></div>`;
+}
+$('d-ir-sec').addEventListener('click', async e => {
+  if (!aberto) return;
+  if (e.target.closest('#ir-ligar')) {
+    const { error } = await banco.rpc('ir_crm_vincular', { p_op: aberto.id });
+    if (error) return avisa('Não ligou: ' + erro(error));
+    avisa('Declaração ligada.'); await carrega(); desenhaIR(); recarregaGaveta();
+  } else if (e.target.closest('#ir-enviar')) {
+    await enviarChecklist('ir', aberto.ir_declaracao_id, aberto.telefone || '');
+  }
+});
+document.addEventListener('close', e => { if (e.target.id?.startsWith?.('ckm') || e.target.querySelector?.('#ckm-url')) { carrega().then(desenhaIR); } }, true);
 async function recarregaGaveta() {
   if (!aberto) return;
   const id = aberto.id;
@@ -358,7 +432,8 @@ async function salvaCampo(el) {
   const col = el.dataset.col;
   let v = el.type === 'checkbox' ? el.checked : el.value.trim();
   if (v === '') v = null;
-  if (['carregadores'].includes(col) && v != null) v = parseInt(v, 10);
+  if (['carregadores', 'ir_ano_base'].includes(col) && v != null) v = parseInt(v, 10);
+  if (col === 'cpf' && v) { v = v.replace(/\D/g, ''); if (v.length !== 11) return avisa('CPF com 11 números, por favor.'); }
   if (['valor_proposta', 'repasse_pct'].includes(col) && v != null) v = Number(String(v).replace(',', '.'));
   if (col === 'uf' && v) v = v.toUpperCase();
   if (col === 'reuniao_em' && v) v = new Date(v).toISOString();
@@ -471,4 +546,4 @@ $('a-apagar').onclick = async () => {
 };
 
 await carrega();
-if (location.hash.length > 30) abre(location.hash.slice(1));
+if (location.hash.length > 30) { const h = location.hash.slice(1), o = todas.find(x => x.id === h); if (o && (o.funil || 'empresas') !== funil) { poeFunil(o.funil); desenhaLado(); desenha(); } abre(h); }
