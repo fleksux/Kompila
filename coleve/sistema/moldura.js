@@ -77,6 +77,7 @@ export function menuEquipe(p) {
       { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
       { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' },
       { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' },
+      { id: 'notas', nome: 'Notas baixadas', href: 'notas/', ico: 'docs' },
       { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
       { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' },

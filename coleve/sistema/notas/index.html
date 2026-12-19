@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notas baixadas · Sistema Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=6">
+<link rel="stylesheet" href="../tarefas/tf.css?v=3">
+<link rel="stylesheet" href="../guias/guias.css?v=1">
+<link rel="stylesheet" href="notas.css?v=1">
+</head>
+<body class="ui ui-tf carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<div class="tf gu">
+  <main class="tf-main">
+    <header class="tf-topo">
+      <div class="tf-titulo"><h1>Notas baixadas</h1></div>
+      <button class="ui-btn" type="button" id="ligar" hidden>Ligar o Claude</button>
+    </header>
+    <div class="tf-corpo">
+      <p class="nb-guia" id="guia"></p>
+      <div id="lista"></div>
+    </div>
+  </main>
+</div>
+
+<dialog class="gu-dlg nb-dlg" id="d-ligar" aria-labelledby="dl-t">
+  <h2 id="dl-t">Ligar o Claude</h2>
+  <p class="gu-obs" id="dl-txt"></p>
+  <pre class="nb-inst" id="dl-inst" tabindex="0" hidden></pre>
+  <footer>
+    <button class="ui-btn ui-btn--fan" type="button" data-fecha>Fechar</button>
+    <button class="ui-btn ui-btn--pri" type="button" id="dl-gera">Gerar chave</button>
+    <button class="ui-btn ui-btn--pri" type="button" id="dl-copia" hidden>Copiar instruções</button>
+  </footer>
+</dialog>
+
+<p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
+<script type="module" src="notas.js?v=1"></script>
+<script type="module" src="../chat-canto.js?v=23"></script>
+<script type="module" src="../avisos.js?v=1"></script>
+</body>
+</html>
