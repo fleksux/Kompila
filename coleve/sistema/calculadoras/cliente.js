@@ -1,6 +1,6 @@
 // Sistema Coleve · Calculadoras na Área do cliente. Só abre para o cliente com a chave geral ligada (calc_config).
 import { banco, quemSou } from '../conexao.js?v=2';
-import { montarMoldura, empresaAtiva } from '../moldura.js?v=18';
+import { montarMoldura, empresaAtiva } from '../moldura.js?v=19';
 import { montarICMS } from './icms-tela.js?v=1';
 
 const eu = await quemSou().catch(() => null);

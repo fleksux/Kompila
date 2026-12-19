@@ -68,8 +68,7 @@ export function menuEquipe(p) {
     { titulo: 'Cliente novo', id: 'mold-novo', ico: 'novo', itens: [
       { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
       { id: 'paralegal', nome: 'Abertura e alterações', href: 'paralegal/', ico: 'docs' },
-      { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' },
-      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
+      { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' }] },
     { titulo: 'Atendimento', id: 'mold-atende', ico: 'pedido', itens: [
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
       { id: 'docs_whatsapp', nome: 'Documentos recebidos', href: 'documentos-whatsapp/', ico: 'conv' },
@@ -77,6 +76,7 @@ export function menuEquipe(p) {
     { titulo: 'Rotina do mês', id: 'mold-rotina', ico: 'reun', itens: [
       { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
       { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' },
+      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' },
       { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
       { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' },
