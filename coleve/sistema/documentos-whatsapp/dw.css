@@ -1,21 +1,36 @@
-/* Sistema Coleve · Documentos do WhatsApp (18/12/2026). Depende de ../ui.css, ../tarefas/tf.css e ../guias/guias.css */
-.dw-estado{margin:6px 0 8px;font-size:12px;color:var(--ui-txt-2)}
+/* Sistema Coleve · Documentos recebidos pelo WhatsApp (18/12/2026; tela mais clara em 19/12). Depende de ../ui.css, ../tarefas/tf.css e ../guias/guias.css */
+.dw-guia{margin:4px 0 0;max-width:720px;font-size:14px;line-height:1.5;color:var(--ui-txt-2)}
+.dw-estado{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px;padding:10px 14px;border-radius:var(--ui-r);background:var(--ui-sup-2);font-size:13px;color:var(--ui-txt-2)}
+.dw-estado > span:nth-child(2){flex:1;min-width:0}
+.dw-estado:empty,.dw-estado[hidden]{display:none}
 .dw-estado b{font-weight:600;color:var(--ui-txt)}
-.dw-estado .dw-off{color:#9A5B00}
-.dw-estado .ui-btn{margin-left:8px}
-.dw-mao{margin:4px 0 8px;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup)}
-.dw-mao summary{padding:10px 14px;cursor:pointer;font-size:13px;font-weight:500}
-.dw-mao__corpo{display:grid;gap:8px;padding:0 14px 14px}
-.dw-mao__corpo>label:first-child{display:grid;gap:2px;max-width:260px;font-size:11px;color:var(--ui-txt-2)}
-.dw-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 14px}
+.dw-luz{width:8px;height:8px;border-radius:50%;background:var(--ui-ambar);flex:none}
+.dw-luz.is-on{background:var(--ui-verde)}
+.dw-estado .ui-btn{margin-left:auto}
+.dw-mao{margin:20px 0 8px;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);background:var(--ui-sup)}
+.dw-mao summary{padding:13px 18px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ui-txt-2)}
+.dw-mao summary:hover{color:var(--ui-txt)}
+.dw-mao__corpo{display:grid;gap:8px;padding:0 18px 18px}
+.dw-mao__corpo>label:first-child{display:grid;gap:4px;max-width:260px;font-size:12.5px;color:var(--ui-txt-2)}
+.dw-card{margin:14px 0;overflow:hidden}
+.dw-card>header{padding:14px 18px;background:var(--ui-sup-2);border-bottom:0}
+.dw-card>header span{font-size:12.5px;color:var(--ui-txt-3)}
+.dw-n{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--ui-txt-2)}
+.dw-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:16px 18px}
 .dw-item+.dw-item{border-top:1px solid var(--ui-linha-2)}
-.dw-item .gu-nome small{white-space:normal}
-.dw-sug{display:block;margin-top:4px;font-size:12px;color:var(--ui-txt)}
-.dw-sug b{font-weight:600}
-.dw-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
-.dw-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:10px;background:var(--ui-hover);font-size:11px;color:var(--ui-txt-2)}
+.dw-ico{align-self:start;width:36px;height:36px;border-radius:var(--ui-r);display:grid;place-items:center;background:var(--ui-sup-2);color:var(--ui-txt-2)}
+.dw-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dw-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+.dw-t b{font-size:14px;font-weight:600;color:var(--ui-txt)}
+.dw-sug,.dw-faz{margin:2px 0 0;font-size:13px;color:var(--ui-txt-2)}
+.dw-sug b,.dw-faz b{font-weight:600;color:var(--ui-txt)}
+.dw-item .gu-nome small{margin-top:4px;font-size:12px;color:var(--ui-txt-3);white-space:normal;overflow-wrap:anywhere}
+.dw-item .gu-nome small button{display:inline;max-width:none;white-space:normal;font-size:12px;overflow-wrap:anywhere}
+.dw-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.dw-tag{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--ui-hover);font-size:11.5px;color:var(--ui-txt-2)}
 .dw-tag--auto{background:#E8F7EE;color:#146C3A}
+.gu-vazio b{display:block;margin-bottom:4px;font:600 17px/1.3 var(--ui-titulo)!important;color:var(--ui-txt)}
 .dw-campos{display:grid;gap:10px}
-.dw-campos label{display:grid;gap:2px;font-size:11px;color:var(--ui-txt-2)}
+.dw-campos label{display:grid;gap:2px;font-size:12.5px;color:var(--ui-txt-2)}
 .dw-campos label[hidden]{display:none}
-@media (max-width:700px){.dw-item{grid-template-columns:1fr}.dw-acoes{justify-content:flex-start}}
+@media (max-width:700px){.dw-item{grid-template-columns:36px minmax(0,1fr)}.dw-acoes{grid-column:1/-1;justify-content:stretch}.dw-acoes .ui-btn{flex:1 1 auto}}

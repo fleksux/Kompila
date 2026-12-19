@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=9">
 <link rel="stylesheet" href="conversas.css?v=13">
-<link rel="stylesheet" href="../ui.css?v=5">
+<link rel="stylesheet" href="../ui.css?v=6">
 </head>
 <body class="ui carregando">
 
@@ -118,7 +118,7 @@
   </form>
 </dialog>
 
-<script type="module">if (!new URLSearchParams(location.search).has('mini')) { const { quemSou } = await import('../conexao.js?v=2'); const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'equipe') (await import('../moldura.js?v=15')).montarMoldura({ equipe: eu.pessoa }); }</script>
+<script type="module">if (!new URLSearchParams(location.search).has('mini')) { const { quemSou } = await import('../conexao.js?v=2'); const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'equipe') (await import('../moldura.js?v=17')).montarMoldura({ equipe: eu.pessoa }); }</script>
 <script type="module" src="conversas.js?v=14"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

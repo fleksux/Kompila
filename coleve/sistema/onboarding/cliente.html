@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="../icones/apple_180.png">
 <link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sistema.css?v=30">
-<link rel="stylesheet" href="../ui.css?v=5">
-<link rel="stylesheet" href="../moldura.css?v=4">
+<link rel="stylesheet" href="../ui.css?v=6">
+<link rel="stylesheet" href="../moldura.css?v=5">
 <link rel="stylesheet" href="onboarding.css?v=3">
 </head>
 <body class="ui ui-tf carregando">
@@ -35,7 +35,7 @@
 </main>
 <p class="ui-aviso" id="aviso" role="status"></p>
 
-<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=15'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
+<script type="module">import { quemSou } from '../conexao.js?v=2'; import { montarMoldura } from '../moldura.js?v=17'; const eu = await quemSou().catch(() => null); if (eu?.pessoa?.tipo === 'cliente') montarMoldura();</script>
 <script type="module" src="cliente.js?v=2"></script>
 </body>
 </html>

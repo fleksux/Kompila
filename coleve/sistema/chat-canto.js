@@ -5,7 +5,7 @@ import { banco, quemSou } from './conexao.js?v=2';
 const eu = await quemSou().catch(() => null);
 if (eu?.pessoa?.tipo === 'equipe') {
   // moldura (menu lateral) em toda tela da equipe, 02/12/2026
-  const { montarMoldura } = await import('./moldura.js?v=16');
+  const { montarMoldura, marcarMenu } = await import('./moldura.js?v=17');
   montarMoldura({ equipe: eu.pessoa });
   // marketing não vê dado de cliente: some o Clientes do menu (no celular, a barra fica com 5)
   if (eu.pessoa.area === 'marketing' && !['admin', 'gestor'].includes(eu.pessoa.papel)) {
@@ -14,15 +14,15 @@ if (eu?.pessoa?.tipo === 'equipe') {
   }
   const base = new URL('conversas/?mini=1', import.meta.url).href;
   document.head.insertAdjacentHTML('beforeend', `<style>
-    .cc-bot{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border:0;border-radius:50%;background:#1A71FF;box-shadow:0 12px 30px rgb(26 113 255 / .4);cursor:pointer;display:grid;place-items:center;transition:transform .2s}
+    .cc-bot{position:fixed;right:20px;bottom:20px;z-index:60;width:48px;height:48px;border:0;border-radius:50%;background:#14171C;box-shadow:0 6px 18px rgb(16 24 40 / .22);cursor:pointer;display:grid;place-items:center;transition:transform .2s}
     .cc-bot:hover{transform:scale(1.06)}
-    .cc-bot svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .cc-bot b{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#B9FC01;color:#282828;font:800 12px Gabarito,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+    .cc-bot svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .cc-bot b{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#B9FC01;color:#14171C;font:700 11px Gabarito,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
     .cc-bot b:empty{display:none}
-    .cc-painel{position:fixed;right:20px;bottom:92px;z-index:60;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100vh - 120px));border-radius:22px;overflow:hidden;background:#fff;display:flex!important;flex-direction:column;box-shadow:0 30px 80px rgb(7 26 68 / .3);outline:1.5px solid #DCE4F2;transform-origin:bottom right;transition:transform .2s,opacity .2s}
+    .cc-painel{position:fixed;right:20px;bottom:80px;z-index:60;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100vh - 120px));border-radius:14px;overflow:hidden;background:#fff;display:flex!important;flex-direction:column;box-shadow:0 18px 50px rgb(16 24 40 / .22);outline:1px solid #E6E8EC;transform-origin:bottom right;transition:transform .2s,opacity .2s}
     .cc-painel[hidden]{transform:scale(.9);opacity:0;pointer-events:none}
     .cc-painel iframe{flex:1;width:100%;border:0;display:block}
-    .cc-topo{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;background:#071A44;color:#fff}
+    .cc-topo{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;background:#14171C;color:#fff}
     .cc-topo b{flex:1;font:800 14px Gabarito,sans-serif}
     .cc-abrir{height:28px;padding:0 12px;border-radius:999px;background:rgb(255 255 255 / .14);color:#fff;font:700 12px Gabarito,sans-serif;text-decoration:none;display:grid;place-items:center;z-index:2}
     .cc-fechar{width:28px;height:28px;border:0;border-radius:50%;background:rgb(255 255 255 / .14);color:#fff;font-size:18px;cursor:pointer}
@@ -44,15 +44,16 @@ if (eu?.pessoa?.tipo === 'equipe') {
   document.getElementById('cc-fechar').onclick = () => abre(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !painel.hidden) abre(false); });
 
-  // não lidas: conta no banco e escuta mensagem nova
+  // não lidas: conta no banco e escuta mensagem nova; o mesmo número vai no item Conversas do menu
+  const poe = t => { n.textContent = t || ''; marcarMenu('conversas', t || 0); };
   const conta = async () => {
     const { data } = await banco.rpc('meus_canais');
     const t = (data || []).reduce((s, c) => s + c.nao_lidas, 0);
-    n.textContent = t || '';
+    poe(t);
   };
-  window.addEventListener('message', e => { if (e.origin === location.origin && 'coleveNaoLidas' in (e.data || {})) n.textContent = e.data.coleveNaoLidas || ''; });
+  window.addEventListener('message', e => { if (e.origin === location.origin && 'coleveNaoLidas' in (e.data || {})) poe(e.data.coleveNaoLidas); });
   banco.channel('coleve-canto').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagem' },
-    ({ new: m }) => { if (m.autor_id !== eu.pessoa.id && painel.hidden) n.textContent = (+n.textContent || 0) + 1; }).subscribe();
+    ({ new: m }) => { if (m.autor_id !== eu.pessoa.id && painel.hidden) poe((+n.textContent || 0) + 1); }).subscribe();
   conta();
 
   // conta como online pros outros enquanto qualquer tela do sistema estiver aberta

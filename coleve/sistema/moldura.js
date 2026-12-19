@@ -13,6 +13,7 @@ const ICO = {
   proc: '<path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
   reun: '<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>',
   video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  novo: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.8 3.2-6 6.5-6 1.6 0 3 .5 4.1 1.4M18 14v6M15 17h6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   feed: '<circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M10 6h10M10 12h10M10 18h7"/>',
   tarefa: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
@@ -43,49 +44,55 @@ export const MENU_CLIENTE = [
   { id: 'videos', nome: 'Vídeos de boas-vindas', href: 'onboarding/cliente.html', ico: 'video' }
 ];
 
-// equipe: grupos na ordem da jornada de uma contabilidade online (Alex 09/12: "pensa em menus que vão ajudar o Manu"):
-// o dia → vender → o cliente entra → a rotina do mês → a carteira → o time. Marketing (analista) só vê o que é dele.
+// equipe (19/12/2026, pedido do Manu: "menos poluído, quando clica no botão ele abre a lista das funções"):
+// o que se usa todo dia fica sempre à vista; o resto mora em tópicos que abrem e fecham.
+// Tópicos pelo trabalho: vender → o cliente entra → o que vai e volta com ele → a rotina do mês → o time.
+// Endereço (href), id e permissão de cada item são os mesmos de antes. Marketing (analista) só vê o que é dele.
 export function menuEquipe(p) {
-  const mk = p?.area === 'marketing' && !['admin', 'gestor'].includes(p?.papel);
+  const chefe = ['admin', 'gestor'].includes(p?.papel);
   // Manu 12/12: "o acesso da Paula restringe só para o módulo marketing"
-  if (mk) return [{ itens: [{ id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: 'Marketing' }] }];
-  const G = [
+  if (p?.area === 'marketing' && !chefe) return [{ itens: [{ id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: 'Marketing' }] }];
+  return [
     { itens: [
       { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
-      { id: 'noticias', nome: 'Notícias', href: 'noticias/', ico: 'news' },
-      { id: 'noticias_ev', nome: 'Eletromobilidade', href: 'noticias/?p=ev', ico: 'raio' },
       { id: 'meudia', nome: 'Meu dia', href: 'tarefas/meu-dia/', ico: 'dia' },
       { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
-      mk ? null : { id: 'agenda', nome: 'Agenda', href: 'crm/agenda.html', ico: 'agenda', curto: 'Agenda' },
-      { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv', curto: mk ? 'Conversas' : null }].filter(Boolean) },
-    mk ? null : { titulo: 'Vender', itens: [
+      { id: 'agenda', nome: 'Agenda', href: 'crm/agenda.html', ico: 'agenda', curto: 'Agenda' },
+      { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv' },
+      { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc' }] },
+    { titulo: 'Vender', id: 'mold-vender', ico: 'funil', itens: [
       { id: 'crm', nome: 'CRM', href: 'crm/', ico: 'funil', curto: 'CRM' },
       { id: 'propostas', nome: 'Propostas', href: 'propostas/', ico: 'prop' },
       { id: 'parceiros', nome: 'Parceiros', href: 'parceiros/', ico: 'parc' }] },
-    mk ? null : { titulo: 'Cliente novo', itens: [
+    { titulo: 'Cliente novo', id: 'mold-novo', ico: 'novo', itens: [
       { id: 'onboarding', nome: 'Onboarding', href: 'onboarding/', ico: 'onb' },
       { id: 'paralegal', nome: 'Abertura e alterações', href: 'paralegal/', ico: 'docs' },
-      { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' }] },
-    mk ? null : { titulo: 'Rotina do mês', itens: [
-      { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
-      { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
-      { id: 'docs_whatsapp', nome: 'Documentos do WhatsApp', href: 'documentos-whatsapp/', ico: 'conv' },
-      { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' },
+      { id: 'transferencias', nome: 'Troca de contador', href: 'clientes/transferencias/', ico: 'transf' },
+      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' }] },
+    { titulo: 'Atendimento', id: 'mold-atende', ico: 'pedido', itens: [
       { id: 'pedidos', nome: 'Pedidos dos clientes', href: 'pedidos/', ico: 'pedido' },
-      { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' },
+      { id: 'docs_whatsapp', nome: 'Documentos recebidos', href: 'documentos-whatsapp/', ico: 'conv' },
+      { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' }] },
+    { titulo: 'Rotina do mês', id: 'mold-rotina', ico: 'reun', itens: [
+      { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
+      { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' },
+      { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
-      { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' }] },
-    mk ? null : { titulo: 'Carteira', itens: [
-      { id: 'clientes', nome: 'Clientes', href: 'clientes/', ico: 'proc' },
-      { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' },
-      ...(['admin', 'gestor'].includes(p?.papel) ? [{ id: 'financeiro', nome: 'Financeiro', href: 'financeiro/', ico: 'prop' }] : [])] },
-    { titulo: 'Time', itens: [
+      { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' }] },
+    { titulo: 'Time e gestão', id: 'mold-time', ico: 'parc', itens: [
       { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
       { id: 'reunioes', nome: 'Reuniões internas', href: 'tarefas/reunioes/', ico: 'reun' },
-      { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt', curto: mk ? 'Marketing' : null }] }
-  ].filter(Boolean);
-  return G;
+      { id: 'marketing', nome: 'Marketing', href: 'marketing/', ico: 'mkt' },
+      ...(chefe ? [{ id: 'financeiro', nome: 'Financeiro', href: 'financeiro/', ico: 'prop' }] : []),
+      { id: 'noticias', nome: 'Notícias', href: 'noticias/', ico: 'news' },
+      { id: 'noticias_ev', nome: 'Eletromobilidade', href: 'noticias/?p=ev', ico: 'raio' }] }
+  ];
 }
+
+// um tópico aberto por vez: o da página atual; fora dele, o último que a pessoa deixou aberto
+const GUARDA = 'coleve_menu_topico';
+const topicoGuardado = () => { try { return localStorage.getItem(GUARDA); } catch { return null; } };
+const guardaTopico = id => { try { localStorage.setItem(GUARDA, id || ''); } catch {} };
 
 const atual = () => {
   const aqui = location.pathname.replace(/index\.html$/, '');
@@ -100,11 +107,18 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   if (equipe && equipe.area === 'marketing' && !['admin', 'gestor'].includes(equipe.papel)
       && !location.pathname.startsWith(new URL(BASE).pathname + 'marketing/')) { location.replace(BASE + 'marketing/'); return; }
   if (!document.querySelector('link[href*="moldura.css"]'))
-    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=4">`);
+    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${BASE}moldura.css?v=5">`);
   const grupos = equipe ? menuEquipe(equipe) : [{ itens: MENU_CLIENTE.slice(0, 4) }, { titulo: 'Acompanhar', itens: MENU_CLIENTE.slice(4) }];
   const todos = grupos.flatMap(g => g.itens);
   const ativo = equipe ? ativoEquipe(todos) : atual();
+  const aberto = grupos.find(g => g.id && g.itens.some(i => i.id === ativo))?.id ?? topicoGuardado();
   const link = i => `<a href="${BASE}${i.href}"${i.id === ativo ? ' aria-current="page"' : ''} data-id="${i.id}">${svg(i.ico)}<span>${i.nome}</span></a>`;
+  // grupo com id = tópico que abre e fecha (equipe); sem id = título fixo (cliente) ou itens sempre à vista
+  const bloco = g => g.id
+    ? `<div class="mold__top${g.itens.some(i => i.id === ativo) ? ' tem-atual' : ''}"><button type="button" class="mold__abre" aria-expanded="${g.id === aberto}" aria-controls="${g.id}">${svg(g.ico)}<span>${g.titulo}</span><em hidden></em>
+        <svg class="mold__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="mold__sub" id="${g.id}" role="group" aria-label="${g.titulo}"${g.id === aberto ? '' : ' hidden'}>${g.itens.map(link).join('')}</div></div>`
+    : (g.titulo ? `<p class="mold__grupo">${g.titulo}</p>` : '') + g.itens.map(link).join('');
   const aside = document.createElement('aside');
   aside.className = 'mold';
   aside.setAttribute('aria-label', equipe ? 'Menu da Área interna' : 'Menu da Área do cliente');
@@ -112,7 +126,7 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   aside.innerHTML = `
     <a class="mold__marca" href="${BASE}"><img src="${BASE}../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
     ${equipe ? '' : `<div class="mold__emp"><small>Área do cliente</small><b id="mold-emp">${empresa || '…'}</b></div>`}
-    <nav class="mold__nav">${grupos.map(g => (g.titulo ? `<p class="mold__grupo">${g.titulo}</p>` : '') + g.itens.map(link).join('')).join('')}</nav>
+    <nav class="mold__nav" aria-label="Telas">${grupos.map(bloco).join('')}</nav>
     <div class="mold__eu"></div>`;
   // nome, avatar e Sair da página vêm junto (mesmos elementos, mesmos ids)
   const eu = aside.querySelector('.mold__eu');
@@ -145,7 +159,22 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   document.body.prepend(aside, topo, veu);
   document.body.append(baixo);
   document.body.classList.add('mold-on');
-  const abre = v => document.body.classList.toggle('mold-aberto', v);
+  aside.querySelectorAll('.mold__abre').forEach(b => b.addEventListener('click', () => {
+    const abrir = b.getAttribute('aria-expanded') !== 'true';
+    aside.querySelectorAll('.mold__abre').forEach(x => {
+      const on = x === b && abrir;
+      x.setAttribute('aria-expanded', on);
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    guardaTopico(abrir ? b.getAttribute('aria-controls') : '');
+  }));
+  for (const [id, n] of marcas) marcarMenu(id, n);
+  let voltaFoco = null;
+  const abre = v => {
+    if (document.body.classList.contains('mold-aberto') === v) return;
+    document.body.classList.toggle('mold-aberto', v);
+    if (v) { voltaFoco = document.activeElement; (aside.querySelector('.mold__nav [aria-current]') || aside.querySelector('.mold__nav a'))?.focus(); } else voltaFoco?.focus?.();
+  };
   document.querySelectorAll('[data-abre]').forEach(b => b.addEventListener('click', () => abre(true)));
   veu.addEventListener('click', () => abre(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
@@ -165,11 +194,19 @@ function ativoEquipe(itens) {
   return itens.filter(i => i.href && rel.startsWith(i.href)).sort((a, b) => b.href.length - a.href.length)[0]?.id || null;
 }
 
-// número ao lado do item (ex.: documentos novos)
+// número ao lado do item (ex.: documentos novos). Com o tópico fechado, a soma aparece no tópico.
+const marcas = new Map();
 export function marcarMenu(id, n) {
+  marcas.set(id, n || 0);   // guarda: a tela pode marcar antes de o menu existir
+  const txt = v => v > 99 ? '99+' : v;
   document.querySelectorAll(`.mold [data-id="${id}"], .mold-baixo [data-id="${id}"]`).forEach(a => {
     a.querySelector('em')?.remove();
-    if (n) a.insertAdjacentHTML('beforeend', `<em>${n > 99 ? '99+' : n}</em>`);
+    if (n) a.insertAdjacentHTML('beforeend', `<em>${txt(n)}</em>`);
+  });
+  document.querySelectorAll('.mold__top').forEach(t => {
+    const soma = [...t.querySelectorAll('a[data-id]')].reduce((s, a) => s + (marcas.get(a.dataset.id) || 0), 0);
+    const em = t.querySelector('.mold__abre em');
+    em.hidden = !soma; em.textContent = soma ? txt(soma) : '';
   });
 }
 
