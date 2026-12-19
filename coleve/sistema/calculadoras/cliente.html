@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadoras · Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=6">
+<link rel="stylesheet" href="../moldura.css?v=5">
+<link rel="stylesheet" href="../painel.css?v=5">
+<link rel="stylesheet" href="calc.css?v=1">
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel">Área do cliente</small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <p class="rc-previa" id="previa" hidden>Prévia da visão do cliente. <a href="./">Voltar para a equipe</a></p>
+  <div class="pn-cab"><div><h1>Simular imposto entre estados</h1><p>Comprou ou vendeu para outro estado? Veja uma estimativa do ICMS a mais que pode ser cobrado.</p></div></div>
+  <section id="vista-calculo"></section>
+</main>
+<script type="module" src="cliente.js?v=1"></script>
+</body>
+</html>

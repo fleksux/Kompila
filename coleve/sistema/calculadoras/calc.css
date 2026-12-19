@@ -1,0 +1,112 @@
+/* Sistema Coleve · Calculadoras (19/12/2026). Depende de ../ui.css e ../painel.css */
+.calc-icms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:32px;align-items:start}
+.calc-icms [hidden]{display:none!important}
+.cx-form{display:grid;gap:20px;min-width:0}
+.cx-form>.ui-btn{justify-self:start}
+.cx-oque{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.cx-oque legend{font:600 17px/1.3 var(--ui-titulo)!important;padding:0;margin-bottom:10px}
+.cx-oque label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);cursor:pointer;transition:background .12s,border-color .12s}
+.cx-oque label:hover{background:var(--ui-sup-2)}
+.cx-oque label:has(input:checked){border-color:var(--ui-azul);background:var(--ui-sel)}
+.cx-oque label:has(input:focus-visible){outline:2px solid var(--ui-azul);outline-offset:1px}
+.cx-oque input{margin:3px 0 0;flex:none;accent-color:var(--ui-azul);width:15px;height:15px}
+.cx-oque label>span{flex:1;min-width:0}
+.cx-oque b{display:block;font-size:14px;font-weight:600}
+.cx-oque small{display:block;font-size:12.5px;color:var(--ui-txt-2)}
+.cx-oque em{flex:none;font-style:normal;font-size:11.5px;font-weight:600;color:var(--ui-txt-2);padding-top:2px}
+.cx-oque label:has(input:checked) em{color:var(--ui-azul-2)}
+.cx-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;align-items:start}
+.cx-campo{display:grid;gap:5px;min-width:0;font-size:12.5px;font-weight:500;color:var(--ui-txt-2)}
+.cx-campo i{font-style:normal}
+.cx-campo small{font-size:12px;font-weight:400;line-height:1.4;color:var(--ui-txt-3)}
+.cx-campo a,.cx-fonte a,.cx-leis a{color:var(--ui-azul-2);text-decoration:underline;text-underline-offset:2px}
+.cx-campo .ui-in{width:100%;font-size:14px;font-weight:400;color:var(--ui-txt)}
+.cx-in{position:relative;display:block}
+.cx-in--reais::before,.cx-in--pct::after{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:400;color:var(--ui-txt-3);pointer-events:none}
+.cx-in--reais::before{content:"R$";left:10px}.cx-in--reais .ui-in{padding-left:34px}
+.cx-in--pct::after{content:"%";right:10px}.cx-in--pct .ui-in{padding-right:26px}
+.cx-in .ui-in{font-variant-numeric:tabular-nums}
+.cx-chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer}
+.cx-chk input{margin:2px 0 0;width:15px;height:15px;flex:none;accent-color:var(--ui-azul)}
+.cx-aliq{border-top:1px solid var(--ui-linha);padding-top:16px}
+.cx-aliq h3{margin:0 0 10px}
+.cx-fonte{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--ui-txt-2)}
+.cx-fonte--duvida{background:#FFF6E0;color:#6B4E00;border-radius:var(--ui-r);padding:9px 12px}
+.cx-mais{border-top:1px solid var(--ui-linha);border-bottom:1px solid var(--ui-linha);padding:12px 0}
+.cx-mais summary,.cx-conta summary{cursor:pointer;font-size:13.5px;font-weight:600}
+.cx-mais summary small{font-weight:400;font-size:12.5px;color:var(--ui-txt-3);margin-left:6px}
+.cx-mais .cx-grade{margin:16px 0 14px}
+.cx-mais .cx-chk{margin-top:8px}
+
+.cx-res{position:sticky;top:20px;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);padding:22px 24px;min-width:0}
+.cx-vazio b{font:600 17px/1.3 var(--ui-titulo)!important}
+.cx-vazio ul{margin:8px 0 0;padding-left:18px;color:var(--ui-txt-2);font-size:13.5px;display:grid;gap:4px}
+.cx-topo small{display:block;font-size:12.5px;font-weight:500;color:var(--ui-txt-2)}
+.cx-topo strong{display:block;font:600 36px/1.15 var(--ui-titulo)!important;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.cx-topo p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ui-txt-2)}
+.cx-topo--nao strong{font-size:26px!important}
+.cx-sim{margin:14px 0 0;background:var(--ui-sel);color:var(--ui-azul-2);font-size:13px;font-weight:600;border-radius:var(--ui-r);padding:9px 12px}
+.cx-linhas{margin:16px 0 0;border-top:1px solid var(--ui-linha)}
+.cx-linhas div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--ui-linha-2);font-size:13.5px}
+.cx-linhas dt{min-width:0}.cx-linhas dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cx-linhas .is-info{color:var(--ui-txt-2)}.cx-linhas .is-info dd{font-weight:500}
+.cx-avisos{margin:14px 0 0;padding:10px 12px 10px 28px;background:var(--ui-sup-2);border-radius:var(--ui-r);font-size:12.5px;line-height:1.5;color:var(--ui-txt-2);display:grid;gap:6px}
+.cx-resumo{margin:14px 0 0;font-size:12.5px;color:var(--ui-txt-3)}
+.cx-conta{margin-top:16px;border-top:1px solid var(--ui-linha);padding-top:14px}
+.cx-conta ol{list-style:none;margin:10px 0 0;padding:0}
+.cx-conta li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--ui-linha-2)}
+.cx-conta li:first-child{border-top:0}
+.cx-conta li div{min-width:0;font-size:12.5px;color:var(--ui-txt-2)}
+.cx-conta li b{display:block;font-size:13px;font-weight:600;color:var(--ui-txt)}
+.cx-conta li span,.cx-conta li code,.cx-conta li small{display:block}
+.cx-conta li code{font-size:12.5px;color:var(--ui-txt);font-variant-numeric:tabular-nums;margin-top:2px}
+.cx-conta li small{font-size:11.5px;color:var(--ui-txt-3);margin-top:2px}
+.cx-conta li>strong{flex:none;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.cx-leis{margin:14px 0 0;font-size:12px;line-height:1.6;color:var(--ui-txt-2)}
+.cx-acoes{display:flex;gap:8px;margin-top:16px}
+
+/* tabela de alíquotas (equipe) */
+.ca-info{font-size:13px;color:var(--ui-txt-2);max-width:76ch;margin:0 0 14px}
+.ca-rola{overflow-x:auto;border:1px solid var(--ui-linha);border-radius:var(--ui-r2)}
+.ca-tab{width:100%;border-collapse:collapse;font-size:13px}
+.ca-tab th{text-align:left;font-size:12px;font-weight:500;color:var(--ui-txt-3);padding:10px 14px;border-bottom:1px solid var(--ui-linha);white-space:nowrap}
+.ca-tab td{padding:10px 14px;border-top:1px solid var(--ui-linha-2);vertical-align:top}
+.ca-tab tbody tr:first-child td{border-top:0}
+.ca-tab tbody tr:hover td{background:var(--ui-sup-2)}
+.ca-tab td:nth-child(-n+5){font-variant-numeric:tabular-nums;white-space:nowrap}
+.ca-tab td small{display:block;font-size:12px;color:var(--ui-txt-3);line-height:1.4}
+.ca-tab td:nth-child(6){min-width:200px}.ca-tab td:last-child{white-space:nowrap}
+.ca-tab a{color:var(--ui-azul-2)}
+.ca-ok{background:#E7F6EE;color:#1E7A4C}.ca-duvida{background:#FFF3D6;color:#7A5A00}
+.ca-dlg{width:min(600px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;box-shadow:var(--ui-sombra-2);color:var(--ui-txt)}
+.ca-dlg::backdrop{background:rgb(16 24 40 / .45)}
+.ca-dlg h2{margin:0 0 14px}
+.ca-dlg .cx-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ca-dlg .ca-larga{grid-column:1/-1}
+.ca-dlg footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.ca-erro{color:#B4232A;font-size:13px;margin:10px 0 0}.ca-erro:empty{display:none}
+
+@media (max-width:1180px){.calc-icms{grid-template-columns:minmax(0,1fr)}.cx-res{position:static}}
+@media (max-width:600px){
+  .calc-icms{gap:24px}
+  .cx-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cx-grade>[data-c=regime],.cx-grade>[data-c=produtos],.cx-grade>[data-c=uso],.cx-grade>[data-c=base],.cx-grade>[data-c=acordo],.cx-grade>[data-c=reducao],.cx-grade>[data-c=tributos_novos]{grid-column:1/-1}
+  .cx-grade--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cx-oque em{display:none}
+  .cx-mais summary small{display:block;margin:2px 0 0 16px}
+  .cx-res{padding:18px 16px}
+  .cx-acoes .ui-btn{flex:1}
+}
+@media print{
+  body.ui.mold-on{padding:0!important}
+  .mold,.mold-topo,.mold-baixo,.mold-veu,.cc-bot,.cc-painel,.av,.cx-form,.cx-acoes,.calc-vistas,.pn-cab p,.rc-previa{display:none!important}
+  .calc-icms{display:block}.cx-res{position:static;border:0;padding:0}
+  .cx-conta li,.cx-linhas div{break-inside:avoid}
+}
+.calc-vistas{display:inline-flex;padding:3px;border-radius:10px;background:var(--ui-hover);gap:2px}
+.calc-vistas button{height:30px;padding:0 14px;border:0;border-radius:8px;background:none;font:500 13px var(--ui-fonte);color:var(--ui-txt-2);cursor:pointer}
+.calc-vistas button[aria-current]{background:var(--ui-sup);color:var(--ui-txt);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.ca-cliente{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ui-sup-2);border-radius:var(--ui-r2);padding:12px 16px;margin-bottom:16px}
+.ca-cliente>div{flex:1;min-width:200px}.ca-cliente b{display:block;font-size:14px;font-weight:600}.ca-cliente span{font-size:13px;color:var(--ui-txt-2)}
+.ca-tab .is-fora td{color:var(--ui-txt-3)}
+.rc-previa{background:var(--ui-sel);color:var(--ui-azul-2);font-size:13px;border-radius:var(--ui-r);padding:9px 12px;margin:0 0 16px}.rc-previa a{color:inherit;font-weight:600}

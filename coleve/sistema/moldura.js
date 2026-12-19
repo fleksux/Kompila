@@ -30,6 +30,7 @@ const ICO = {
   parc: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.5-3 2.7-5 5.5-5s5 2 5.5 5M14 14.3c.8-.4 1.6-.6 2.5-.6 2.4 0 4.2 1.7 4.6 4.8"/>',
   raio: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h1M14.5 12h1M8.5 16.5h1M14.5 16.5h1"/>',
   mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -78,7 +79,8 @@ export function menuEquipe(p) {
       { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' },
       { id: 'guias', nome: 'Guias para aprovar', href: 'guias/', ico: 'docs' },
       { id: 'regularidade', nome: 'Regularidade', href: 'regularidade/', ico: 'reg' },
-      { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' }] },
+      { id: 'imposto_renda', nome: 'Imposto de renda', href: 'imposto-de-renda/', ico: 'reg' },
+      { id: 'calculadoras', nome: 'Calculadoras', href: 'calculadoras/', ico: 'calc' }] },
     { titulo: 'Time e gestão', id: 'mold-time', ico: 'parc', itens: [
       { id: 'feed', nome: 'Feed', href: 'feed/', ico: 'feed' },
       { id: 'reunioes', nome: 'Reuniões internas', href: 'tarefas/reunioes/', ico: 'reun' },
@@ -179,6 +181,12 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
   veu.addEventListener('click', () => abre(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
   if (!empresa && !equipe) import('./conexao.js?v=2').then(async ({ banco }) => {
+    // Calculadoras só entra no menu do cliente com a chave geral ligada (calc_config, 0105)
+    banco.rpc('calc_cliente_ativo').then(({ data }) => {
+      if (data !== true) return;
+      const aqui = location.pathname.endsWith('/calculadoras/cliente.html') ? ' aria-current="page"' : '';
+      aside.querySelector('.mold__nav').insertAdjacentHTML('beforeend', `<a href="${BASE}calculadoras/cliente.html"${aqui} data-id="calculadoras">${svg('calc')}<span>Calculadoras</span></a>`);
+    });
     const { data: todas } = await banco.from('empresa').select('id,nome_fantasia,razao_social').order('criado_em');
     const data = [(todas || []).find(e => e.id === empresaAtiva()) || todas?.[0]].filter(Boolean);
     if (data?.[0] && document.getElementById('mold-emp')?.textContent === '…') nomeEmpresa(data[0].nome_fantasia || data[0].razao_social);
