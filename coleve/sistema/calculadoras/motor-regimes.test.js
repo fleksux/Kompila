@@ -1,9 +1,9 @@
 // node --test coleve/sistema/calculadoras/motor-regimes.test.js
-// Valores conferidos à mão nas tabelas oficiais. testes/parametros-2027.json é cópia da migração 0107 (plan_parametro).
+// Valores conferidos à mão nas tabelas oficiais. testes/parametros-2027.json é cópia de plan_parametro (migrações 0107 e 0111).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { simular, partilha, consumo, faixaDe, irrfMensal } from './motor-regimes.js';
+import { simular, partilha, consumo, faixaDe, irrfMensal, issDaCidade } from './motor-regimes.js';
 const P = JSON.parse(readFileSync(new URL('./testes/parametros-2027.json', import.meta.url))), R = P.simples_regras, A = P.simples_anexos;
 const perto = (a, b, m = '', d = 0.011) => assert.ok(Math.abs(a - b) <= d, `${m} ${a} <> ${b}`);
 const sim = (o = {}, at = {}) => { const r = simular({ receitaMes: 100000, atividades: [{ tipo: 'comercio', ...at }], ...o }, P); assert.equal(r.erros, undefined, r.erros?.join()); return r; };
@@ -140,4 +140,51 @@ test('total é a soma dos tributos e nenhum número quebra', () => {
 });
 test('IRRF do sócio: até R$ 5 mil zera, R$ 8.000 paga pela tabela', () => {
   assert.equal(irrfMensal(5000, 550, P.pessoa_fisica), 0); perto(irrfMensal(8000, 880, P.pessoa_fisica), 7120 * 0.275 - 908.73);
+});
+
+// ---------- pedidos de 19/12/2026, 14h51: margem, ISS por cidade, base do ICMS e do ISS ----------
+const EXP = { receitaMes: 100000, atividades: [{ tipo: 'comercio', exportacao: 100 }] };   // sem CBS, IBS e ICMS: sobra só IRPJ e CSLL
+test('margem: sem nada digitado a partida é 30%, e o resultado diz que é estimada', () => {
+  const r = simular(EXP, P); assert.equal(r.entrada.margem, 30); assert.equal(r.entrada.margemEstimada, true); assert.match(r.premissas.find(p => p.campo === 'margem').texto, /^Margem estimada de 30% /);
+  perto(r.regimes.real.total, 360000 * 0.24 + 120000 * 0.10);
+});
+test('margem escolhida na lista é estimada; digitada ou pelo lucro do ano é exata', () => {
+  const a = simular({ ...EXP, margem: 50, margemEstimada: true }, P), b = simular({ ...EXP, margem: 50 }, P), c = simular({ ...EXP, lucroAno: 600000 }, P);
+  assert.deepEqual([a, b, c].map(x => x.entrada.margemEstimada), [true, false, false]); for (const x of [a, b, c]) perto(x.regimes.real.total, 600000 * 0.24 + 360000 * 0.10);
+  assert.ok(!b.premissas.some(p => p.campo === 'margem') && !c.premissas.some(p => p.campo === 'margem'));
+  const z = simular({ ...EXP, lucroAno: -60000 }, P); perto(z.entrada.margem, -5); assert.equal(z.regimes.real.total, 0);
+});
+test('Lucro Real em cada margem de 10% a 90%, conferido à mão, e igual à conta cheia', () => {
+  const r = simular(EXP, P); assert.deepEqual(r.margens.map(m => m.margem), [10, 20, 30, 40, 50, 60, 70, 80, 90]);
+  perto(r.margens[0].total, 28800); perto(r.margens[2].total, 98400); perto(r.margens[8].total, 343200);
+  const b = { receitaMes: 150000, atividades: [{ tipo: 'servico', iss: 5 }], folha: 20000 }; for (const m of simular(b, P).margens.slice(0, 8)) perto(m.total, simular({ ...b, margem: m.margem }, P).regimes.real.liquido, 'margem ' + m.margem);
+});
+test('margem que não cabe nos custos digitados: a estimada baixa e avisa, a exata dá erro', () => {
+  const b = { receitaMes: 100000, atividades: [{ tipo: 'comercio' }], compras: 60000 }, r = simular({ ...b, margem: 70, margemEstimada: true }, P);
+  perto(r.entrada.margem, 40); assert.match(r.premissas.find(p => p.campo === 'margem').texto, /não cabem 70%/); assert.deepEqual(r.margens.map(m => m.total != null), [true, true, true, true, false, false, false, false, false]);
+  assert.ok(simular({ ...b, margem: 70 }, P).erros?.length); assert.ok(simular({ ...b, lucroAno: 840000 }, P).erros?.length);
+});
+const LIN = [['a', null, 'Demais serviços', null, 5], ['b', '1.01', 'Informática', 'servico_r', 2], ['c', '17.14', 'Advocacia', 'advocacia', 2], ['d', '4.01', 'Medicina', 'saude', 3], ['e', '4.03', 'Hospitais', 'saude', 4]].map(([id, item, servico, tipo, aliquota]) => ({ id, item, servico, tipo, aliquota, cidade: 'Cidade Exemplo', uf: 'SP', lei: 'Lei 1', situacao: 'a_confirmar' }));
+const comISS = linhas => ({ ...P, iss_cidades: { ...P.iss_cidades, linhas, cidade: 'Cidade Exemplo' } });
+test('ISS da cidade: linha da atividade, linha escolhida, dúvida, demais serviços e cidade sem linha', () => {
+  const q = (...a) => { const x = issDaCidade(LIN, ...a); return [x.linha.id, x.duvida]; };
+  assert.deepEqual(q('advocacia'), ['c', false]); assert.deepEqual(q('servico_r'), ['a', true]); assert.deepEqual(q('servico_r', 'b'), ['b', false]); assert.deepEqual(q('contabil'), ['a', false]); assert.deepEqual(q('saude'), ['e', true]);
+  assert.equal(issDaCidade([], 'saude'), null); assert.equal(issDaCidade(LIN.slice(1), 'contabil'), null);
+});
+test('ISS da cidade entra na conta; a confirmar avisa; confirmada não avisa; digitada ganha; sem linha usa 5%', () => {
+  const b = { receitaMes: 100000, atividades: [{ tipo: 'advocacia' }] }, iss = (e, l) => { const r = simular(e, comISS(l)); return [r.regimes.presumido.tributos.iss, r.entrada.issAConfirmar.length, r.premissas.find(p => /^iss/.test(p.campo))?.campo]; };
+  assert.deepEqual(iss(b, LIN), [24000, 1, 'issConfirmar']); assert.deepEqual(iss(b, LIN.map(x => ({ ...x, situacao: 'confirmada' }))), [24000, 0, 'issCidade']);
+  assert.deepEqual(iss({ ...b, atividades: [{ tipo: 'advocacia', iss: 3 }] }, LIN), [36000, 0, undefined]); assert.deepEqual(iss(b, []), [60000, 0, 'iss']);
+  assert.match(simular(b, comISS([])).premissas.find(p => p.campo === 'iss').texto, /5% .*não há alíquota cadastrada para Cidade Exemplo/);
+});
+test('base do ISS sem CBS e IBS: diferença conferida à mão no Presumido', () => {
+  const b = { receitaMes: 100000, atividades: [{ tipo: 'servico', iss: 5 }] }, r = simular(b, P), t = 0.105;
+  const com = 95000 / (1 + t) * t, sem = 95000 / (1 + t * 0.95) * t, dIss = -sem * 0.05, dNovos = sem - com, dLucro = -dNovos * 0.32 * 0.34;
+  perto(r.base.iss.dif.presumido, (dIss + dNovos + dLucro) * 12, 'presumido', 0.03); assert.equal(r.base.iss.dif.puro, 0); assert.equal(r.base.icms, undefined); assert.equal(r.base.iss.inclui, true);
+  const outra = simular(b, { ...P, iss_base: { inclui: false } }); perto(outra.regimes.real.liquido, r.regimes.real.liquido + r.base.iss.dif.real, 'troca', 0.03); perto(outra.base.iss.dif.real, -r.base.iss.dif.real, 'volta', 0.03);
+});
+test('base do ICMS e do ISS são duas escolhas: mexer em uma não mexe na outra', () => {
+  const b = { receitaMes: 100000, atividades: [{ tipo: 'comercio', parte: 50 }, { tipo: 'servico', iss: 5, parte: 50 }] }, r = simular(b, P).regimes.presumido.tributos, s = simular(b, { ...P, iss_base: { inclui: false } }).regimes.presumido.tributos;
+  assert.equal(r.icms, s.icms); assert.ok(s.iss < r.iss); assert.equal(simular(b, P).base.icms.troca, false);
+  const antigo = { ...P, icms_iss_base: { inclui: false } }; delete antigo.icms_base; delete antigo.iss_base; assert.deepEqual([simular(b, antigo).base.icms.inclui, simular(b, antigo).base.iss.inclui], [false, false]);
 });

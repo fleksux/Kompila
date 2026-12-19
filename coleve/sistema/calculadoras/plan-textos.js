@@ -1,5 +1,5 @@
 // Sistema Coleve · planejamento tributário · frases em linguagem de empresário, usadas pela tela e pelo PDF.
-import { REGIMES } from './motor-regimes.js?v=1';
+import { REGIMES } from './motor-regimes.js?v=2';
 export const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ').replace(/^-R\$ /, '- R$ ');
 export const pct = (v, d = 1) => Number(v || 0).toLocaleString('pt-BR', { maximumFractionDigits: d }) + '%';
 export const diaBR = d => d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
@@ -25,8 +25,10 @@ export const GLOSSARIO = [
   ['Crédito', 'imposto pago na compra que a empresa desconta do imposto da venda.'],
   ['RBT12', 'faturamento somado dos 12 meses que definem a faixa do Simples.']
 ];
-export const NAO_DEFINIDO = [
-  'Base do ICMS e do ISS: a conta coloca CBS e IBS dentro da base, como São Paulo orienta. O tema está em disputa na Justiça.',
+const dentro = (r, k) => r?.base?.[k]?.inclui ?? true;
+export const naoDefinido = r => [
+  `Base do ICMS: a Fazenda do Estado de São Paulo diz que CBS e IBS entram na base do ICMS a partir de 2027 (Respostas à Consulta 32931/2025 e 40123/2026). ${dentro(r, 'icms') ? 'A conta segue essa regra.' : 'A conta deixa os dois de fora.'} Há ações na Justiça contra ela.`,
+  `Base do ISS: a Prefeitura de São Paulo comunicou que CBS e IBS entram na base do ISS a partir de 2027. ${dentro(r, 'iss') ? 'A conta segue essa regra, em todas as cidades.' : 'A conta deixa os dois de fora.'} Há ação na Justiça contra ela, e cada cidade pode decidir diferente.`,
   'Simples híbrido: não achamos regra oficial sobre tirar da base da CBS e do IBS o ICMS e o ISS pagos na guia. A conta não tira.',
   'Lucro Presumido: a Receita ainda não explicou como dividir o 1º trimestre da CSLL, quando o acréscimo passa de 10% para 20% em março. A conta separa mês a mês.',
   'INSS e imposto de renda do sócio: as tabelas de 2027 ainda não saíram. Usamos as de 2026.',
@@ -66,6 +68,14 @@ export function frasesSensibilidade(r) {
     : `A folha é ${pct(s.fatorR.atual, 2)} do faturamento no mês mais baixo, acima dos 28% que garantem a tabela menor do Simples.`]);
   return l;
 }
+// CBS e IBS dentro da base do ICMS e do ISS: quanto o total do ano muda se a escolha for a contrária
+export function frasesBase(r) {
+  return Object.entries(r.base || {}).map(([k, b]) => {
+    const n = k.toUpperCase(), ids = Object.keys(REGIMES).filter(x => r.regimes[x].pode), muda = ids.filter(x => Math.abs(b.dif[x]) >= 0.01), igual = ids.filter(x => !muda.includes(x)), nomes = l => l.map(x => REGIMES[x]).join(' e ');
+    return [`CBS e IBS na base do ${n}`, `${b.inclui ? `A conta põe CBS e IBS dentro da base do ${n}, como orienta ${k === 'icms' ? 'o Estado' : 'a Prefeitura'} de São Paulo. Se ficarem de fora` : `A conta deixa CBS e IBS fora da base do ${n}. Se entrarem`}, no ano: ${[...muda.map(x => `${REGIMES[x]}, ${brl(Math.abs(b.dif[x]))} a ${b.dif[x] < 0 ? 'menos' : 'mais'}`), ...(igual.length ? [`${nomes(igual)}, sem mudança`] : [])].join('; ')}. ${b.troca ? `O menor passa a ser o ${REGIMES[b.menor]}.` : 'O menor regime continua o mesmo.'}`];
+  });
+}
+export const fraseMargem = r => r.entrada.margemEstimada ? `O Lucro Real usa margem estimada de ${pct(r.entrada.margem)}, não o número da contabilidade.` : '';
 export function frasesSocio(r, ids) {
   const s = r.socio, l = [];
   if (s.prolabore) l.push(`Pró-labore de ${brl(s.prolabore)} por sócio: desconta ${brl(s.inss)} de INSS e ${brl(s.irrf)} de imposto de renda por mês.`);

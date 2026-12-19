@@ -1,7 +1,7 @@
 // Sistema Coleve · planejamento tributário · relatório em PDF com a arte da Coleve. Gerado no navegador, sem serviço externo.
 // Recebe o resultado de motor-regimes.js; tipo: comparativo, simples, presumido ou real.
-import { REGIMES, TRIBUTOS, MESES } from './motor-regimes.js?v=1';
-import { brl, pct, diaBR, CALCULOS, EXPLICA, GLOSSARIO, NAO_DEFINIDO, FORA_DA_CONTA, AVISO, fraseAtual, frasePrazo, frasesSensibilidade, frasesSocio, faltaPeso } from './plan-textos.js?v=1';
+import { REGIMES, TRIBUTOS, MESES } from './motor-regimes.js?v=2';
+import { brl, pct, diaBR, CALCULOS, EXPLICA, GLOSSARIO, naoDefinido, FORA_DA_CONTA, AVISO, fraseAtual, frasePrazo, frasesSensibilidade, frasesBase, fraseMargem, frasesSocio, faltaPeso } from './plan-textos.js?v=2';
 
 export const TIPOS = { comparativo: 'comparar', simples: 'simples', presumido: 'presumido', real: 'real' };
 const AQUI = import.meta.url, pega = f => fetch(new URL('./pdflib/' + f, AQUI)).then(r => { if (!r.ok) throw new Error('arquivo ' + f); return r.arrayBuffer(); });
@@ -56,7 +56,7 @@ export async function gerarPDF(dados, rec) {
     y -= h + 18;
   }
   const falta = faltaPeso(r, ids);
-  if (falta.length) par(`Estimativa inicial. Ainda faltam dados da empresa: ${falta.join(', ')}. Veja adiante o que foi presumido.`, { s: 9.5, f: N, c: hex('#7A5A00'), depois: 8 });
+  if (falta.length) par(`Estimativa inicial. Ainda faltam dados da empresa: ${falta.join(', ')}. ${ids.includes('real') && fraseMargem(r) ? fraseMargem(r) + ' ' : ''}Veja adiante o que foi presumido.`, { s: 9.5, f: N, c: hex('#7A5A00'), depois: 8 });
 
   // ---------- barras ----------
   if (ids.length > 1) {
@@ -85,7 +85,11 @@ export async function gerarPDF(dados, rec) {
     if (r.regimes.hibrido.prazo.length) par('Prazo do híbrido: ' + (frasePrazo(r) && tipo === 'comparativo' ? r.regimes.hibrido.prazo.slice(1) : r.regimes.hibrido.prazo).join(' '), { s: 9.5, c: CINZA });
   }
 
-  const sens = frasesSensibilidade(r).filter(([n]) => tipo === 'comparativo' || (tipo === 'simples' && n !== 'Margem da empresa') || (tipo === 'real' && n === 'Margem da empresa'));
+  if (tipo === 'real' && r.margens) { titulo('Total no ano em cada margem', 70); const cw = W / 9; cabe(40); r.margens.forEach((m, i) => { const eu = Math.abs(m.margem - en.margem) < 0.05; if (eu) p.drawRectangle({ x: M + cw * i, y: y - 36, width: cw, height: 36, color: GELO });
+    direita(`${m.margem}%`, M + cw * (i + 1) - 5, y - 13, 9, N, eu ? AZUL : CINZA); direita(m.total == null ? 'não cabe' : Math.round(m.total).toLocaleString('pt-BR'), M + cw * (i + 1) - 5, y - 28, 9, eu ? N : F); }); y -= 44;
+    par(`Em reais. ${en.margemEstimada ? fraseMargem(r) : `A margem informada é de ${pct(en.margem)}.`}${r.margens.some(m => m.total == null) ? ' Não cabe: os custos informados não deixam essa sobra.' : ''}`, { s: 9.5, c: CINZA }); }
+
+  const sens = [...frasesSensibilidade(r).filter(([n]) => tipo === 'comparativo' || (tipo === 'simples' && n !== 'Margem da empresa') || (tipo === 'real' && n === 'Margem da empresa')), ...(tipo === 'comparativo' ? frasesBase(r) : [])];
   if (sens.length) { titulo('O que mais muda a resposta'); for (const [n, t] of sens) { cabe(40); par(n, { s: 10.5, f: N, depois: 1 }); par(t, { s: 10, depois: 8 }); } }
 
   // ---------- como chegamos ----------
@@ -103,7 +107,7 @@ export async function gerarPDF(dados, rec) {
   for (const a of r.avisos) item(a);
   if (observacao) item(observacao);
   titulo('Sócio: pró-labore e lucro'); for (const t of frasesSocio(r, ids)) item(t);
-  titulo('O que ainda não está definido'); for (const t of NAO_DEFINIDO) item(t);
+  titulo('O que ainda não está definido'); for (const t of naoDefinido(r)) item(t);
   par('Fora da conta: ' + FORA_DA_CONTA, { s: 9.5, c: CINZA });
   titulo('Palavras deste relatório'); for (const [a, b] of GLOSSARIO) item(`${a}: ${b}`);
   titulo('Base legal'); for (const f of fontes) par(f, { s: 8.8, lin: 12, depois: 3 });

@@ -2,9 +2,10 @@
 import { banco, quemSou } from '../conexao.js?v=2';
 import { montarICMS } from './icms-tela.js?v=2';
 import { pct } from './motor-icms.js?v=1';
-import { montarPlano } from './plan-tela.js?v=1';
-import { montarParametros } from './plan-parametros.js?v=1';
-import { CALCULOS } from './plan-textos.js?v=1';
+import { montarPlano } from './plan-tela.js?v=2';
+import { montarParametros } from './plan-parametros.js?v=2';
+import { montarISS } from './iss-tela.js?v=1';
+import { CALCULOS } from './plan-textos.js?v=2';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); await new Promise(() => {}); }
@@ -24,7 +25,7 @@ const regimePorCnpj = async docs => docs.length ? (await banco.from('empresa').s
 
 // calculadora nova = uma linha aqui e um arquivo que monta a tela dentro da seção. 'vistas' são as abas do topo dela.
 const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const PLANO = [['simples', 'Simples'], ['presumido', 'Presumido'], ['real', 'Real'], ['comparar', 'Comparar'], ['tabelas-2027', 'Tabelas de 2027']];
+const PLANO = [['simples', 'Simples'], ['presumido', 'Presumido'], ['real', 'Real'], ['comparar', 'Comparar'], ['iss-cidades', 'ISS por cidade'], ['tabelas-2027', 'Tabelas de 2027']];
 const plano = (id, ico) => ({ id, nome: CALCULOS[id].nome, resumo: CALCULOS[id].resumo, ico: I(ico), vistas: PLANO, monta: el => montarPlano(el, id, plan) });
 const CALCULADORAS = [
   { id: 'icms', nome: 'ICMS entre estados', resumo: 'DIFAL, ICMS-ST e DIFAL-ST, com a nota em XML ou PDF.', ico: I('<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>'), vistas: [['icms', 'Calcular'], ['tabela', 'Tabela de alíquotas']], monta: el => montarICMS(el, { tabela, empresas: regimePorCnpj }) },
@@ -33,19 +34,23 @@ const CALCULADORAS = [
   plano('real', '<path d="M4 20h16M6 16l4-5 3 3 5-7"/>'),
   plano('comparar', '<path d="M6 20V10M12 20V4M18 20v-7"/>')
 ];
-const OUTRAS = { tabela: { nome: 'ICMS entre estados', vistas: CALCULADORAS[0].vistas }, 'tabelas-2027': { nome: 'Tabelas de 2027', vistas: PLANO } };
+const OUTRAS = { tabela: { nome: 'ICMS entre estados', vistas: CALCULADORAS[0].vistas }, 'iss-cidades': { nome: 'ISS por cidade', vistas: PLANO }, 'tabelas-2027': { nome: 'Tabelas de 2027', vistas: PLANO } };
 
 let tabela = [], ligada = false, parametros = [];
 // planejamento tributário: quem vê clientes guarda e publica (a RLS confere de novo no banco)
-const plan = { banco, avisa, pode: chefe || P.area !== 'marketing', P: null, fontes: [], conferido: null, empresas: [], leads: [], ufs: [], envio: false, abrir: null };
+const plan = { banco, avisa, pode: chefe || P.area !== 'marketing', P: null, fontes: [], conferido: null, empresas: [], leads: [], ufs: [], iss: [], envio: false, abrir: null };
 async function carregaPlano() {
-  const { data, error } = await banco.from('plan_parametro').select('*').eq('ano', 2027).lte('vigencia_inicio', '2027-12-31').order('vigencia_inicio', { ascending: false });
+  const { data, error } = await banco.from('plan_parametro').select('*').eq('ano', 2027).is('vigencia_fim', null).lte('vigencia_inicio', '2027-12-31').order('vigencia_inicio', { ascending: false });
   if (error) return;
   parametros = (data || []).sort((a, b) => a.nome.localeCompare(b.nome) || b.vigencia_inicio.localeCompare(a.vigencia_inicio));
   const vale = Object.values(Object.fromEntries([...parametros].reverse().map(l => [l.chave, l])));   // a vigência mais nova de cada tabela
   plan.P = vale.length ? Object.fromEntries(vale.map(l => [l.chave, l.valor])) : null;
   plan.fontes = vale.filter(l => l.dispositivo && l.fonte_url).map(l => `${l.nome}: ${l.dispositivo}`);
   plan.conferido = vale.map(l => l.conferido_em).filter(Boolean).sort()[0] || null;
+}
+async function carregaISS() {
+  const { data, error } = await banco.from('iss_municipio').select('*, quem:pessoa!iss_municipio_conferido_por_fkey(nome)').eq('ativo', true).order('cidade').order('item', { nullsFirst: true });
+  if (!error) plan.iss = data || [];
 }
 async function carregaQuem() {
   if (!plan.pode) return;
@@ -73,6 +78,7 @@ function mostra(v) {
   nav.innerHTML = o.vistas.map(([id, n]) => `<a href="#${id}"${id === v ? ' aria-current="true"' : ''}>${n}</a>`).join(''); nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (c) { plan.ufs = uf(); if (c.id !== 'icms' || $('vista-calculo').dataset.calc !== c.id) c.monta($('vista-calculo')); $('vista-calculo').dataset.calc = c.id; }
   else if (v === 'tabela') { $('vista-tabela').onclick = null; desenhaTabela(); }
+  else if (v === 'iss-cidades') montarISS($('vista-tabela'), { banco, linhas: plan.iss, chefe, avisa, atividades: (plan.P?.atividades || []).filter(a => a.local === 'iss'), clientes: plan.empresas, recarrega: async () => { await carregaISS(); if (location.hash === '#iss-cidades') mostra('iss-cidades'); } });
   else montarParametros($('vista-tabela'), { banco, linhas: parametros, admin: P.papel === 'admin', avisa, recarrega: async () => { await carregaPlano(); mostra('tabelas-2027'); } });
 }
 const rota = () => { const v = location.hash.slice(1); mostra(CALCULADORAS.some(c => c.id === v) || OUTRAS[v] ? v : ''); };
@@ -140,8 +146,8 @@ function edita(l) {
   D.showModal();
 }
 
-await Promise.all([carrega(), carregaPlano(), carregaQuem()]);
-// link direto: #icms, #tabela, #simples, #presumido, #real, #comparar, #tabelas-2027; ?lead=, ?empresa= ou ?sim= já abrem preenchido
+await Promise.all([carrega(), carregaPlano(), carregaISS(), carregaQuem()]);
+// link direto: #icms, #tabela, #simples, #presumido, #real, #comparar, #iss-cidades, #tabelas-2027; ?lead=, ?empresa= ou ?sim= já abrem preenchido
 const busca = new URLSearchParams(location.search);
 if (['lead', 'empresa', 'sim'].some(k => busca.get(k))) { plan.abrir = { lead: busca.get('lead'), empresa: busca.get('empresa'), sim: busca.get('sim') }; history.replaceState(null, '', location.pathname + (location.hash || '#comparar')); }
 rota();

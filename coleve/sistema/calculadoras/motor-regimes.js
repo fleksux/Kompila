@@ -53,7 +53,7 @@ function vendas(N, mes, X, { cbs = true, ibs = true, local = true } = {}) {
     for (const [st, ws] of [[1, a.st], [0, 1 - a.st]]) for (const [mono, wm] of [[1, a.mono], [0, 1 - a.mono]]) for (const [b2b, wb] of [[1, N.b2b], [0, 1 - N.b2b]]) {
       const parte = interna * ws * wm * wb; if (!parte) continue;
       const icms = a.local === 'icms' && !st && local ? a.icms : 0, iss = a.local === 'iss' && local ? a.iss : 0;
-      const k = mono ? 0 : 1 - a.reducao, t = (tc + ti) * k, c = consumo(parte, icms + iss, t, X.inclui, b2b && N.porFora);
+      const k = mono ? 0 : 1 - a.reducao, t = (tc + ti) * k, c = consumo(parte, icms + iss, t, a.local === 'iss' ? X.incluiIss : X.incluiIcms, b2b && N.porFora);
       r.cbs += c.base * tc * k; r.ibs += c.base * ti * k; r.icms += icms ? c.local : 0; r.iss += iss ? c.local : 0;
       r.extra += c.extra; if (b2b) r.creditoCliente += c.novos;
       x.novos += c.novos; x.dentro += c.novos - c.extra;
@@ -79,6 +79,18 @@ function creditos(N, mes, X, { cbs = true, ibs = true, icms = true } = {}) {
 // débito menos crédito, levando a sobra para o mês seguinte
 function conta(deb, cred) { let s = 0; const pago = deb.map((d, i) => { const x = d - cred[i] - s; s = Math.max(0, -x); return Math.max(0, x); }); return { pago, sobra: s }; }
 
+// ---------- ISS da cidade ----------
+// linhas = iss_municipio de uma cidade só. Escolhida a linha, vale ela. Sem escolha, vale a maior entre as linhas da atividade;
+// nas atividades que juntam serviços diferentes, a linha "demais serviços" também entra na disputa. Sem linha, null (a conta usa o teto).
+const MISTAS = ['servico', 'servico_r', 'servico_iv', 'educacao'];
+export function issDaCidade(linhas, tipo, id) {
+  const l = linhas || [], certa = id && l.find(x => x.id === id); if (certa) return { linha: certa, duvida: false };
+  const doTipo = l.filter(x => x.tipo === tipo), geral = l.filter(x => !x.item), cand = !doTipo.length ? geral : MISTAS.includes(tipo) ? [...doTipo, ...geral] : doTipo;
+  if (!cand.length) return null;
+  return { linha: cand.reduce((a, b) => Number(b.aliquota) > Number(a.aliquota) ? b : a), duvida: new Set(cand.map(x => Number(x.aliquota))).size > 1 };
+}
+const nomeLinha = x => `${x.item ? `item ${x.item}, ` : ''}${x.servico[0].toLowerCase()}${x.servico.slice(1)}`;
+
 // ---------- entrada: preenche o que falta e conta o que presumiu ----------
 export function normaliza(e, P) {
   const erros = [], premissas = [], R = P.simples_regras, E = P.estimativas, diz = (campo, texto) => premissas.push({ campo, texto });
@@ -91,17 +103,22 @@ export function normaliza(e, P) {
   const lista = (e.atividades || []).filter(a => a?.tipo), ps = lista.map(a => preenchido(a.parte) ? Number(a.parte) : lista.length === 1 ? 100 : 0), sp = soma(ps);
   if (!lista.length) erros.push('Escolha a atividade.');
   else if (Math.abs(sp - 100) > 0.01) erros.push(`As atividades somam ${pc(sp)} do faturamento. Precisam somar 100%.`);
-  const fora = [];
+  const fora = [], issAConfirmar = [];
   for (const [k, nome, max] of [['margem', 'A margem', 100], ['b2b', 'A parte vendida a empresas', 100], ['comprasSimples', 'A parte comprada de fornecedores do Simples', 100], ['redCompras', 'A redução nas compras', 100], ['icmsCompras', 'O ICMS das compras', 60]])
     if (preenchido(e[k]) && (Number(e[k]) > max || (k !== 'margem' && Number(e[k]) < 0))) fora.push(nome);
   for (const k of ['folha', 'prolabore', 'compras', 'despesas', 'rbt12', 'prejuizo', 'adicoes', 'exclusoes']) if (n(k) < 0) fora.push({ folha: 'A folha', prolabore: 'O pró-labore', compras: 'As compras', despesas: 'As despesas', rbt12: 'O faturamento dos últimos 12 meses', prejuizo: 'O prejuízo', adicoes: 'As adições', exclusoes: 'As exclusões' }[k]);
   const atividades = lista.map((a, i) => {
     const b = P.atividades.find(x => x.id === a.tipo); if (!b) { erros.push('Atividade desconhecida.'); return null; }
     const q = (k, d) => preenchido(a[k]) ? Number(a[k]) : d;
-    const s = { ...b, parte: ps[i] / 100, irpj: q('irpj', b.irpj), csll: q('csll', b.csll), icms: q('icms', E.icms) / 100, iss: q('iss', P.iss_cidades.padrao) / 100,
+    const C = P.iss_cidades, daCidade = b.local === 'iss' && !preenchido(a.iss) ? issDaCidade(C.linhas, a.tipo, a.issLinha) : null;
+    const s = { ...b, parte: ps[i] / 100, irpj: q('irpj', b.irpj), csll: q('csll', b.csll), icms: q('icms', E.icms) / 100, iss: q('iss', daCidade ? Number(daCidade.linha.aliquota) : C.padrao) / 100,
       st: q('st', b.st || 0) / 100, exportacao: q('exportacao', 0) / 100, mono: q('mono', b.mono || 0) / 100, reducao: q('reducao', b.reducao || 0) / 100 };
     if (b.local === 'icms' && !preenchido(a.icms) && s.st < 1) diz('icms', `ICMS de ${pc(E.icms)} nas vendas de ${b.nome.toLowerCase()}${E.icms_origem ? ', ' + E.icms_origem : ''}.`);
-    if (b.local === 'iss' && !preenchido(a.iss)) diz('iss', `ISS de ${pc(P.iss_cidades.padrao)} em ${b.nome.toLowerCase()}, ${E.iss_origem || 'o teto da lei. Confira a alíquota da cidade'}.`);
+    if (daCidade) {
+      const x = daCidade.linha;
+      diz(daCidade.duvida ? 'iss' : x.situacao === 'confirmada' ? 'issCidade' : 'issConfirmar', `ISS de ${pc(x.aliquota)} em ${b.nome.toLowerCase()}, alíquota de ${x.cidade} para ${nomeLinha(x)}${x.lei ? ` (${x.lei})` : ''}.${daCidade.duvida ? ' A cidade cobra outras alíquotas conforme o serviço: usamos a maior até o serviço ser escolhido.' : ''}${x.situacao === 'confirmada' ? '' : ' Alíquota a confirmar na prefeitura.'}`);
+      if (x.situacao !== 'confirmada') issAConfirmar.push(`${x.cidade}, ${pc(x.aliquota)}`);
+    } else if (b.local === 'iss' && !preenchido(a.iss)) diz('iss', `ISS de ${pc(C.padrao)} em ${b.nome.toLowerCase()}, o teto da lei${C.cidade ? `, porque não há alíquota cadastrada para ${C.cidade}` : ''}. Confira a alíquota da cidade.`);
     if (s.reducao && !preenchido(a.reducao)) diz('reducao', `CBS e IBS com redução de ${pc(s.reducao * 100)} em ${b.nome.toLowerCase()}. Só vale se o serviço e a empresa cumprirem a LC 214/2025${b.reducao === 30 ? ', art. 127' : ''}.`);
     for (const k of ['irpj', 'csll', 'icms', 'iss', 'st', 'exportacao', 'mono', 'reducao']) if (!(s[k] >= 0 && s[k] <= (['irpj', 'csll'].includes(k) ? 100 : 1))) fora.push(`Um percentual de ${b.nome.toLowerCase()}`);
     if (s.icms + s.iss >= 0.6) fora.push('O ICMS ou o ISS');
@@ -126,8 +143,10 @@ export function normaliza(e, P) {
   const rat = n('rat', P.folha.rat), fap = n('fap', 1), terceiros = n('terceiros', P.folha.terceiros);
   if (folha && (!preenchido(e.rat) || !preenchido(e.terceiros))) diz('rat', `RAT de ${pc(rat)} vezes FAP ${num(fap, 4)} e terceiros de ${pc(terceiros)} sobre a folha.`);
   const fgts = folha * P.folha.fgts / 100, conhecidos = compras + despesas + folha + fgts + prolabore, teto = (media - conhecidos) / media * 100;
-  let margem = n('margem', null), margemEstimada = false;
-  if (margem == null) { margem = Math.min(E.margem, teto); margemEstimada = true; diz('margem', `Margem de ${pc(margem, 1)} antes dos impostos. É o número que mais pesa no Lucro Real: troque pelo da empresa.`); }
+  // quem tem contabilidade digita a margem ou o lucro do ano; quem não tem escolhe uma margem estimada (10% a 90%)
+  const exata = !e.margemEstimada && (preenchido(e.lucroAno) || preenchido(e.margem)), quer = exata ? 0 : n('margem', E.margem);
+  let margem = !exata ? Math.min(quer, teto) : preenchido(e.lucroAno) ? Number(e.lucroAno) / ano * 100 : Number(e.margem);
+  if (!exata) diz('margem', `Margem estimada de ${pc(margem, 1)} antes dos impostos${quer > margem + 0.005 ? `: com as compras, despesas e folha digitadas não cabem ${pc(quer, 1)}` : ''}. Não é o número da contabilidade. É o que mais pesa no Lucro Real.`);
   else if (margem > teto + 0.005) erros.push(`A margem não fecha: com as compras, despesas e folha digitadas, sobra no máximo ${pc(teto, 1)} do faturamento.`);
   if (erros.length) return { erros };
   const b2b = n('b2b') / 100;
@@ -137,12 +156,12 @@ export function normaliza(e, P) {
   let fatorR = preenchido(e.fatorR) ? Number(e.fatorR) : null;
   const folhaR = folha + fgts + prolabore, usaR = atividades.some(a => a.anexo === 'R');
   if (usaR && fatorR == null && !inicio) diz('fatorR', `Fator R calculado com a folha e o pró-labore deste mês repetidos nos 12 anteriores, mais FGTS, sem somar INSS da empresa.`);
-  return { premissas, inicio, meses, receita, ano, media, atividades, rbt12, anterior, folha, prolabore, fgts, folhaR, fatorR, usaR, compras, despesas, icmsCompras, redCompras, stCompras: pesa('st'), monoCompras: pesa('mono'),
-    comprasSimples, creditoSimples: n('creditoSimples', E.credito_fornecedor_simples) / 100, rat, fap, terceiros, margem, margemEstimada, tetoMargem: teto, sobra: ano * margem / 100, b2b, porFora: !!e.porFora && b2b > 0,
+  return { premissas, issAConfirmar: [...new Set(issAConfirmar)], inicio, meses, receita, ano, media, atividades, rbt12, anterior, folha, prolabore, fgts, folhaR, fatorR, usaR, compras, despesas, icmsCompras, redCompras, stCompras: pesa('st'), monoCompras: pesa('mono'),
+    comprasSimples, creditoSimples: n('creditoSimples', E.credito_fornecedor_simples) / 100, rat, fap, terceiros, margem, margemEstimada: !exata, tetoMargem: teto, sobra: ano * margem / 100, b2b, porFora: !!e.porFora && b2b > 0,
     prejuizo: n('prejuizo'), adicoes: n('adicoes'), exclusoes: n('exclusoes'), hibridoDesde: n('hibridoDesde', 1) === 7 ? 7 : 1, impedido: !!e.impedido, regimeAtual: e.regimeAtual || '', socios: Math.max(1, n('socios', 1)), mesesIdx: receita.map((_, i) => i).filter(i => !inicio || i >= inicio - 1) };
 }
 
-const taxas = P => ({ cbs: (P.cbs_ibs.cbs_referencia - P.cbs_ibs.cbs_reducao) / 100, ibs: P.cbs_ibs.ibs / 100, inclui: !!P.icms_iss_base.inclui });
+const taxas = P => ({ cbs: (P.cbs_ibs.cbs_referencia - P.cbs_ibs.cbs_reducao) / 100, ibs: P.cbs_ibs.ibs / 100, incluiIcms: !!(P.icms_base || P.icms_iss_base).inclui, incluiIss: !!(P.iss_base || P.icms_iss_base).inclui });
 const cppMes = (N, P, terceiros = true) => { const f = P.folha; return (N.folha + N.prolabore) * f.patronal / 100 + N.folha * (N.rat * N.fap + (terceiros ? N.terceiros : 0)) / 100; };
 
 // ---------- Simples (puro e híbrido) ----------
@@ -282,6 +301,22 @@ function sensibilidade(N, P, pode) {
   return out;
 }
 
+// Lucro Real em cada margem de 10% a 90%. null = não cabe nos custos digitados
+function porMargem(N, P) {
+  const G = regular(N, P);
+  return [10, 20, 30, 40, 50, 60, 70, 80, 90].map(m => ({ margem: m, total: m <= N.tetoMargem + 0.005 ? centavos(custo(real({ ...N, margem: m, sobra: N.ano * m / 100 }, P, G))) : null }));
+}
+// quanto o total do ano muda se a escolha (CBS e IBS dentro da base) for a contrária: uma conta para o ICMS, outra para o ISS
+function escolhaBase(N, P, C, pode) {
+  const out = {}, menor = c => Object.keys(c).filter(k => pode[k]).sort((a, b) => custo(c[a]) - custo(c[b]))[0] || null;
+  for (const k of ['icms', 'iss']) {
+    if (!N.atividades.some(a => a.local === k && a[k] > 0)) continue;
+    const X = taxas(P), inclui = k === 'icms' ? X.incluiIcms : X.incluiIss, B = nucleo(N, { ...P, icms_base: { inclui: X.incluiIcms }, iss_base: { inclui: X.incluiIss }, [`${k}_base`]: { inclui: !inclui } });
+    out[k] = { inclui, dif: Object.fromEntries(Object.keys(C).map(r => [r, centavos(custo(B[r]) - custo(C[r]))])), menor: menor(B), troca: menor(B) !== menor(C) };
+  }
+  return out;
+}
+
 // ---------- pró-labore e lucro do sócio (informação, fora da comparação) ----------
 export function irrfMensal(renda, inss, Q) {
   const base = renda - Math.max(inss, Q.desconto_simplificado), f = Q.irrf.find(x => x.ate == null || base <= x.ate), imp = Math.max(0, base * f.aliq / 100 - f.ded);
@@ -336,6 +371,6 @@ export function simular(e, P) {
   if (regimes.puro.pode && N.ano > (N.inicio ? P.simples_regras.inicio_limite_mes * N.meses : P.simples_regras.limite)) avisos.push('O faturamento do ano passa do limite do Simples, dentro da folga de 20%. A empresa sai do Simples no ano seguinte.');
   if (N.ano <= 120000 && N.atividades.some(a => a.irpj === 32)) avisos.push('Serviço com receita de até R$ 120 mil no ano pode usar presunção de 16% no IRPJ, se não for profissão regulamentada (Lei 9.250/1995, art. 40). Dá para trocar em Mais opções.');
   if (C.puro.apuracao && Object.values(C.real.apuracao).some(a => a.sobra > 1)) avisos.push('Sobra crédito de ICMS, CBS ou IBS no fim do ano. Ele não foi descontado do resultado.');
-  return { entrada: { receita: N.receita, ano: N.ano, media: N.media, meses: N.meses, rbt12: N.rbt12, margem: N.margem, sobra: N.sobra, folha: N.folha, prolabore: N.prolabore, fgtsAno: N.fgts * N.mesesIdx.length, b2b: N.b2b * 100, porFora: N.porFora, hibridoDesde: N.hibridoDesde, inicio: N.inicio, atividades: N.atividades.map(a => ({ nome: a.nome, parte: a.parte * 100 })) },
-    premissas: N.premissas, avisos, regimes, ordem: podem.map(r => r.id), melhor, noPrazo, atual, economia: atual && melhor ? centavos(regimes[atual].liquido - regimes[melhor].liquido) : null, sensibilidade: sensibilidade(N, P, pode), socio: socio(N, P, C) };
+  return { entrada: { receita: N.receita, ano: N.ano, media: N.media, meses: N.meses, rbt12: N.rbt12, margem: N.margem, margemEstimada: N.margemEstimada, issAConfirmar: N.issAConfirmar, sobra: N.sobra, folha: N.folha, prolabore: N.prolabore, fgtsAno: N.fgts * N.mesesIdx.length, b2b: N.b2b * 100, porFora: N.porFora, hibridoDesde: N.hibridoDesde, inicio: N.inicio, atividades: N.atividades.map(a => ({ nome: a.nome, parte: a.parte * 100 })) },
+    premissas: N.premissas, avisos, regimes, ordem: podem.map(r => r.id), melhor, noPrazo, atual, economia: atual && melhor ? centavos(regimes[atual].liquido - regimes[melhor].liquido) : null, sensibilidade: sensibilidade(N, P, pode), margens: porMargem(N, P), base: escolhaBase(N, P, C, pode), socio: socio(N, P, C) };
 }

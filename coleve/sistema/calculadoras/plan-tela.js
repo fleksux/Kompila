@@ -1,8 +1,8 @@
 // Sistema Coleve · Calculadoras · planejamento tributário (Simples puro e híbrido, Presumido, Real e comparativo).
 // Uma entrada só para as quatro telas. A conta mora em motor-regimes.js; tabelas e alíquotas vêm de plan_parametro.
-import { simular, REGIMES, TRIBUTOS, MESES } from './motor-regimes.js?v=1';
+import { simular, issDaCidade, REGIMES, TRIBUTOS, MESES } from './motor-regimes.js?v=2';
 import { lerNumero } from './icms-tela.js?v=2';
-import { brl, pct, diaBR, CALCULOS, EXPLICA, GLOSSARIO, NAO_DEFINIDO, FORA_DA_CONTA, AVISO, fraseAtual, frasePrazo, frasesSensibilidade, frasesSocio, faltaPeso } from './plan-textos.js?v=1';
+import { brl, pct, diaBR, CALCULOS, EXPLICA, GLOSSARIO, naoDefinido, FORA_DA_CONTA, AVISO, fraseAtual, frasePrazo, frasesSensibilidade, frasesBase, fraseMargem, frasesSocio, faltaPeso } from './plan-textos.js?v=2';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sem = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -25,17 +25,34 @@ export function montarPlano(el, id, ctx) {
   const escolha = (k, rot, ops, dica = '') => `<label class="cx-campo"><span>${rot}</span><select class="ui-in" data-k="${k}">${ops.map(([v, n]) => `<option value="${v}"${String(S.e[k] ?? '') === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select>${dica ? `<small>${dica}</small>` : ''}</label>`;
   const chk = (k, rot) => `<label class="cx-chk"><input type="checkbox" data-k="${k}"${S.e[k] ? ' checked' : ''}> <span>${rot}</span></label>`;
   const aberto = {};
+  // margem: estimada (10% a 90%) para quem não tem contabilidade; exata, por percentual ou pelo lucro do ano, para quem tem
+  const modo = () => S.e.margemModo || (S.e.margemEstimada ? '' : S.e.lucroAno ? 'lucro' : S.e.margem != null && S.e.margem !== '' ? 'margem' : '');
+  function margemHTML() {
+    const est = Number(S.e.margemEstimada ? S.e.margem : P0.estimativas.margem), ops = [...new Set([10, 20, 30, 40, 50, 60, 70, 80, 90, est])].sort((a, b) => a - b), m = modo();
+    return `<label class="cx-campo"><span>Margem antes dos impostos</span><select class="ui-in" data-margem><optgroup label="Sem contabilidade: estimativa">${ops.map(v => `<option value="${v}"${!m && v === est ? ' selected' : ''}>${pct(v)} estimada</option>`).join('')}</optgroup><optgroup label="Com contabilidade: valor exato"><option value="margem"${m === 'margem' ? ' selected' : ''}>Digitar a margem</option><option value="lucro"${m === 'lucro' ? ' selected' : ''}>Digitar o lucro do ano</option></optgroup></select><small>O que sobra, tirando custos e folha.</small></label>`;
+  }
+  const exatas = () => el.querySelectorAll('[data-exata]').forEach(c => { c.hidden = c.dataset.exata !== modo(); });
+
+  // ISS da cidade: as linhas de iss_municipio da cidade digitada (sem estado, só se o nome não se repete em outro)
+  function linhasISS() { const l = (ctx.iss || []).filter(x => sem(x.cidade) === sem(S.e.cidade) && (!S.e.uf || x.uf === S.e.uf)); return new Set(l.map(x => x.uf)).size > 1 ? [] : l; }
+  const servicoISS = (a, i, b) => {
+    if (b.local !== 'iss') return '';
+    if (!S.e.cidade) return '<button type="button" class="pt-link pt-iss" data-cidade>Informar a cidade para puxar o ISS</button>';
+    const l = linhasISS(), d = issDaCidade(l, a.tipo, a.issLinha); if (!d) return `<small class="pt-dica">Sem ISS cadastrado para ${esc(S.e.cidade)}. A conta usa ${pct(P0.iss_cidades.padrao)}, o teto.</small>`;
+    const x = d.linha, nome = z => `${z.item ? z.item + ' · ' : ''}${z.servico} · ${pct(z.aliquota, 2)}`, meus = l.filter(z => z.tipo === a.tipo), ops = [...meus, ...l.filter(z => !meus.includes(z))];
+    return `<label class="cx-campo pt-iss"><span>Serviço, para o ISS de ${esc(x.cidade)}</span><select class="ui-in" data-a="${i}" data-k="issLinha"><option value="">${d.duvida ? `Escolha o serviço (por enquanto, ${pct(x.aliquota, 2)})` : esc(`Automático: ${nome(x)}`)}</option>${ops.map(z => `<option value="${z.id}"${z.id === a.issLinha ? ' selected' : ''}>${esc(nome(z))}</option>`).join('')}</select><small>${esc(x.lei || '')}${x.lei ? '. ' : ''}${x.situacao === 'confirmada' ? 'Confirmada' : 'Falta o Manu confirmar'}.</small></label>`;
+  };
 
   function atividadesHTML() {
     const varias = S.e.atividades.length > 1;
     return S.e.atividades.map((a, i) => { const b = P0.atividades.find(x => x.id === a.tipo);
       const c = (k, rot, ph, dica = '') => `<label class="cx-campo"><span>${rot}</span><span class="cx-in cx-in--pct"><input class="ui-in" data-a="${i}" data-k="${k}" data-t="pct" inputmode="decimal" autocomplete="off" placeholder="${mostraN(ph)}" value="${mostraN(a[k])}"></span>${dica ? `<small>${dica}</small>` : ''}</label>`;
-      const aj = b ? [b.local === 'iss' ? c('iss', 'ISS da cidade', P0.iss_cidades.padrao) : '', b.local === 'icms' ? c('icms', 'ICMS na venda', ufICMS()?.aliquota_interna ?? P0.estimativas.icms) : '',
+      const aj = b ? [b.local === 'iss' ? c('iss', 'ISS da cidade', issDaCidade(linhasISS(), a.tipo, a.issLinha)?.linha.aliquota ?? P0.iss_cidades.padrao) : '', b.local === 'icms' ? c('icms', 'ICMS na venda', ufICMS()?.aliquota_interna ?? P0.estimativas.icms) : '',
         b.local === 'icms' ? c('st', 'Venda com ST já paga', b.st || 0, 'Parte da venda em que o ICMS foi pago antes.') : '', c('exportacao', 'Exportação', 0), b.local === 'icms' ? c('mono', 'CBS já paga na origem', b.mono || 0, 'Combustíveis, por exemplo.') : '',
         c('reducao', 'Redução de CBS e IBS', b.reducao || 0, '30%, 50%, 60%, 70% ou 100%, conforme a LC 214.'), tem('presumido') ? c('irpj', 'Lucro presumido, IRPJ', b.irpj) + c('csll', 'Lucro presumido, CSLL', b.csll) : ''].join('') : '';
       return `<div class="pt-ativ"><div class="pt-ativ__l"><label class="cx-campo"><span>${varias ? `Atividade ${i + 1}` : 'Atividade'}</span><select class="ui-in" data-a="${i}" data-k="tipo"><option value="">Escolha</option>${P0.atividades.map(x => `<option value="${x.id}"${x.id === a.tipo ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
         ${varias ? c('parte', 'Parte', 0) + `<button class="ui-btn ui-btn--fan" type="button" data-tira="${i}" aria-label="Tirar atividade ${i + 1}">Tirar</button>` : ''}</div>
-        ${b ? `<small class="pt-dica">${esc(b.exemplos)}</small><details class="pt-aj" data-d="a${i}"${aberto['a' + i] ? ' open' : ''}><summary>Ajustar impostos desta atividade</summary><div class="cx-grade">${aj}</div></details>` : ''}</div>`; }).join('')
+        ${b ? `<small class="pt-dica">${esc(b.exemplos)}</small>${servicoISS(a, i, b)}<details class="pt-aj" data-d="a${i}"${aberto['a' + i] ? ' open' : ''}><summary>Ajustar impostos desta atividade</summary><div class="cx-grade">${aj}</div></details>` : ''}</div>`; }).join('')
       + (S.e.atividades.length < 4 ? '<button class="ui-btn ui-btn--fan pt-mais" type="button" data-nova-ativ>Adicionar atividade</button>' : '');
   }
   const mesesHTML = () => `<div class="pt-meses">${MESES.map((m, i) => `<label class="cx-campo"><span>${m}</span><input class="ui-in" data-mes="${i}" inputmode="decimal" autocomplete="off" aria-label="Faturamento de ${m}" placeholder="0,00" value="${mostraN(S.e.receita?.[i], 'reais')}"></label>`).join('')}</div>`;
@@ -56,14 +73,14 @@ export function montarPlano(el, id, ctx) {
         ${campo('compras', 'Compras por mês', 'reais', 'Mercadoria e insumo.')}
         ${campo('despesas', 'Despesas com nota', 'reais', 'Aluguel, energia, software, serviços.')}
         ${campo('b2b', 'Venda para empresas', 'pct', 'As que aproveitam crédito.')}
-        ${tem('real') ? campo('margem', 'Margem antes dos impostos', 'pct', 'O que sobra, tirando custos e folha.', mostraN(P0.estimativas.margem)) : ''}
+        ${tem('real') ? `${margemHTML()}<label class="cx-campo" data-exata="margem"><span>Margem exata</span><span class="cx-in cx-in--pct"><input class="ui-in" data-k="margem" data-t="pct" inputmode="decimal" autocomplete="off" placeholder="0" value="${modo() === 'margem' ? mostraN(S.e.margem) : ''}"></span><small>Lucro antes dos impostos, dividido pelo faturamento.</small></label>${campo('lucroAno', 'Lucro do ano', 'reais', 'Antes dos impostos. Prejuízo com sinal de menos.').replace('class="cx-campo"', 'class="cx-campo" data-exata="lucro"')}` : ''}
       </div>
       <details class="cx-mais" data-d="mais"><summary>Mais opções <small>faturamento anterior, cidade, encargos${tem('real') ? ', prejuízo' : ''}</small></summary>
         <div class="cx-grade">
           ${campo('rbt12', 'Faturamento dos 12 meses anteriores')}
           ${escolha('inicio', 'Empresa nova em 2027', [['', 'Não'], ...MESES.map((m, i) => [i + 1, `Abre em ${m}`])])}
           <label class="cx-campo"><span>Estado</span><select class="ui-in" data-k="uf"><option value="">Escolha</option>${ctx.ufs.map(u => `<option${S.e.uf === u.uf ? ' selected' : ''}>${u.uf}</option>`).join('')}</select></label>
-          <label class="cx-campo"><span>Cidade</span><input class="ui-in" data-k="cidade" data-t="txt" autocomplete="off" value="${esc(S.e.cidade)}"></label>
+          <label class="cx-campo"><span>Cidade</span><input class="ui-in" data-k="cidade" data-t="txt" list="pt-cidades" autocomplete="off" value="${esc(S.e.cidade)}"><datalist id="pt-cidades">${[...new Set((ctx.iss || []).map(x => x.cidade))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
           ${campo('comprasSimples', 'Compras de fornecedor do Simples', 'pct')}
           ${campo('icmsCompras', 'ICMS nas compras', 'pct')}
           ${campo('redCompras', 'Redução de CBS e IBS nas compras', 'pct')}
@@ -90,16 +107,16 @@ export function montarPlano(el, id, ctx) {
     if (emp) { S.para = { tipo: 'empresa', id: emp.id, nome: nEmp(emp), rotulo: t }; if (antes !== emp.id) { if (REG_ATUAL[emp.regime]) S.e.regimeAtual = emp.regime; S.e.uf = emp.uf || ''; S.e.cidade = emp.municipio || ''; } }
     else if (lead) { S.para = { tipo: 'lead', id: lead.id, nome: lead.empresa_nome, rotulo: t, tel: lead.telefone }; if (antes !== lead.id) { S.e.uf = lead.uf || ''; S.e.cidade = lead.cidade || ''; } }
     else S.para = { tipo: 'avulso', id: null, nome: t };
-    if (antes !== S.para.id) { for (const k of ['regimeAtual', 'uf', 'cidade']) { const c = el.querySelector(`[data-k=${k}]`); if (c) c.value = S.e[k] || ''; } carregaHistorico(); }
+    if (antes !== S.para.id) { for (const k of ['regimeAtual', 'uf', 'cidade']) { const c = el.querySelector(`[data-k=${k}]`); if (c) c.value = S.e[k] || ''; } ativs(); carregaHistorico(); }
     mostraPara();
   }
   const mostraPara = () => { $('[data-quem]').textContent = S.para.tipo === 'empresa' ? 'Cliente do cadastro. O relatório pode ir para a Área do cliente.' : S.para.tipo === 'lead' ? 'Lead do CRM.' : S.para.nome ? 'Nome avulso.' : ''; };
 
   // ---------- conta ----------
   function parametros() {
-    const P = structuredClone(P0), u = ufICMS(), c = P.iss_cidades.cidades.find(x => sem(x.cidade) === sem(S.e.cidade) && (!S.e.uf || x.uf === S.e.uf));
+    const P = structuredClone(P0), u = ufICMS();
     if (u) { P.estimativas.icms = Number(u.aliquota_interna); P.estimativas.icms_origem = `a alíquota geral de ${u.uf}`; }
-    if (c) { P.iss_cidades.padrao = c.aliquota; P.estimativas.iss_origem = `a alíquota mais comum em ${c.cidade}. ${c.nota.replace(/\.$/, '')}`; }
+    P.iss_cidades.cidade = S.e.cidade || ''; P.iss_cidades.linhas = linhasISS().map(({ id, cidade, uf, item, servico, tipo, aliquota, lei, situacao }) => ({ id, cidade, uf, item, servico, tipo, aliquota, lei, situacao }));
     return P;
   }
   function mexeu() { if (S.salva) { S.salva = null; S.relatorios = []; } clearTimeout(mexeu.t); mexeu.t = setTimeout(desenha, 120); }
@@ -117,7 +134,8 @@ export function montarPlano(el, id, ctx) {
       <div class="cx-topo">${x ? `<small>${ids.length > 1 ? `O menor nesta simulação: <b>${x.nome}</b>` : x.nome}</small><strong>${brl(x.liquido)} <em>no ano</em></strong><p>${brl(x.liquido / r.entrada.meses)} por mês, ${pct(x.carga, 2)} do faturamento. ${comp ? esc(fraseAtual(r)) : esc(EXPLICA[foco])}</p>`
         : `<small>${calc.nome}</small><strong>Não disponível</strong><p>${esc(G[ids[0]].motivos.join(' '))}</p>`}</div>
       ${comp && frasePrazo(r) ? `<p class="pt-alerta">${esc(frasePrazo(r))}</p>` : id === 'simples' && G.puro.pode && G.puro.prazo.length ? `<p class="pt-alerta">${esc(G.puro.prazo[0])}</p>` : ''}
-      ${falta.length ? `<p class="pt-alerta">Estimativa inicial. Para chegar perto da empresa, falta: ${falta.join(', ')}.</p>` : ''}
+      ${falta.length ? `<p class="pt-alerta">Estimativa inicial. Para chegar perto da empresa, falta: ${falta.join(', ')}.${tem('real') && fraseMargem(r) ? ' ' + fraseMargem(r) : ''}</p>` : ''}
+      ${r.entrada.issAConfirmar?.length ? `<p class="pt-alerta">Falta o Manu confirmar o ISS usado: ${esc(r.entrada.issAConfirmar.join('; '))}. <a href="#iss-cidades">Abrir ISS por cidade</a></p>` : ''}
       <div class="pt-rola" tabindex="0" role="region" aria-label="Impostos por regime"><table class="pt-tab pt-tab--${ids.length}"><thead><tr><td></td>${ids.map(k => `<th scope="col"${k === foco && ids.length > 1 ? ' class="is-foco"' : ''}>${REGIMES[k]}${G[k].pode ? '' : '<small>Não pode</small>'}</th>`).join('')}</tr></thead><tbody>
         ${linha(extra ? 'Custo no ano' : 'Total no ano', g => `<b>${brl(g.liquido)}</b>${ids.length > 1 ? `<i style="--w:${(g.liquido / max * 100).toFixed(1)}%"></i>` : ''}`, 'pt-total')}
         ${linha('Por mês', g => brl(g.liquido / r.entrada.meses))}${linha('Do faturamento', g => pct(g.carga, 2))}
@@ -128,6 +146,7 @@ export function montarPlano(el, id, ctx) {
       </tbody></table></div>
       ${ids.filter(k => !G[k].pode).length && x ? `<ul class="cx-avisos">${[...new Set(ids.filter(k => !G[k].pode).flatMap(k => G[k].motivos))].map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
       ${id === 'simples' ? `<p class="pt-nota"><b>Crédito do seu cliente:</b> ${r.entrada.b2b ? `a empresa que compra desconta ${pct(G.puro.creditoPct, 2)} da venda no puro e ${pct(G.hibrido.creditoPct, 2)} no híbrido.` : 'no puro, a empresa que compra desconta só a CBS e o IBS que estão na guia. No híbrido, desconta o imposto cheio. Preencha Venda para empresas para ver o valor.'} ${esc(G.hibrido.prazo.at(-1) || '')}</p>` : ''}
+      ${id === 'real' && r.margens ? `<div class="pt-sens"><h3>Total no ano em cada margem, em reais</h3><dl class="pt-margens">${r.margens.map(m => `<div${Math.abs(m.margem - r.entrada.margem) < 0.05 ? ' class="is-foco"' : ''}><dt>${m.margem}%</dt><dd>${m.total == null ? 'Não cabe' : `<span>R$ </span>${Math.round(m.total).toLocaleString('pt-BR')}`}</dd></div>`).join('')}</dl>${r.margens.some(m => m.total == null) ? '<small class="pt-dica">Não cabe: as compras, despesas e folha digitadas não deixam essa sobra.</small>' : ''}</div>` : ''}
       ${sens(ids)}
       ${r.avisos.length ? `<ul class="cx-avisos">${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <div class="pt-dets">
@@ -135,7 +154,7 @@ export function montarPlano(el, id, ctx) {
         ${ids.map(k => `<details class="cx-conta" data-d="m-${k}"><summary>Como chegamos: ${REGIMES[k]}</summary><ol>${G[k].memoria.map(m => `<li><div><b>${esc(m.nome)}</b><span>${esc(m.explica)}.</span><small>${esc(m.lei)}</small></div>${m.valor ? `<strong>${brl(m.valor)}</strong>` : ''}</li>`).join('')}</ol></details>`).join('')}
         ${id === 'simples' ? `<details class="cx-conta" data-d="mes"><summary>Guia do Simples mês a mês</summary><div class="pt-rola"><table class="pt-tab pt-tab--mes"><thead><tr><td></td><th scope="col">RBT12</th><th scope="col">Tabela</th><th scope="col">Alíquota</th><th scope="col">Puro</th><th scope="col">Híbrido, só a guia</th></tr></thead><tbody>${G.puro.meses.map((m, i) => `<tr><th scope="row">${MESES[m.mes]}</th><td>${brl(m.rbt12)}</td><td>${m.anexo}, ${m.faixa}ª</td><td>${pct(m.efetiva, 3)}</td><td>${brl(m.das)}</td><td>${brl(G.hibrido.meses[i].das)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
         <details class="cx-conta" data-d="socio"><summary>Sócio: pró-labore e lucro</summary><ul class="pt-lista">${frasesSocio(r, ids).map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
-        <details class="cx-conta" data-d="nd"><summary>O que a lei ainda não definiu</summary><ul class="pt-lista">${NAO_DEFINIDO.map(t => `<li>${esc(t)}</li>`).join('')}<li>Fora da conta: ${esc(FORA_DA_CONTA)}</li></ul></details>
+        <details class="cx-conta" data-d="nd"><summary>O que a lei ainda não definiu</summary><ul class="pt-lista">${naoDefinido(r).map(t => `<li>${esc(t)}</li>`).join('')}<li>Fora da conta: ${esc(FORA_DA_CONTA)}</li></ul></details>
         <details class="cx-conta" data-d="glo"><summary>O que quer dizer cada imposto</summary><ul class="pt-lista">${GLOSSARIO.map(([a, b]) => `<li><b>${a}</b>: ${b}</li>`).join('')}</ul></details>
       </div>
       <p class="pt-dica">${AVISO}</p>
@@ -144,7 +163,7 @@ export function montarPlano(el, id, ctx) {
     desenhaAcoes();
   }
   const premissas = ids => r.premissas.filter(q => ids.includes('real') || q.campo !== 'margem');
-  const sens = ids => { const l = frasesSensibilidade(r).filter(([n]) => comp || (id === 'simples' && n !== 'Margem da empresa') || (id === 'real' && n === 'Margem da empresa')); return l.length ? `<div class="pt-sens"><h3>O que mais muda a resposta</h3>${l.map(([n, t]) => `<p><b>${n}</b>${esc(t)}</p>`).join('')}</div>` : ''; };
+  const sens = ids => { const l = frasesSensibilidade(r).filter(([n]) => comp || (id === 'simples' && n !== 'Margem da empresa') || (id === 'real' && n === 'Margem da empresa')); if (comp) l.push(...frasesBase(r)); return l.length ? `<div class="pt-sens"><h3>O que mais muda a resposta</h3>${l.map(([n, t]) => `<p><b>${n}</b>${esc(t)}</p>`).join('')}</div>` : ''; };
 
   // ---------- relatórios: baixar, publicar, retirar ----------
   function desenhaAcoes() {
@@ -158,7 +177,7 @@ export function montarPlano(el, id, ctx) {
       ${S.para.tipo === 'lead' ? leadHTML() : ''}`;
   }
   const leadHTML = () => { const t = String(S.para.tel || '').replace(/\D/g, ''); return `<p class="pt-dica">Para o lead: baixe o PDF e anexe na conversa. ${t.length >= 10 ? `<a href="https://wa.me/${t.length <= 11 ? '55' + t : t}" target="_blank" rel="noopener">Abrir o WhatsApp do lead</a>` : 'O card não tem WhatsApp.'} <a href="../crm/#${S.para.id}">Voltar ao card</a></p>`; };
-  const pdfDe = async tipo => { const { gerarPDF } = await import('./relatorio-pdf.js?v=1'); return gerarPDF({ r, nome: S.para.nome || 'Simulação', tipo, data: S.salva?.criado_em || new Date().toISOString(), conferido: ctx.conferido, fontes: ctx.fontes }); };
+  const pdfDe = async tipo => { const { gerarPDF } = await import('./relatorio-pdf.js?v=2'); return gerarPDF({ r, nome: S.para.nome || 'Simulação', tipo, data: S.salva?.criado_em || new Date().toISOString(), conferido: ctx.conferido, fontes: ctx.fontes }); };
   const arquivo = t => `planejamento-2027-${t}-${sem(S.para.nome || 'simulacao').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)}.pdf`;
 
   async function salvar() {
@@ -209,12 +228,13 @@ export function montarPlano(el, id, ctx) {
   f.addEventListener('submit', e => e.preventDefault());
   f.addEventListener('input', ev => {
     const i = ev.target, d = i.dataset;
+    if ('margem' in d) { const ex = ['margem', 'lucro'].includes(i.value); S.e.margemModo = ex ? i.value : ''; S.e.margemEstimada = !ex; S.e.margem = ex ? '' : Number(i.value); S.e.lucroAno = ''; for (const k of ['margem', 'lucroAno']) el.querySelector(`[data-k=${k}]`).value = ''; exatas(); if (ex) el.querySelector(`[data-exata=${i.value}] input`).focus(); return mexeu(); }
     if ('para' in d) return escolhePara(i.value), S.salva ? mexeu() : desenhaAcoes();
     if (d.mes != null) { S.e.receita ||= Array(12).fill(''); S.e.receita[d.mes] = lerNumero(i.value); return mexeu(); }
     if (!d.k) return;
     const v = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' || d.t === 'txt' ? i.value : lerNumero(i.value);
-    if (d.a != null) { if (d.k === 'tipo') { S.e.atividades[d.a] = { tipo: v, parte: S.e.atividades[d.a].parte }; ativs(`[data-a="${d.a}"][data-k=tipo]`); } else S.e.atividades[d.a][d.k] = v; }
-    else { S.e[d.k] = v; if (d.k === 'uf') ativs(); }
+    if (d.a != null) { if (d.k === 'tipo') { S.e.atividades[d.a] = { tipo: v, parte: S.e.atividades[d.a].parte }; ativs(`[data-a="${d.a}"][data-k=tipo]`); } else { S.e.atividades[d.a][d.k] = v; if (d.k === 'issLinha') ativs(`[data-a="${d.a}"][data-k=issLinha]`); } }
+    else { S.e[d.k] = v; if (d.k === 'uf' || d.k === 'cidade') ativs(); }
     mexeu();
   });
   f.addEventListener('change', ev => { const i = ev.target; if (i.dataset.t && i.dataset.t !== 'txt') i.value = mostraN(lerNumero(i.value), i.dataset.t); if (i.dataset.mes != null) i.value = mostraN(lerNumero(i.value), 'reais'); });
@@ -224,11 +244,12 @@ export function montarPlano(el, id, ctx) {
   f.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if ('porMes' in b.dataset) { ev.preventDefault(); S.e.receita = S.e.receita ? null : Array(12).fill(S.e.receitaMes || ''); $('[data-meses]').innerHTML = mesesHTML(); mes(); mexeu(); }
+    if ('cidade' in b.dataset) { $('[data-d=mais]').open = true; $('[data-k=cidade]').focus(); }
     if ('novaAtiv' in b.dataset) { if (S.e.atividades.length === 1 && !S.e.atividades[0].parte) S.e.atividades[0].parte = 50; S.e.atividades.push({ parte: Math.max(0, 100 - S.e.atividades.reduce((t, a) => t + (Number(a.parte) || 0), 0)) }); ativs(`[data-a="${S.e.atividades.length - 1}"][data-k=tipo]`); mexeu(); }
     if (b.dataset.tira) { S.e.atividades.splice(Number(b.dataset.tira), 1); if (S.e.atividades.length === 1) S.e.atividades[0].parte = 100; ativs(); mexeu(); }
     if ('limpar' in b.dataset) { S = novo(); montarPlano(el, id, ctx); }
   });
 
   if (ctx.abrir) { const a = ctx.abrir; ctx.abrir = null; if (a.sim) { abreSimulacao(a.sim); return; } const x = a.lead ? ctx.leads.find(z => z.id === a.lead) : ctx.empresas.find(z => z.id === a.empresa); if (x) { const t = rotulo(a.lead ? 'lead' : 'empresa', x); $('[data-para]').value = t; escolhePara(t); } }
-  mes(); mostraPara(); desenha(); carregaHistorico();
+  mes(); exatas(); mostraPara(); desenha(); carregaHistorico();
 }
