@@ -64,7 +64,8 @@ const ALERTAS = {
   malha: { nome: 'Malha ou pendência na Receita', f: d => d.receita_situacao === 'com_pendencia', ruim: true },
   quotas: { nome: 'Quotas em atraso', f: d => d.quotas_atrasadas > 0, ruim: true },
   irpfm: { nome: 'IRPFM (acima de R$ 600 mil)', f: d => d.irpfm },
-  procuracao: { nome: 'Procuração vencendo ou vencida', f: d => d.procuracao_alerta },
+  autorizacao: { nome: 'Autorização a validar (30 dias)', f: d => d.procuracao === 'aguardando_validacao', ruim: true },
+  procuracao: { nome: 'Autorização vencendo ou vencida', f: d => d.procuracao_alerta && d.procuracao !== 'aguardando_validacao' },
   honorario: { nome: 'Honorário vencido', f: d => d.honorario_vencido && d.status !== 'cancelada', ruim: true },
   a_orcar: { nome: 'Sem orçamento enviado', f: d => d.status !== 'cancelada' && d.honorario_status === 'a_orcar' }
 };
@@ -113,6 +114,7 @@ function painel() {
 }
 $('painel').addEventListener('click', e => { const b = e.target.closest('[data-alerta]'); if (!b) return; alerta = alerta === b.dataset.alerta ? null : b.dataset.alerta; painel(); lista(); });
 
+const validarTxt = d => d.procuracao_validar_dias == null ? 'Validar autorização' : d.procuracao_validar_dias < 0 ? 'Autorização: prazo de validar passou' : d.procuracao_validar_dias === 0 ? 'Autorização: validar hoje' : `Autorização vence a validação em ${d.procuracao_validar_dias} dia${d.procuracao_validar_dias === 1 ? '' : 's'}`;
 function lista() {
   const q = $('f-busca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
   let ds = todasAno;
@@ -125,7 +127,7 @@ function lista() {
   if (alerta) $('tira-alerta').onclick = () => { alerta = null; painel(); lista(); };
   $('total').textContent = ds.length ? `${ds.length} ${ds.length === 1 ? 'declaração' : 'declarações'}` : '';
   const sinais = d => [d.saldo_negativo && ['ruim', 'Saldo negativo'], d.receita_situacao === 'com_pendencia' && ['ruim', 'Malha'], d.quotas_atrasadas > 0 && ['ruim', 'Quota atrasada'],
-    d.honorario_vencido && ['ruim', 'Honorário vencido'], d.irpfm && ['at', 'IRPFM'], d.procuracao_alerta && ['at', 'Procuração'], d.conf_problemas > 0 && !d.saldo_negativo && ['ruim', 'Problema na conferência']]
+    d.honorario_vencido && ['ruim', 'Honorário vencido'], d.irpfm && ['at', 'IRPFM'], d.procuracao === 'aguardando_validacao' && ['ruim', validarTxt(d)], d.procuracao_alerta && d.procuracao !== 'aguardando_validacao' && ['at', 'Autorização'], d.conf_problemas > 0 && !d.saldo_negativo && ['ruim', 'Problema na conferência']]
     .filter(Boolean).map(([c, t]) => `<span class="pn-st pn-st--${c}">${t}</span>`).join('');
   if ($('f-quadro').checked && ds.length) {
     const COL = [['coletando', 'Coletando documentos'], ['conferencia', 'Preenchimento e conferência'], ['transmitida', 'Transmitida'], ['finalizada', 'Finalizada'], ['cancelada', 'Cancelada']];
@@ -203,7 +205,7 @@ function desenhaResumo() {
     cel('Conferência', d.conf_problemas ? `${d.conf_problemas} problema${d.conf_problemas > 1 ? 's' : ''}` : d.conf_pendentes ? `${d.conf_pendentes} a conferir` : 'feita', d.conf_problemas ? 'is-ruim' : d.conf_pendentes ? '' : 'is-ok'),
     cel('Resultado', d.resultado ? RES[d.resultado] + (d.resultado !== 'sem_imposto' ? ' ' + brl(d.resultado_valor) : '') : 'a calcular'),
     cel('Receita', d.receita_situacao ? REC[d.receita_situacao] : 'sem consulta', d.receita_situacao === 'com_pendencia' ? 'is-ruim' : ''),
-    cel('Procuração', d.procuracao === 'valida' ? 'válida' + (d.procuracao_validade ? ' até ' + dia(d.procuracao_validade) : '') : { nao_tem: 'não tem', pedida: 'pedida', vencida: 'vencida', cancelada: 'cancelada' }[d.procuracao] || 'não informada', d.procuracao_alerta ? 'is-at' : ''),
+    cel('Autorização de acesso', d.procuracao === 'aguardando_validacao' ? validarTxt(d) + ' (até ' + dia(d.procuracao_validar_ate) + ')' : d.procuracao === 'valida' ? 'válida' + (d.procuracao_validade ? ' até ' + dia(d.procuracao_validade) : '') : { nao_tem: 'não tem', pedida: 'pedida', vencida: 'vencida', cancelada: 'cancelada' }[d.procuracao] || 'não informada', d.procuracao === 'aguardando_validacao' ? 'is-ruim' : d.procuracao_alerta ? 'is-at' : ''),
     cel('Próxima quota', prox ? `${prox.numero}ª · ${dia(prox.vencimento)}` : quotas.length ? 'todas pagas' : 'nenhuma', prox && prox.vencimento < hoje ? 'is-ruim' : ''),
     cel('Honorário', (HON[d.honorario_status] || '') + (+d.honorario_valor ? ' · ' + brl(d.honorario_valor * (1 - (+d.honorario_desconto || 0) / 100)) : '') + (d.honorario_pago_em ? ' · pago' : ''), d.honorario_vencido ? 'is-ruim' : d.honorario_pago_em ? 'is-ok' : '')
   ].join('');
@@ -336,13 +338,14 @@ function preencheRes() {
   $('r-modelo').value = d.modelo || ''; $('r-debito').checked = !!d.debito_automatico; $('r-renda').value = numTxt(d.renda_total);
   $('r-transm').value = d.transmitida_em || ''; $('r-recibo').value = d.recibo_numero || ''; $('r-retif').checked = !!d.retificadora;
   $('r-receita').value = d.receita_situacao || ''; $('r-consulta').value = d.receita_consulta_em || '';
-  $('r-proc').value = d.procuracao || ''; $('r-procval').value = d.procuracao_validade || '';
+  $('r-proc').value = d.procuracao || ''; $('r-procval').value = d.procuracao_validade || ''; $('r-proccriada').value = d.procuracao_criada_em || '';
 }
 $('f-res').onsubmit = async e => {
   e.preventDefault();
   const valor = num($('r-valor').value), renda = num($('r-renda').value), res = $('r-resultado').value;
   if (Number.isNaN(valor) || Number.isNaN(renda)) return avisa('Confira os valores.');
   if (res && res !== 'sem_imposto' && !(valor > 0)) return avisa('Preencha o valor do resultado.');
+  if ($('r-proc').value === 'aguardando_validacao' && !$('r-proccriada').value) return avisa('Informe quando o cliente criou a autorização: a Coleve tem 30 dias para validar.');
   $('r-ok').disabled = true;
   const { error } = await banco.from('ir_declaracao').update({
     resultado: res || null, resultado_valor: res === 'sem_imposto' ? 0 : valor, quotas: +$('r-quotas').value,
@@ -350,7 +353,7 @@ $('f-res').onsubmit = async e => {
     transmitida_em: $('r-transm').value || null, recibo_numero: $('r-recibo').value.trim() || null, retificadora: $('r-retif').checked,
     receita_situacao: $('r-receita').value || null,
     receita_consulta_em: $('r-consulta').value || ($('r-receita').value && $('r-receita').value !== atual.receita_situacao ? hoje : atual.receita_consulta_em),
-    procuracao: $('r-proc').value || null, procuracao_validade: $('r-procval').value || null
+    procuracao: $('r-proc').value || null, procuracao_validade: $('r-procval').value || null, procuracao_criada_em: $('r-proccriada').value || null
   }).eq('id', atual.id);
   $('r-ok').disabled = false;
   if (error) return avisa('Não salvou: ' + msgErro(error));

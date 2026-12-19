@@ -95,11 +95,13 @@
         <label>Número do recibo<input class="ui-in" id="r-recibo" maxlength="40"></label>
         <label class="tf-chk"><input type="checkbox" id="r-retif"> Retificadora</label>
       </fieldset>
-      <fieldset><legend>Receita Federal (à mão até a integração)</legend>
+      <fieldset><legend>Receita Federal e autorização de acesso (à mão até a integração)</legend>
         <label>Situação na Receita<select class="ui-in" id="r-receita"><option value="">Sem consulta</option><option value="aguardando">Aguardando processamento</option><option value="em_processamento">Em processamento</option><option value="com_pendencia">Com pendência (malha)</option><option value="em_restituicao">Em restituição</option><option value="processada">Processada</option><option value="restituicao_paga">Restituição paga</option></select></label>
         <label>Consultada em<input class="ui-in" id="r-consulta" type="date"></label>
-        <label>Procuração<select class="ui-in" id="r-proc"><option value="">Não informada</option><option value="nao_tem">Não tem</option><option value="pedida">Pedida ao cliente</option><option value="valida">Válida</option><option value="vencida">Vencida</option><option value="cancelada">Cancelada</option></select></label>
-        <label>Validade da procuração<input class="ui-in" id="r-procval" type="date"></label>
+        <label>Autorização de acesso<select class="ui-in" id="r-proc"><option value="">Não informada</option><option value="nao_tem">Não tem</option><option value="pedida">Pedida ao cliente</option><option value="aguardando_validacao">Aguardando validação da Coleve</option><option value="valida">Válida</option><option value="vencida">Vencida</option><option value="cancelada">Cancelada</option></select></label>
+        <label>Cliente criou a autorização em<input class="ui-in" id="r-proccriada" type="date"></label>
+        <label>Validade da autorização<input class="ui-in" id="r-procval" type="date"></label>
+        <p class="gu-obs ir-larga" id="r-procinfo">Desde 05/12/2025 a procuração eletrônica virou Autorização de acesso (IN RFB 2.320/2026). O cliente cria no Portal de Serviços para o CNPJ da Coleve e a Coleve tem 30 dias para validar, senão ela cai.</p>
       </fieldset>
       <footer><button class="ui-btn ui-btn--pri" type="submit" id="r-ok">Salvar</button></footer>
     </form>
@@ -202,7 +204,7 @@
 </dialog>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="ir.js?v=5"></script>
+<script type="module" src="ir.js?v=6"></script>
 <script type="module" src="../chat-canto.js?v=19"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
