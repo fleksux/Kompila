@@ -1,6 +1,6 @@
 // Sistema Coleve · Calculadoras (equipe): calcular, conferir a tabela de alíquotas e ligar a versão do cliente.
 import { banco, quemSou } from '../conexao.js?v=2';
-import { montarICMS } from './icms-tela.js?v=1';
+import { montarICMS } from './icms-tela.js?v=2';
 import { pct } from './motor-icms.js?v=1';
 
 const eu = await quemSou().catch(() => null);
@@ -16,8 +16,11 @@ $('papel').textContent = { admin: 'Administrador', gestor: 'Gestor' }[P.papel] |
 $('sair').onclick = async () => { await banco.auth.signOut(); location.replace('../../entrar/'); };
 const avisa = t => { const a = $('aviso'); a.textContent = t; a.classList.add('is-on'); clearTimeout(avisa.t); avisa.t = setTimeout(() => a.classList.remove('is-on'), 3500); };
 
+// regime das empresas que a Coleve já tem no cadastro (a RLS decide o que cada um vê)
+const regimePorCnpj = async docs => docs.length ? (await banco.from('empresa').select('cnpj,regime').in('cnpj', docs.map(d => d.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')))).data || [] : [];
+
 // calculadora nova = uma linha aqui e um arquivo que monta a tela dentro da seção
-const CALCULADORAS = [{ id: 'icms', nome: 'ICMS entre estados', monta: (el, tabela) => montarICMS(el, { tabela }) }];
+const CALCULADORAS = [{ id: 'icms', nome: 'ICMS entre estados', monta: (el, tabela) => montarICMS(el, { tabela, empresas: regimePorCnpj }) }];
 
 let tabela = [], ligada = false;
 async function carrega() {

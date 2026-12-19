@@ -1,6 +1,8 @@
 // Sistema Coleve · Calculadoras · tela do ICMS (DIFAL, ST e DIFAL-ST). Usada pela equipe e pela Área do cliente.
 // A conta mora em motor-icms.js; as alíquotas vêm da tabela calc_aliquota_uf e podem ser trocadas na hora.
 import { calcular, interestadual, reais, pct, UFS, REGIMES, TIPOS } from './motor-icms.js?v=1';
+import { montarNota } from './nota-tela.js?v=1';
+import { linhaDaUF } from './nota-conta.js?v=1';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -26,12 +28,13 @@ export function lerNumero(txt) {
 const dinheiro = v => v === '' ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const numero = v => v === '' || v == null ? '' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
 
-export function montarICMS(el, { cliente = false, tabela = [], minha = {} } = {}) {
+export function montarICMS(el, { cliente = false, tabela = [], minha = {}, empresas = async () => [] } = {}) {
   const campo = (k, rotulo, { tipo = 'reais', dica = '', extra = '' } = {}) => `<label class="cx-campo" data-c="${k}"><span>${rotulo}</span>
     <span class="cx-in cx-in--${tipo}"><input class="ui-in" name="${k}" inputmode="decimal" autocomplete="off" placeholder="0${tipo === 'reais' ? ',00' : ''}"></span>${dica ? `<small>${dica}</small>` : ''}${extra}</label>`;
   const escolha = (k, rotulo, ops, dica = '') => `<label class="cx-campo" data-c="${k}"><span>${rotulo}</span><select class="ui-in" name="${k}">${ops.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>${dica ? `<small>${dica}</small>` : ''}</label>`;
   const ufs = [['', 'Escolha'], ...UFS.map(u => [u, u])];
   el.innerHTML = `<div class="calc-icms">
+    <div class="cx-esq"><div class="nf-caixa"></div><div class="nf-painel" hidden></div>
     <form class="cx-form" novalidate>
       <fieldset class="cx-oque"><legend>O que você quer calcular?</legend>
         ${OPCOES.map(([v, t, s, tag], i) => `<label><input type="radio" name="tipo" value="${v}"${i ? '' : ' checked'}><span><b>${t}</b><small>${s}</small></span><em>${tag}</em></label>`).join('')}
@@ -67,8 +70,8 @@ export function montarICMS(el, { cliente = false, tabela = [], minha = {} } = {}
         <label class="cx-chk" data-c="sem_icms"><input type="checkbox" name="sem_icms"> <span>O valor dos produtos está sem o ICMS</span></label>
       </details>
       <button class="ui-btn ui-btn--fan" type="reset">Limpar</button>
-    </form>
-    <section class="cx-res" aria-live="polite"></section></div>`;
+    </form></div>
+    <section class="cx-res" data-res="conta" aria-live="polite"></section><section class="cx-res" data-res="nota" aria-live="polite" hidden></section></div>`;
 
   const f = el.querySelector('form'), res = el.querySelector('.cx-res'), C = k => f.elements[k];
   const mexido = new Set();   // o que a pessoa digitou por cima da tabela
@@ -76,7 +79,7 @@ export function montarICMS(el, { cliente = false, tabela = [], minha = {} } = {}
   const tipo = () => C('tipo').value;
   const simples = () => ['simples', 'mei'].includes(C('regime').value);
   // linha da tabela que vale na data da operação
-  const linhaUF = uf => { const d = C('data').value || hoje(); return tabela.filter(l => l.uf === uf && (l.vigencia_inicio || '') <= d && (!l.vigencia_fim || l.vigencia_fim >= d)).sort((a, b) => (b.vigencia_inicio || '').localeCompare(a.vigencia_inicio || ''))[0]; };
+  const linhaUF = uf => { const d = C('data').value || hoje(); return linhaDaUF(tabela, uf, d); };
 
   const mostra = {
     mva: t => t === 'st', uso: t => t === 'st', ...Object.fromEntries(['ajustar', 'pauta', 'quantidade', 'mva_com_fcp'].map(k => [k, t => t === 'st' && !cliente])),
@@ -183,4 +186,23 @@ export function montarICMS(el, { cliente = false, tabela = [], minha = {} } = {}
   const comeca = () => { mexido.clear(); C('data').value = hoje(); C('regime').value = minha.regime || ''; poeUF(); desenha(); };
   f.addEventListener('reset', () => setTimeout(comeca));
   comeca();
+
+  // com a nota lida, a conta digitada sai de cena; "Digitar os valores" volta para ela já preenchida
+  const painel = el.querySelector('.nf-painel'), resNota = el.querySelector('[data-res=nota]');
+  montarNota({ caixa: el.querySelector('.nf-caixa'), painel, res: resNota, cliente, tabela, empresas, esc, hoje, diaBR, lerNumero, aviso: AVISO_CLIENTE,
+    aoLer: lida => { el.querySelector('.nf-caixa').hidden = lida; painel.hidden = resNota.hidden = !lida; f.hidden = res.hidden = lida; },
+    aoManual: (n, r, produtos) => {
+      for (const i of f.elements) if (i.type === 'checkbox') i.checked = false; else if (i.name && i.type !== 'radio' && i.tagName === 'INPUT') i.value = '';
+      mexido.clear(); mexido.add('uf');
+      const compra = r.contribuinte === 'sim' && r.uso && r.uso !== 'revenda', t = r.contribuinte === 'nao' ? 'difal_venda' : compra ? 'difal_compra' : r.uso === 'revenda' ? 'entrada_simples' : 'difal_venda';
+      const reg = ['difal_compra', 'entrada_simples'].includes(t) ? r.regimeDest : r.regimeEmit;
+      f.querySelector(`[name=tipo][value=${t}]`).checked = true;
+      const v = { origem: n.emit.uf, destino: n.dest.uf, regime: { normal: '', sublimite: 'simples' }[reg] ?? reg, data: n.data || hoje() };
+      for (const [k, x] of Object.entries(v)) C(k).value = x || '';
+      if (reg === 'sublimite') C('sublimite').checked = true;
+      for (const k of ['frete', 'seguro', 'outras', 'desconto', 'ipi']) C(k).value = n.tot[k] ? dinheiro(n.tot[k]) : '';
+      C('produtos').value = produtos ? dinheiro(produtos) : '';
+      if (['frete', 'seguro', 'outras', 'desconto', 'ipi'].some(k => C(k).value)) C('frete').closest('details').open = true;   // valor lido da nota nunca fica escondido
+      desenha(); C('regime').focus();
+    } });
 }

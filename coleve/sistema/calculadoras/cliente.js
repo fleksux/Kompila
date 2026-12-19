@@ -1,7 +1,7 @@
 // Sistema Coleve · Calculadoras na Área do cliente. Só abre para o cliente com a chave geral ligada (calc_config).
 import { banco, quemSou } from '../conexao.js?v=2';
 import { montarMoldura, empresaAtiva } from '../moldura.js?v=19';
-import { montarICMS } from './icms-tela.js?v=1';
+import { montarICMS } from './icms-tela.js?v=2';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); await new Promise(() => {}); }
@@ -17,12 +17,13 @@ montarMoldura(P.tipo === 'equipe' ? { empresa: 'Prévia' } : {});
 $('previa').hidden = P.tipo !== 'equipe';
 
 // a empresa escolhida já preenche o regime e o estado; a RLS só devolve as empresas da própria pessoa
-let minha = {};
+let minha = {}, minhas = [];
 if (P.tipo === 'cliente') {
-  const { data: es } = await banco.from('empresa').select('id,regime,uf').order('criado_em');
+  const { data: es } = await banco.from('empresa').select('id,cnpj,regime,uf').order('criado_em');
+  minhas = es || [];
   const e = (es || []).find(x => x.id === empresaAtiva()) || es?.[0];
   if (e) minha = { regime: e.regime || '', uf: e.uf || '' };
 }
 const { data: tabela } = await banco.from('calc_aliquota_uf').select('*');
-montarICMS($('vista-calculo'), { cliente: true, tabela: tabela || [], minha });
+montarICMS($('vista-calculo'), { cliente: true, tabela: tabela || [], minha, empresas: async () => minhas });
 document.body.classList.remove('carregando');
