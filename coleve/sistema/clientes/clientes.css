@@ -80,3 +80,26 @@
 @media (max-width:860px){.cnpj-linha{flex-direction:column}.pasta-nome ul{columns:1}}
 .cp-2--end{grid-template-columns:1fr 130px}
 @media (max-width:860px){.cp-2--end{grid-template-columns:1fr}}
+
+/* Lista ou Quadros (Manu 19/12/2026). A lista é o padrão e mora em ui.css; aqui só o seletor e os quadros */
+.cl-vista{display:flex;gap:2px;margin-left:auto;padding:3px;background:var(--ui-hover);border-radius:var(--ui-r)}
+body.ui .cl-vista button{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:6px;background:none;font-size:12.5px;font-weight:500;color:var(--ui-txt-2);cursor:pointer}
+body.ui .cl-vista button[aria-pressed=true]{background:var(--ui-sup);color:var(--ui-txt);font-weight:600;box-shadow:var(--ui-sombra)}
+body.ui .cl-vista button:focus-visible{outline:2px solid var(--ui-azul);outline-offset:-2px}
+.cl-vista svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.ui .empresas.is-quadros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:0;border-radius:0;overflow:visible;background:none}
+body.ui .is-quadros .emp.emp{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:16px!important;border:1px solid var(--ui-linha);border-radius:var(--ui-r2)!important}
+body.ui .is-quadros .emp.emp:hover{border-color:#C9CFD8;background:var(--ui-sup);box-shadow:var(--ui-sombra)!important}
+body.ui .is-quadros .emp.emp > b{font-size:15px;white-space:normal;overflow-wrap:anywhere}
+body.ui .is-quadros .emp.emp > small{white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+body.ui .is-quadros .emp .emp__topo{order:1;margin:8px 0 0}
+body.ui .is-quadros .emp .emp__pe{order:2;margin:auto 0 0;padding:12px 0 0;gap:8px;min-height:36px}
+body.ui .is-quadros .fv{grid-column:1/-1}
+@media (max-width:1359px){body.ui .empresas.is-quadros{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){
+  body.ui .empresas.is-quadros{grid-template-columns:1fr 1fr}
+  .cl-vista{margin-left:0;width:100%}
+  body.ui .cl-vista button{flex:1;justify-content:center;height:36px}
+}
+@media (max-width:560px){body.ui .empresas.is-quadros{grid-template-columns:1fr}}
+@media (min-width:861px) and (max-width:1200px){body.ui .filtros:has(.cl-vista) input[type=search]{min-width:0;width:200px;flex:1 1 200px}}

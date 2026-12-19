@@ -13,7 +13,7 @@
 <link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../tarefas/tarefas.css?v=9">
-<link rel="stylesheet" href="clientes.css?v=6">
+<link rel="stylesheet" href="clientes.css?v=7">
 <link rel="stylesheet" href="../ui.css?v=6">
 <style>.acesso-cli{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.acesso-res{margin:6px 0 12px;padding:10px 12px;border-radius:8px;background:#EEF4FF;font-size:13px;line-height:1.6;white-space:pre-line}</style>
 </head>
@@ -46,6 +46,10 @@
     <input type="search" id="f-busca" placeholder="Buscar por nome, CNPJ ou código" aria-label="Buscar empresa">
     <select id="f-regime" aria-label="Regime"><option value="">Todos os regimes</option></select>
     <select id="f-resp" aria-label="Responsável"><option value="">Todos os responsáveis</option></select>
+    <div class="cl-vista" id="vista" role="group" aria-label="Como ver os clientes">
+      <button type="button" data-v="lista" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg>Lista</button>
+      <button type="button" data-v="quadros" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>Quadros</button>
+    </div>
   </div>
   <p class="aviso-q" id="aviso" role="status"></p>
 
@@ -182,7 +186,7 @@
   <div class="dlg-email__corpo" id="email-corpo"></div>
 </dialog>
 
-<script type="module" src="clientes.js?v=12"></script>
+<script type="module" src="clientes.js?v=13"></script>
 <script type="module" src="../chat-canto.js?v=20"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

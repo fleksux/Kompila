@@ -136,7 +136,7 @@ function desenha() {
     return `<button type="button" class="emp${e.ativo ? '' : ' emp--off'}" data-id="${e.id}">
       <span class="emp__topo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><em>${REGIMES[e.regime]}</em></span>
       <b>${esc(e.nome_fantasia || e.razao_social)}${e.teste ? ' <i class="tag-teste">teste</i>' : ''}${cadPend.get(e.id) ? ` <i class="tag-teste" title="alteração cadastral pendente">${cadPend.get(e.id)} p/ aprovar</i>` : ''}</b>
-      <small>${e.codigo_dominio ? e.codigo_dominio + ' · ' : ''}${e.nome_fantasia ? esc(e.razao_social) + ' · ' : ''}${e.cnpj ? esc(e.cnpj) : 'CNPJ a cadastrar'}</small>
+      <small>${e.codigo_dominio ? e.codigo_dominio + ' · ' : ''}${e.nome_fantasia ? esc(e.razao_social) + '&nbsp;· ' : ''}${e.cnpj ? esc(e.cnpj) : 'CNPJ a cadastrar'}</small>
       <span class="emp__pe">
         <span class="emp__n${e.tarefas_atrasadas ? ' emp__n--atraso' : ''}">${e.tarefas_atrasadas ? `${e.tarefas_atrasadas} atrasada${e.tarefas_atrasadas > 1 ? 's' : ''}` : `${e.tarefas_abertas} aberta${e.tarefas_abertas === 1 ? '' : 's'}`}${e.ativo ? '' : ' · inativa'}</span>
         <span class="rostos-c">${resp.slice(0, 4).map(([a, r]) => `<span class="mini" title="${esc(r.nome)} · ${AREAS[a] || a}">${iniciais(r.nome)}</span>`).join('') || '<span class="mini mini--vazio" title="Sem responsável">+</span>'}</span>
@@ -144,6 +144,20 @@ function desenha() {
   }).join('') || '<p class="fv">Nenhuma empresa com esse filtro.</p>';
 }
 ['f-busca', 'f-regime', 'f-resp'].forEach(id => $(id).addEventListener('input', desenha));
+
+// Lista ou Quadros (Manu 19/12): o mesmo conteúdo nas duas vistas, só muda o desenho; lembra a escolha
+const VISTA = 'coleve_clientes_vista';
+function mudaVista(v) {
+  $('lista').classList.toggle('is-quadros', v === 'quadros');
+  $('vista').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+}
+$('vista').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  mudaVista(b.dataset.v);
+  try { localStorage.setItem(VISTA, b.dataset.v); } catch {}
+});
+let vistaSalva = null; try { vistaSalva = localStorage.getItem(VISTA); } catch {}
+mudaVista(vistaSalva === 'quadros' ? 'quadros' : 'lista');
 
 // ===== ficha =====
 let aberta = null;
