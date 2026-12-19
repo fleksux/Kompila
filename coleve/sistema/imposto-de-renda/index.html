@@ -14,7 +14,8 @@
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
 <link rel="stylesheet" href="../guias/guias.css?v=1">
 <link rel="stylesheet" href="../documentos-whatsapp/dw.css?v=1">
-<link rel="stylesheet" href="ir.css?v=2">
+<link rel="stylesheet" href="../painel.css?v=4">
+<link rel="stylesheet" href="ir.css?v=3">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -31,27 +32,141 @@
     <header class="tf-topo">
       <div class="tf-titulo"><h1>Imposto de renda</h1><span class="tf-conta" id="total"></span></div>
       <select class="ui-in" id="f-ano" aria-label="Ano-base"></select>
-      <div class="tf-vistas" role="group" aria-label="Situação">
-        <button type="button" data-v="abertas" class="is-on" aria-pressed="true">Em andamento</button>
-        <button type="button" data-v="transmitida" aria-pressed="false">Transmitidas</button>
-        <button type="button" data-v="cancelada" aria-pressed="false">Canceladas</button>
-      </div>
+      <input class="ui-in ir-busca" id="f-busca" type="search" placeholder="Buscar por nome, CPF ou e-mail" aria-label="Buscar">
+      <label class="tf-chk ir-minhas"><input type="checkbox" id="f-minhas"> Só as minhas</label>
+      <button class="ui-btn" type="button" id="renovar">Renovar do ano anterior</button>
+      <button class="ui-btn" type="button" id="lote">Orçar em lote</button>
       <button class="ui-btn ui-btn--pri" type="button" id="nova">Nova declaração</button>
     </header>
     <div class="tf-corpo">
-      <p class="dw-estado">O checklist segue a lista da Coleve. O acesso Gov.br é só marcado como passado: <b>a senha não fica no sistema</b>. O que o cliente manda no WhatsApp cai no item certo pelo número do telefone da declaração.</p>
+      <section id="painel" class="ir-painel" aria-label="Painel do imposto de renda"></section>
+      <div class="ir-filtros">
+        <div class="tf-vistas" role="group" aria-label="Situação">
+          <button type="button" data-v="abertas" class="is-on" aria-pressed="true">Em andamento</button>
+          <button type="button" data-v="transmitida" aria-pressed="false">Transmitidas</button>
+          <button type="button" data-v="finalizada" aria-pressed="false">Finalizadas</button>
+          <button type="button" data-v="cancelada" aria-pressed="false">Canceladas</button>
+          <button type="button" data-v="todas" aria-pressed="false">Todas</button>
+        </div>
+        <span id="filtro-alerta" class="ir-filtro-alerta" hidden></span>
+      </div>
       <div id="lista"></div>
+      <p class="dw-estado">O checklist segue a lista da Coleve. O acesso gov.br é só marcado como passado: <b>a senha não fica no sistema</b>. O que o cliente manda no WhatsApp cai no item certo pelo número do telefone da declaração. Mensagem ao cliente só sai quando alguém da equipe clica em Mandar.</p>
     </div>
   </main>
 </div>
 
 <dialog class="gu-dlg ir-dlg" id="d-decl" aria-labelledby="dl-t">
-  <header class="ir-cab"><div><h2 id="dl-t"></h2><p class="gu-obs" id="dl-sub"></p></div><div class="ir-cab-acoes"><button class="ui-btn ui-btn--pri" type="button" id="dl-checklist">Enviar checklist ao cliente</button><button class="ui-btn" type="button" data-fecha>Fechar</button></div></header>
+  <header class="ir-cab"><div><h2 id="dl-t"></h2><p class="gu-obs" id="dl-sub"></p><nav class="ir-anos" id="dl-anos" aria-label="Outros anos deste CPF"></nav></div>
+    <div class="ir-cab-acoes"><button class="ui-btn ui-btn--pri" type="button" id="dl-checklist">Enviar checklist ao cliente</button>
+      <a class="ui-btn" id="dl-drive" target="_blank" rel="noopener" hidden>Pasta no Drive</a>
+      <button class="ui-btn" type="button" id="dl-bloquear">Bloquear link do cliente</button>
+      <button class="ui-btn" type="button" data-fecha>Fechar</button></div></header>
+  <div class="ir-resumo" id="dl-resumo"></div>
+  <ol class="ir-passos" id="dl-passos" aria-label="Andamento"></ol>
   <div class="ir-sit"><label>Situação<select class="ui-in" id="dl-status">
-    <option value="coletando">Coletando documentos</option><option value="conferencia">Em conferência</option>
-    <option value="transmitida">Transmitida</option><option value="cancelada">Cancelada</option></select></label>
-    <label>Responsável<select class="ui-in" id="dl-resp"></select></label></div>
-  <div id="dl-itens"></div>
+    <option value="coletando">Coletando documentos</option><option value="conferencia">Em preenchimento e conferência</option>
+    <option value="transmitida">Transmitida</option><option value="finalizada">Finalizada (recibo entregue)</option><option value="cancelada">Cancelada</option></select></label>
+    <label>Responsável<select class="ui-in" id="dl-resp"></select></label>
+    <label>WhatsApp<input class="ui-in" id="dl-tel" inputmode="tel" placeholder="(11) 99999-9999"></label></div>
+  <nav class="ir-abas" role="tablist" id="dl-abas">
+    <button type="button" role="tab" data-aba="docs" aria-selected="true">Documentos</button>
+    <button type="button" role="tab" data-aba="conf" aria-selected="false">Conferência</button>
+    <button type="button" role="tab" data-aba="res" aria-selected="false">Resultado e Receita</button>
+    <button type="button" role="tab" data-aba="hon" aria-selected="false">Honorário</button>
+    <button type="button" role="tab" data-aba="msg" aria-selected="false">Entrega e mensagens</button>
+    <button type="button" role="tab" data-aba="hist" aria-selected="false">Histórico</button>
+  </nav>
+  <div id="aba-docs" class="ir-aba"><div id="dl-itens"></div></div>
+  <div id="aba-conf" class="ir-aba" hidden><p class="gu-obs">Antes de transmitir. A situação só passa para Transmitida com todos os pontos conferidos ou marcados como não se aplica, e nenhum problema aberto.</p><div id="dl-conf"></div></div>
+  <div id="aba-res" class="ir-aba" hidden>
+    <form id="f-res" class="ir-form">
+      <fieldset><legend>Resultado</legend>
+        <label>Resultado<select class="ui-in" id="r-resultado"><option value="">Ainda não calculado</option><option value="restituir">Restituir</option><option value="pagar">Pagar</option><option value="sem_imposto">Sem imposto</option></select></label>
+        <label>Valor (R$)<input class="ui-in" id="r-valor" inputmode="decimal" placeholder="0,00"></label>
+        <label>Quotas<select class="ui-in" id="r-quotas"></select></label>
+        <label>Modelo<select class="ui-in" id="r-modelo"><option value="">Não definido</option><option value="simplificada">Simplificada (desconto)</option><option value="completa">Completa (deduções legais)</option></select></label>
+        <label>Rendimentos totais do ano (R$)<input class="ui-in" id="r-renda" inputmode="decimal" placeholder="Para o alerta de IRPFM"></label>
+        <label class="tf-chk"><input type="checkbox" id="r-debito"> Débito automático das quotas</label>
+      </fieldset>
+      <fieldset><legend>Transmissão</legend>
+        <label>Transmitida em<input class="ui-in" id="r-transm" type="date"></label>
+        <label>Número do recibo<input class="ui-in" id="r-recibo" maxlength="40"></label>
+        <label class="tf-chk"><input type="checkbox" id="r-retif"> Retificadora</label>
+      </fieldset>
+      <fieldset><legend>Receita Federal (à mão até a integração)</legend>
+        <label>Situação na Receita<select class="ui-in" id="r-receita"><option value="">Sem consulta</option><option value="aguardando">Aguardando processamento</option><option value="em_processamento">Em processamento</option><option value="com_pendencia">Com pendência (malha)</option><option value="em_restituicao">Em restituição</option><option value="processada">Processada</option><option value="restituicao_paga">Restituição paga</option></select></label>
+        <label>Consultada em<input class="ui-in" id="r-consulta" type="date"></label>
+        <label>Procuração<select class="ui-in" id="r-proc"><option value="">Não informada</option><option value="nao_tem">Não tem</option><option value="pedida">Pedida ao cliente</option><option value="valida">Válida</option><option value="vencida">Vencida</option><option value="cancelada">Cancelada</option></select></label>
+        <label>Validade da procuração<input class="ui-in" id="r-procval" type="date"></label>
+      </fieldset>
+      <footer><button class="ui-btn ui-btn--pri" type="submit" id="r-ok">Salvar</button></footer>
+    </form>
+    <h3 class="ir-h3">Quotas</h3>
+    <div id="dl-quotas"></div>
+  </div>
+  <div id="aba-hon" class="ir-aba" hidden>
+    <form id="f-hon" class="ir-form">
+      <fieldset><legend>Orçamento do honorário</legend>
+        <p class="gu-obs ir-larga" id="h-ref"></p>
+        <label>Situação<select class="ui-in" id="h-status"><option value="a_orcar">A orçar</option><option value="enviado">Enviado ao cliente</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option><option value="cortesia">Cortesia</option></select></label>
+        <label>Valor (R$)<input class="ui-in" id="h-valor" inputmode="decimal" placeholder="0,00"></label>
+        <label>Desconto (%)<input class="ui-in" id="h-desc" inputmode="decimal" placeholder="0"></label>
+        <label>Parcelas<select class="ui-in" id="h-parc"></select></label>
+        <label>Forma de pagamento<select class="ui-in" id="h-forma"><option value="">A combinar</option><option value="pix">Pix</option><option value="boleto">Boleto</option><option value="cartao">Cartão</option><option value="transferencia">Transferência</option><option value="dinheiro">Dinheiro</option></select></label>
+        <label>Vencimento<input class="ui-in" id="h-venc" type="date"></label>
+        <label>Pago em<input class="ui-in" id="h-pago" type="date"></label>
+        <label class="ir-larga">Observação interna (o cliente não vê)<textarea class="ui-txt" id="h-obs" rows="2" maxlength="1000"></textarea></label>
+      </fieldset>
+      <footer><button class="ui-btn ui-btn--pri" type="submit" id="h-ok">Salvar</button></footer>
+    </form>
+  </div>
+  <div id="aba-msg" class="ir-aba" hidden>
+    <h3 class="ir-h3">Documentos da Coleve para o cliente</h3>
+    <p class="gu-obs">Declaração transmitida, recibo de entrega e DARF. Vão para o Drive da Coleve, na pasta do imposto de renda deste cliente.</p>
+    <div class="ir-sobe">
+      <select class="ui-in" id="s-tipo" aria-label="Tipo do documento"><option value="recibo">Recibo de entrega</option><option value="declaracao">Declaração transmitida</option><option value="darf">DARF</option><option value="outro">Outro</option></select>
+      <label class="ui-btn"><input type="file" id="s-arq" hidden multiple> Anexar arquivo</label>
+    </div>
+    <div id="dl-saidas"></div>
+    <h3 class="ir-h3">Mensagens prontas</h3>
+    <p class="gu-obs">Abre o texto para revisar e editar. Só sai quando você clicar em Mandar pelo WhatsApp da Coleve.</p>
+    <div class="ir-msgs">
+      <button class="ui-btn" type="button" data-msg="pendencias">Cobrar documentos que faltam</button>
+      <button class="ui-btn" type="button" data-msg="orcamento">Mandar orçamento</button>
+      <button class="ui-btn ui-btn--pri" type="button" data-msg="entrega">Entregar declaração e recibo</button>
+      <button class="ui-btn" type="button" data-msg="quota">Lembrar a quota</button>
+      <button class="ui-btn" type="button" data-msg="honorario">Cobrar honorário</button>
+      <button class="ui-btn" type="button" data-msg="malha">Avisar pendência na Receita</button>
+    </div>
+    <p class="gu-obs" id="dl-lembrete"></p>
+  </div>
+  <div id="aba-hist" class="ir-aba" hidden>
+    <form id="f-nota" class="ir-nota"><input class="ui-in" id="nota" placeholder="Escrever uma nota" maxlength="2000"><button class="ui-btn" type="submit">Anotar</button></form>
+    <ol class="ir-hist" id="dl-hist"></ol>
+  </div>
+</dialog>
+
+<dialog class="gu-dlg ir-dlg-msg" id="d-msg" aria-labelledby="mg-t">
+  <form method="dialog" id="f-msg">
+    <h2 id="mg-t">Mensagem</h2>
+    <label for="mg-tel">WhatsApp do cliente</label><input class="ui-in" id="mg-tel" inputmode="tel" placeholder="(11) 99999-9999">
+    <label for="mg-txt">Mensagem</label><textarea class="ui-txt" id="mg-txt" rows="12"></textarea>
+    <div id="mg-anexos" class="ir-mg-anexos"></div>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn" type="button" id="mg-copiar">Copiar</button><button class="ui-btn ui-btn--pri" type="submit" id="mg-ok">Mandar pelo WhatsApp da Coleve</button></footer>
+  </form>
+</dialog>
+
+<dialog class="gu-dlg" id="d-lote" aria-labelledby="lt-t">
+  <form method="dialog" id="f-lote">
+    <h2 id="lt-t">Orçar em lote</h2>
+    <p class="gu-obs" id="lt-sub"></p>
+    <div class="dw-campos">
+      <label>Valor do honorário (R$)<input class="ui-in" id="lt-valor" inputmode="decimal" required></label>
+      <label>Vencimento (opcional)<input class="ui-in" id="lt-venc" type="date"></label>
+    </div>
+    <footer><button class="ui-btn ui-btn--fan" type="button" data-fecha>Voltar</button><button class="ui-btn ui-btn--pri" type="submit" id="lt-ok">Aplicar</button></footer>
+  </form>
 </dialog>
 
 <dialog class="gu-dlg" id="d-nova" aria-labelledby="n-t">
@@ -86,7 +201,7 @@
 </dialog>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="ir.js?v=3"></script>
+<script type="module" src="ir.js?v=4"></script>
 <script type="module" src="../chat-canto.js?v=19"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

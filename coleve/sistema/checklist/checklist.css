@@ -190,3 +190,5 @@ textarea.ck-in{min-height:96px;resize:vertical;line-height:1.4}
 .alt-imprimir{display:none}
 @media (min-width:720px){.alt-cards{grid-template-columns:1fr 1fr}.alt-res__g{grid-template-columns:1fr 1.4fr}}
 @media print{body *{visibility:hidden}.alt-imprimir,.alt-imprimir *{visibility:visible}.alt-imprimir{display:block;position:absolute;left:0;top:0;width:100%;font-size:12pt}}
+
+.ck-anterior{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#F4F6FA;font-size:13px;color:#344054}

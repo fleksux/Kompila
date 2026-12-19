@@ -141,6 +141,12 @@ function itemHTML(i) {
     if (i.arquivo && i.status !== 'conferido') {
       acoes.unshift(`<label class="ck-btn ck-btn--pri">${ICO.clipe}<span>${(i.arquivos || []).length ? 'Anexar mais' : 'Anexar'}</span><input type="file" hidden multiple accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.xml,.zip,.ofx,.txt" data-arquivo></label>`);
     }
+    // 0098: o que o cliente mandou no ano anterior (declaração renovada)
+    const ant = i.anterior;
+    if (ant && (ant.resposta || (ant.arquivos || []).length || ant.nao_tinha)) {
+      c += `<p class="ck-anterior"><b>No ano passado:</b> ${ant.nao_tinha ? 'você informou que não tinha.' : esc([ant.resposta, (ant.arquivos || []).length ? 'arquivos: ' + ant.arquivos.join(', ') : ''].filter(Boolean).join(' · '))}</p>`;
+      if (i.status === 'pendente' && !ant.nao_tinha) acoes.push(`<button class="ck-btn" type="button" data-acao="igual">Continua igual</button>`);
+    }
     if (i.status === 'dispensado') acoes.push(`<button class="ck-btn ck-btn--leve" type="button" data-acao="desfazer">Desfazer</button>`);
     else if (i.status === 'pendente' && !i.obrigatorio && !(i.arquivos || []).length) acoes.push(`<button class="ck-btn ck-btn--leve" type="button" data-acao="nao_tenho">Não tenho</button>`);
   }
