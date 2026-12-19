@@ -171,13 +171,15 @@ async function abre(id) {
 }
 
 async function carregaFicha(id) {
-  const [{ data: tipos }, { data: liga }, { data: cont }, { data: docs }, { data: pts }, { data: pend }] = await Promise.all([
+  const [{ data: tipos }, { data: liga }, { data: cont }, { data: docs }, { data: pts }, { data: pend }, { data: contr }] = await Promise.all([
     banco.from('obrigacao_tipo').select('codigo,nome,area,regimes').eq('ativo', true).order('area').order('nome'),
     banco.from('empresa_obrigacao').select('obrigacao,ativa').eq('empresa_id', id),
     banco.from('empresa_pessoa').select('funcao,pessoa:pessoa!empresa_pessoa_pessoa_id_fkey(nome,email,telefone,usuario)').eq('empresa_id', id),
     banco.from('documento').select('nome,tipo,valor,competencia,protocolo(enviado_em,lido_em)').eq('empresa_id', id).eq('vindo_do_cliente', false).order('criado_em', { ascending: false }).limit(8),
     banco.from('pendencia_tipo').select('*').eq('ativo', true).order('ordem'),
-    banco.from('pendencia_cliente').select('tipo,competencia,prazo,recebido_em').eq('empresa_id', id).order('competencia', { ascending: false })
+    banco.from('pendencia_cliente').select('tipo,competencia,prazo,recebido_em').eq('empresa_id', id).order('competencia', { ascending: false }),
+    // 0103: o contrato da proposta (quem assinou e quando)
+    banco.from('proposta').select('id,numero,status,contrato_assinado_em,contrato_origem,contrato_assinaturas').eq('empresa_id', id).in('status', ['aceita', 'assinada']).order('criado_em', { ascending: false }).limit(1)
   ]);
   if (aberta?.id !== id) return;
   desenhaOnboarding(id);
@@ -206,6 +208,14 @@ async function carregaFicha(id) {
     const st = !p ? '<em class="st st--novo">não enviado</em>' : p.lido_em ? `<em class="st st--lido">aberto ${horaBR(p.lido_em)}</em>` : `<em class="st st--env">enviado ${horaBR(p.enviado_em)}</em>`;
     return `<li><span class="d-docs__t"><b>${esc(d.nome)}</b><small>${[TIPOS[d.tipo], d.competencia ? dataBR(d.competencia).slice(3) : null, d.valor != null ? reais(d.valor) : null].filter(Boolean).join(' · ')}</small></span>${st}</li>`;
   }).join('') || '<li class="vazio">Nada enviado ainda.</li>';
+  const c = (contr || [])[0];
+  if (c) {
+    const ass = (c.contrato_assinaturas || []).filter(a => a.assinado_em).map(a => a.nome || a.email).filter(Boolean);
+    const txt = c.status === 'assinada'
+      ? `Assinado em ${dataBR((c.contrato_assinado_em || "").slice(0, 10))}${c.contrato_origem === 'autentique' ? ' pelo Autentique' : ''}${ass.length ? ' por ' + ass.join(', ') : ''}`
+      : `Esperando assinatura${(c.contrato_assinaturas || []).length ? ` (${ass.length} de ${c.contrato_assinaturas.length} assinaram)` : ''}`;
+    $('e-docs').insertAdjacentHTML('afterbegin', `<li><span class="d-docs__t"><b>Contrato ${esc(c.numero)}</b><small>${esc(txt)}</small></span><a class="st st--env" href="../propostas/#${c.id}">ver proposta</a></li>`);
+  }
 }
 
 // ===== onboarding interno: os passos da equipe quando o cliente entra (tarefas origem onboarding) =====

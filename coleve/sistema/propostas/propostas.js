@@ -232,8 +232,10 @@ function mostra(p) {
   botoes(p);
 }
 
-// contrato no Autentique (função autentique): sem a chave, ligado = false e o passo segue à mão
-let AUT = { ligado: false };
+// contrato no Autentique (função autentique): sem a chave, ligado = false e o passo segue à mão.
+// 18/12 (Manu): o sistema monta o contrato com os dados da proposta e do checklist; a equipe envia com um clique
+// e o link de assinatura vai pelo WhatsApp da Coleve (fila de Envios). Automático só com a chave geral ligada.
+let AUT = { ligado: false, auto: false };
 async function autentique(corpo) {
   const { data, error } = await banco.functions.invoke('autentique', { body: corpo });
   if (!error) return data;
@@ -241,7 +243,35 @@ async function autentique(corpo) {
   return { erro: j?.erro || error.message };
 }
 autentique({ acao: 'status' }).then(r => { AUT = r?.erro ? AUT : r; if (atual?.status === 'aceita') botoes(atual); });
-const textoContrato = p => `Olá, ${(p.contato_nome || '').trim().split(' ')[0]}! Aqui está o contrato da Coleve para você assinar, direto pelo celular:\n\n${p.contrato_link}\n\nQualquer dúvida, é só responder aqui.`;
+const primeiroNome = n => (n || '').trim().split(/\s+/)[0];
+const textoContrato = (nome, l) => `Olá, ${primeiroNome(nome)}! Aqui está o contrato da Coleve para você assinar, direto pelo celular:\n\n${l}\n\nQualquer dúvida, é só responder aqui.`;
+const quando = d => d ? new Date(d.replace(' ', 'T')).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const PAPEL = { cliente: 'cliente', coleve: 'Coleve' };
+function situacaoAss(a) {
+  if (a.assinado_em) return `<em class="st st--lido">assinou ${quando(a.assinado_em)}</em>`;
+  if (a.recusado_em) return `<em class="st st--atraso">recusou ${quando(a.recusado_em)}${a.motivo ? ': ' + esc(a.motivo) : ''}</em>`;
+  if (a.visto_em) return `<em class="st st--env">abriu ${quando(a.visto_em)}</em>`;
+  return '<em class="st st--novo">aguardando</em>';
+}
+// lista de quem assina, com o link de cada um (copiar; o do cliente também vai pelo WhatsApp da Coleve)
+function listaAss(p, comBotoes) {
+  const ass = p.contrato_assinaturas || [];
+  if (!ass.length) return '';
+  return `<ul class="pp-ass">${ass.map((a, i) => `<li><span><b>${esc(a.nome || a.email || 'Signatário')}</b>${a.papel ? ` <small>${PAPEL[a.papel]}</small>` : ''}</span>${situacaoAss(a)}
+    ${comBotoes && !a.assinado_em && a.link ? `<span class="pp-ass__b"><button type="button" class="sair" data-acao="ass-copiar" data-i="${i}">Copiar link</button>${a.papel !== 'coleve' ? `<button type="button" class="btn-a" data-acao="ass-whats" data-i="${i}">Mandar link pelo WhatsApp da Coleve</button>` : ''}</span>` : ''}</li>`).join('')}</ul>`;
+}
+// o que falta para o contrato montado sair (proposta_contrato_dados, 0103); CPF, endereço e WhatsApp dá para pôr aqui
+function blocoFalta(p) {
+  const f = p.contrato_faltando || [];
+  if (!f.length) return `<p class="pp-ok">Dados completos: o contrato já está montado${AUT.auto ? ' e sai sozinho em até 10 minutos' : ''}.</p>`;
+  const campo = (rot, id, ph) => `<label class="cp-t">${rot}<input id="${id}" placeholder="${ph}"></label>`;
+  return `<div class="pp-falta"><p><b>Para o contrato sair falta:</b> ${f.map(esc).join(', ')}.</p>
+    <div class="pp-falta__c">${f.includes('CPF de quem assina') ? campo(`CPF de ${esc(primeiroNome(p.contato_nome) || 'quem assina')}`, 'c-cpf', '000.000.000-00') : ''}
+    ${f.includes('Endereço da empresa') ? campo('Endereço da empresa', 'c-end', 'Rua, número, bairro, CEP') : ''}
+    ${f.includes('WhatsApp de quem assina') ? campo('WhatsApp de quem assina', 'c-tel', '(11) 90000-0000') : ''}
+    ${['CPF de quem assina', 'Endereço da empresa', 'WhatsApp de quem assina'].some(x => f.includes(x)) ? '<button type="button" class="sair" data-acao="contrato-dados">Salvar</button>' : ''}</div>
+    <small>O que vier no checklist de abertura do cliente entra sozinho.</small></div>`;
+}
 
 function botoes(p) {
   const b = $('botoes');
@@ -261,23 +291,31 @@ function botoes(p) {
   } else if (p.status === 'aceita') {
     const aceite = `Aceita por <b>${esc(p.aceite_nome)}</b> em ${new Date(p.aceita_em).toLocaleDateString('pt-BR')}.`;
     const mao = '<button type="button" class="sair" data-acao="assinado">Já assinou: marcar à mão</button>';
-    if (p.contrato_link) {
-      b.innerHTML = `<p class="pp-etapa">${aceite} Contrato no Autentique desde ${new Date(p.contrato_criado_em).toLocaleDateString('pt-BR')}${p.contrato_enviado_em ? `, enviado em ${new Date(p.contrato_enviado_em).toLocaleDateString('pt-BR')}` : ', ainda não enviado'}. Quando todos assinarem, o cliente entra sozinho e o PDF aparece na área dele.</p>
-        <button type="button" class="pp-apaga" data-acao="contrato-refazer">Trocar o PDF</button>${mao}
-        <button type="button" class="sair" data-acao="contrato-copiar">Copiar link</button>
-        <button type="button" class="btn-a" data-acao="contrato-whats">${p.contrato_enviado_em ? 'Reenviar contrato pelo WhatsApp' : 'Enviar contrato pelo WhatsApp'}</button>`;
+    if (p.autentique_doc_id) {
+      const ass = p.contrato_assinaturas || [];
+      const faltam = ass.filter(a => !a.assinado_em).length;
+      b.innerHTML = `<p class="pp-etapa">${aceite} Contrato no Autentique desde ${new Date(p.contrato_criado_em).toLocaleDateString('pt-BR')}${p.contrato_gerado ? ', montado pelo sistema' : ''}${p.contrato_enviado_em ? `, link enviado em ${new Date(p.contrato_enviado_em).toLocaleDateString('pt-BR')}` : ', link ainda não enviado'}.
+        ${ass.length ? (faltam ? ` Falta${faltam > 1 ? 'm' : ''} ${faltam} assinatura${faltam > 1 ? 's' : ''}.` : ' Todos assinaram.') : ''} Quando todos assinarem, o cliente entra sozinho e o PDF assinado vai para o Drive e para a Área do cliente.</p>
+        ${listaAss(p, true)}
+        <button type="button" class="pp-apaga" data-acao="contrato-refazer">Trocar o contrato</button>${mao}
+        <button type="button" class="sair" data-acao="contrato-situacao">Atualizar${p.contrato_situacao_em ? ` <small>&nbsp;(${quando(p.contrato_situacao_em)})</small>` : ''}</button>`;
     } else if (AUT.ligado) {
-      b.innerHTML = `<p class="pp-etapa">${aceite} Escolha o PDF do contrato: o sistema cria no Autentique e traz o link para assinar.</p>
-        <label class="cp-t pp-pdf">Contrato em PDF<input type="file" id="contrato-pdf" accept="application/pdf"></label>
-        <label class="pp-check"><input type="checkbox" id="contrato-coleve"> Eu também assino, pela Coleve</label>
-        ${ver}${mao}<button type="button" class="btn-a" data-acao="contrato-criar">Criar contrato</button>`;
+      const pronto = !(p.contrato_faltando || []).length;
+      b.innerHTML = `<p class="pp-etapa">${aceite} O sistema monta o contrato com os dados da proposta e do checklist. Confira e crie: o link de assinatura vem para mandar ao cliente.</p>
+        ${blocoFalta(p)}
+        <label class="pp-check"><input type="checkbox" id="contrato-coleve" checked> Eu também assino, pela Coleve</label>
+        <details class="pp-outro"><summary>Usar outro PDF</summary>
+          <label class="cp-t pp-pdf">Contrato em PDF<input type="file" id="contrato-pdf" accept="application/pdf"></label>
+          <button type="button" class="sair" data-acao="contrato-criar-pdf">Criar com este PDF</button></details>
+        ${ver}${mao}<button type="button" class="sair" data-acao="contrato-ver"${pronto ? '' : ' disabled'}>Ver o contrato</button>
+        <button type="button" class="btn-a" data-acao="contrato-criar"${pronto ? '' : ' disabled title="Complete os dados acima"'}>Criar contrato para assinatura</button>`;
     } else {
       b.innerHTML = `<p class="pp-etapa">${aceite} Mande o contrato pelo Autentique; quando ele assinar, marque aqui e o cliente entra com o onboarding.</p>
         ${ver}<button type="button" class="btn-a" data-acao="assinado">Contrato assinado</button>`;
     }
   } else if (p.status === 'assinada') {
     const omie = p.omie_erro ? ` <span class="pp-alerta">Omie recusou: ${esc(p.omie_erro)}. Cadastre à mão no passo 6 do onboarding.</span>` : p.omie_contrato_id ? ' Cliente e mensalidade já estão no Omie.' : '';
-    b.innerHTML = `<p class="pp-etapa">Contrato assinado em ${new Date(p.contrato_assinado_em).toLocaleDateString('pt-BR')}${p.contrato_origem === 'autentique' ? ' pelo Autentique' : ''}. <b>${esc(p.empresa_nome || '')}</b> já é cliente e o onboarding está no quadro.${omie}</p>
+    b.innerHTML = listaAss(p, false) + `<p class="pp-etapa">Contrato assinado em ${new Date(p.contrato_assinado_em).toLocaleDateString('pt-BR')}${p.contrato_origem === 'autentique' ? ' pelo Autentique' : ''}. <b>${esc(p.empresa_nome || '')}</b> já é cliente e o onboarding está no quadro.${p.contrato_origem === 'autentique' ? ' O PDF assinado está no Drive e na Área do cliente.' : ''}${omie}</p>
       ${p.contrato_pdf_url ? `<a class="sair" href="${esc(p.contrato_pdf_url)}" target="_blank" rel="noopener">Contrato assinado</a>` : ''}${ver}<a class="btn-a pp-link" href="../clientes/#${p.empresa_id}">Abrir o cliente</a>`;
   } else {
     b.innerHTML = `<p class="pp-etapa">Perdida${p.motivo_perda ? ': ' + esc(p.motivo_perda) : ''}.</p>${ver}<button type="button" class="sair" data-acao="reabrir">Reabrir</button>`;
@@ -322,32 +360,63 @@ $('botoes').addEventListener('click', async e => {
     const { data: v } = await banco.from('v_proposta').select('*').eq('id', p.id).single();
     if (v && atual?.id === p.id) { atual = v; mostra(v); }
   };
-  if (a === 'contrato-criar') {
-    const pdf = $('contrato-pdf').files[0];
-    if (!pdf) return $('g-salvo').textContent = 'Escolha o PDF do contrato.';
-    const bt = e.target.closest('[data-acao]'); bt.disabled = true; $('g-salvo').textContent = 'Criando no Autentique…';
+  const bt = e.target.closest('[data-acao]');
+  if (a === 'contrato-dados') {
+    const muda = {};
+    if ($('c-cpf')) { const c = soDig($('c-cpf').value); if (c && c.length !== 11) return $('g-salvo').textContent = 'CPF com 11 números.'; if (c) muda.representante_cpf = c; }
+    if ($('c-end')?.value.trim()) muda.endereco = $('c-end').value.trim();
+    if ($('c-tel')) { const t = soDig($('c-tel').value); if (t && t.length < 10) return $('g-salvo').textContent = 'WhatsApp com DDD.'; if (t) muda.contato_telefone = t; }
+    if (!Object.keys(muda).length) return $('g-salvo').textContent = 'Preencha o que falta.';
+    const { error } = await banco.from('proposta').update(muda).eq('id', p.id);
+    if (error) return $('g-salvo').textContent = 'Não deu: ' + error.message;
+    await recarrega(); $('g-salvo').textContent = 'Guardado.';
+  }
+  if (a === 'contrato-ver') {
+    bt.disabled = true; $('g-salvo').textContent = 'Montando o contrato…';
+    const { data, error } = await banco.functions.invoke('autentique', { body: { acao: 'termo', proposta_id: p.id } });
+    bt.disabled = false;
+    if (error || !(data instanceof Blob)) { const j = await error?.context?.json?.().catch(() => null); return $('g-salvo').textContent = 'Não deu: ' + (j?.erro || error?.message || 'sem PDF'); }
+    window.open(URL.createObjectURL(new Blob([data], { type: 'application/pdf' })), '_blank'); $('g-salvo').textContent = '';
+  }
+  if (a === 'contrato-criar' || a === 'contrato-criar-pdf') {
     const f = new FormData();
-    f.append('acao', 'criar'); f.append('proposta_id', p.id); f.append('pdf', pdf); f.append('coleve_assina', $('contrato-coleve').checked ? 'sim' : 'nao');
+    f.append('acao', 'criar'); f.append('proposta_id', p.id); f.append('coleve_assina', $('contrato-coleve').checked ? 'sim' : 'nao');
+    if (a === 'contrato-criar-pdf') {
+      const pdf = $('contrato-pdf').files[0];
+      if (!pdf) return $('g-salvo').textContent = 'Escolha o PDF do contrato.';
+      f.append('pdf', pdf);
+    } else f.append('gerar', 'sim');
+    bt.disabled = true; $('g-salvo').textContent = 'Criando no Autentique…';
     const r = await autentique(f);
     if (r?.erro) { bt.disabled = false; return $('g-salvo').textContent = 'Não deu: ' + r.erro; }
     await recarrega(); $('g-salvo').textContent = 'Contrato criado. Agora mande o link para o cliente.';
   }
-  if (a === 'contrato-whats' || a === 'contrato-copiar') {
+  if (a === 'ass-copiar' || a === 'ass-whats') {
+    const s = (p.contrato_assinaturas || [])[+bt.dataset.i];
+    if (!s?.link) return;
+    if (a === 'ass-copiar') return $('g-salvo').textContent = (await copia(s.link)) ? 'Link copiado.' : 'Não deu para copiar.';
     const tel = soDig(p.contato_telefone);
-    if (a === 'contrato-whats' && tel.length >= 10) {
-      window.open(`https://wa.me/${tel.length <= 11 ? '55' + tel : tel}?text=${encodeURIComponent(textoContrato(p))}`, '_blank');
-      await banco.from('proposta').update({ contrato_enviado_em: new Date().toISOString() }).eq('id', p.id);
-      await recarrega();
-    } else {
-      const deu = await copia(a === 'contrato-copiar' ? p.contrato_link : textoContrato(p));
-      $('g-salvo').textContent = !deu ? 'Não deu para copiar.' : a === 'contrato-copiar' ? 'Link copiado.' : 'Sem WhatsApp do contato: a mensagem foi copiada.';
-    }
+    if (tel.length < 10) return $('g-salvo').textContent = 'A proposta está sem WhatsApp do contato: copie o link.';
+    const txt = textoContrato(s.nome || p.contato_nome, s.link);
+    if (!confirm(`Mandar pelo WhatsApp da Coleve para ${p.contato_telefone}?\n\n${txt}`)) return;
+    bt.disabled = true;
+    const { error } = await banco.rpc('proposta_contrato_enviar', { p_id: p.id, p_tel: tel, p_texto: txt });
+    bt.disabled = false;
+    if (error) return $('g-salvo').textContent = 'Não deu: ' + error.message;
+    await recarrega(); $('g-salvo').textContent = 'Link na fila do WhatsApp da Coleve. Acompanhe em Envios.';
+  }
+  if (a === 'contrato-situacao') {
+    bt.disabled = true; $('g-salvo').textContent = 'Lendo no Autentique…';
+    const r = await autentique({ acao: 'situacao', proposta_id: p.id });
+    bt.disabled = false;
+    if (r?.erro) return $('g-salvo').textContent = 'Não deu: ' + r.erro;
+    await recarrega(); $('g-salvo').textContent = r.concluido ? 'Todos assinaram: virou cliente e o PDF foi guardado.' : 'Atualizado.';
   }
   if (a === 'contrato-refazer') {
-    if (!confirm('O contrato atual é apagado do Autentique e o link para de funcionar. Trocar o PDF?')) return;
+    if (!confirm('O contrato atual é apagado do Autentique e os links param de funcionar. Trocar o contrato?')) return;
     const r = await autentique({ acao: 'refazer', proposta_id: p.id });
     if (r?.erro) return $('g-salvo').textContent = 'Não deu: ' + r.erro;
-    await recarrega(); $('g-salvo').textContent = 'Contrato apagado. Escolha o PDF novo.';
+    await recarrega(); $('g-salvo').textContent = 'Contrato apagado. Pode criar outro.';
   }
   if (a === 'assinado') {
     const { error } = await banco.rpc('proposta_contrato_assinado', { p_id: p.id });
@@ -437,6 +506,45 @@ $('nova').onclick = () => abre(null);
 $('funil').addEventListener('click', e => { const c = e.target.closest('.pp-card'); if (c) abre(c.dataset.id); });
 document.querySelectorAll('[data-fecha]').forEach(x => x.addEventListener('click', async () => { await salvando; fecha(); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta').hidden) fecha(); });
+
+// ===== contratos no Autentique (gestor/admin): lista da conta e ligar a uma proposta aceita =====
+let autPag = 1;
+async function autLista(pg) {
+  autPag = Math.max(1, pg); $('aut-corpo').innerHTML = '<p class="pp-aut__sub">Lendo no Autentique…</p>';
+  const r = await autentique({ acao: 'listar', pagina: autPag });
+  if (r?.erro) return $('aut-corpo').innerHTML = `<p class="pp-alerta">Não deu: ${esc(r.erro)}</p>`;
+  const livres = lista.filter(p => p.status === 'aceita' && !p.autentique_doc_id);
+  const opc = livres.map(p => `<option value="${p.id}">${esc(p.numero)} · ${esc(p.nome_fantasia || p.razao_social)}</option>`).join('');
+  $('aut-pg').textContent = `página ${autPag} de ${Math.max(1, Math.ceil(r.total / 30))} · ${r.total} documentos`;
+  $('aut-ant').disabled = autPag <= 1; $('aut-prox').disabled = autPag * 30 >= r.total;
+  $('aut-corpo').innerHTML = `<ul class="pp-aut__l">${r.documentos.map(d => {
+    const ass = d.assinaturas.filter(a => a.assinado_em).length;
+    return `<li><span><b>${esc(d.nome)}</b><small>${new Date(d.criado_em.replace(' ', 'T')).toLocaleDateString('pt-BR')} · ${ass} de ${d.assinaturas.length} assinaram</small></span>
+      ${d.concluido ? '<em class="st st--lido">concluído</em>' : '<em class="st st--novo">aberto</em>'}
+      ${d.proposta ? `<a class="sair" href="#${d.proposta.id}" data-aut-abre="${d.proposta.id}">${esc(d.proposta.numero)}</a>`
+        : livres.length ? `<span class="pp-aut__liga"><select aria-label="Proposta aceita"><option value="">Ligar à proposta…</option>${opc}</select><button type="button" class="sair" data-aut-liga="${esc(d.id)}">Ligar</button></span>` : ''}</li>`;
+  }).join('') || '<li>Nenhum documento.</li>'}</ul>`;
+}
+if (chefe) {
+  autentique({ acao: 'status' }).then(r => { if (r?.ligado) $('aut-lista').hidden = false; });
+  $('aut-lista').onclick = () => { $('aut-dlg').showModal(); autLista(1); };
+  $('aut-ant').onclick = () => autLista(autPag - 1);
+  $('aut-prox').onclick = () => autLista(autPag + 1);
+  $('aut-dlg').addEventListener('click', async e => {
+    if (e.target.closest('[data-aut-fecha]')) return $('aut-dlg').close();
+    const abre_ = e.target.closest('[data-aut-abre]');
+    if (abre_) { e.preventDefault(); $('aut-dlg').close(); return abre(abre_.dataset.autAbre); }
+    const liga = e.target.closest('[data-aut-liga]');
+    if (!liga) return;
+    const pid = liga.previousElementSibling.value;
+    if (!pid) return;
+    if (!confirm('Ligar este contrato à proposta? O sistema passa a acompanhar as assinaturas e, quando todos assinarem, o cliente entra e o PDF vai para o Drive e a Área do cliente.')) return;
+    liga.disabled = true;
+    const r = await autentique({ acao: 'vincular', proposta_id: pid, doc_id: liga.dataset.autLiga });
+    if (r?.erro) { liga.disabled = false; return alert('Não deu: ' + r.erro); }
+    await carrega(); autLista(autPag);
+  });
+}
 
 await carrega();
 const alvo = location.hash.slice(1);
