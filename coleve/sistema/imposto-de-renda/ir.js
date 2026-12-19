@@ -127,6 +127,14 @@ function lista() {
   const sinais = d => [d.saldo_negativo && ['ruim', 'Saldo negativo'], d.receita_situacao === 'com_pendencia' && ['ruim', 'Malha'], d.quotas_atrasadas > 0 && ['ruim', 'Quota atrasada'],
     d.honorario_vencido && ['ruim', 'Honorário vencido'], d.irpfm && ['at', 'IRPFM'], d.procuracao_alerta && ['at', 'Procuração'], d.conf_problemas > 0 && !d.saldo_negativo && ['ruim', 'Problema na conferência']]
     .filter(Boolean).map(([c, t]) => `<span class="pn-st pn-st--${c}">${t}</span>`).join('');
+  if ($('f-quadro').checked && ds.length) {
+    const COL = [['coletando', 'Coletando documentos'], ['conferencia', 'Preenchimento e conferência'], ['transmitida', 'Transmitida'], ['finalizada', 'Finalizada'], ['cancelada', 'Cancelada']];
+    $('lista').innerHTML = `<div class="ir-quadro">${COL.filter(([s]) => s !== 'cancelada' || ds.some(d => d.status === s)).map(([s, n]) => { const cs = ds.filter(d => d.status === s);
+      return `<section class="ir-col"><h3>${n} <b>${cs.length}</b></h3>${cs.map(d => `<div class="ir-card" data-id="${d.id}" role="button" tabindex="0"><b>${esc(d.nome)}</b>
+        <small>${s === 'coletando' ? `faltam ${d.faltam} de ${d.itens}` : s === 'conferencia' ? (d.conf_problemas ? `${d.conf_problemas} problema(s)` : `${d.conf_pendentes} a conferir`) : esc(d.receita_situacao ? REC[d.receita_situacao] : d.resultado ? RES[d.resultado] + (d.resultado !== 'sem_imposto' ? ' ' + brl(d.resultado_valor) : '') : '')}</small>
+        <small>${esc(HON[d.honorario_status] || '')}${d.responsavel_nome ? ' · ' + esc(d.responsavel_nome.split(' ')[0]) : ''}</small><div class="ir-sinais">${sinais(d)}</div></div>`).join('')}</section>`; }).join('')}</div>`;
+    return;
+  }
   $('lista').innerHTML = ds.length ? `<section class="gu-card">${ds.map(d => `<div class="ir-linha" data-id="${d.id}" role="button" tabindex="0">
       <div><b>${esc(d.nome)}</b><small>${[cpfBR(d.cpf), fone(d.telefone), d.empresa_nome && 'sócio de ' + d.empresa_nome, d.responsavel_nome].filter(Boolean).map(esc).join(' · ')}</small><div class="ir-sinais">${sinais(d)}</div></div>
       <div><div class="ir-barra"><i style="width:${d.itens ? Math.round(100 * d.recebidos / d.itens) : 0}%"></i></div><small>${d.recebidos} de ${d.itens} itens${d.faltam ? ' · faltam ' + d.faltam : ''}</small></div>
@@ -139,6 +147,7 @@ $('lista').addEventListener('keydown', e => { if (e.key === 'Enter') { const id 
 $('f-ano').onchange = () => { alerta = null; carrega(); };
 $('f-busca').oninput = lista;
 $('f-minhas').onchange = lista;
+$('f-quadro').onchange = lista;
 document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => {
   vista = b.dataset.v; alerta = null;
   document.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', x === b); });

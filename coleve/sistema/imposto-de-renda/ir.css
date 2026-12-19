@@ -81,3 +81,8 @@
 .ir-hist small{color:var(--ui-txt-3);font-size:11px}
 .ir-st--dispensado{background:var(--ui-hover);color:var(--ui-txt-3)}
 @media (max-width:900px){.ir-graficos{grid-template-columns:1fr}.pn-kpis{grid-template-columns:repeat(2,1fr)}.ir-linha{grid-template-columns:1fr 1fr}.ir-passos{flex-wrap:wrap}}
+.ir-quadro{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
+.ir-col{background:var(--ui-hover);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.ir-col h3{margin:2px 4px 4px;font-size:12px;font-weight:600;color:var(--ui-txt-2)}.ir-col h3 b{font-weight:600;color:var(--ui-txt)}
+.ir-card{background:var(--ui-sup);border-radius:8px;padding:8px 10px;outline:1px solid var(--ui-linha);outline-offset:-1px;cursor:pointer;display:grid;gap:2px}
+.ir-card:hover{box-shadow:var(--ui-sombra-2)}.ir-card b{font-size:13px;font-weight:600}.ir-card small{font-size:11px;color:var(--ui-txt-2)}
