@@ -1,0 +1,28 @@
+/* Organizar tarefas (20/12/2026) */
+.tf:has(.or) { display: block; }
+.or { max-width: 860px; }
+.or-chama, .or-carta { border: 1px solid var(--ui-linha); border-radius: 12px; background: #fff; padding: 20px; margin: 0 0 24px; }
+.or-chama { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between; background: #f2f7ff; border-color: #bfd4ff; }
+.or-chama p { margin: 0; font-size: 15px; line-height: 1.5; flex: 1 1 300px; }
+.or-carta header { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ui-txt-2); font-size: 13px; }
+.or-carta h2 { font-size: 20px; line-height: 1.35; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.or-meta { color: var(--ui-txt-2); font-size: 14px; margin: 0 0 12px; }
+.or-desc { font-size: 14px; line-height: 1.55; white-space: pre-wrap; max-height: 120px; overflow: auto; margin: 0 0 14px; overflow-wrap: anywhere; }
+.or-grupo { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.6; max-height: 190px; overflow: auto; }
+.or-bts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.or-carta .or-bts .ui-btn { height: auto; min-height: 48px; font-size: 14px; }
+.or-mais { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.or-mais .ui-btn, .or-mais select { min-height: 40px; }
+.or-mais select { border: 1px solid var(--ui-linha); border-radius: var(--ui-r); padding: 0 10px; background: #fff; font: inherit; font-size: 13px; max-width: 100%; }
+.or-sec { margin: 0 0 24px; }
+.or-sec > h2, .or-sec summary { font-size: 16px; font-weight: 600; margin: 0 0 8px; cursor: default; }
+.or-sec summary { cursor: pointer; min-height: 32px; }
+.or-sec h2 span, .or-sec summary span { color: var(--ui-txt-2); font-weight: 400; }
+.or-lin { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ui-linha); }
+.or-lin > div { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.or-lin small { display: block; color: var(--ui-txt-2); font-size: 13px; margin-top: 2px; }
+.or-ck { width: 24px; height: 24px; flex: none; accent-color: #12803f; cursor: pointer; }
+.or-lin select { min-height: 36px; border: 1px solid var(--ui-linha); border-radius: var(--ui-r); background: #fff; font: inherit; font-size: 13px; padding: 0 8px; flex: none; }
+.or-atraso { color: #a11d1d; font-weight: 600; }
+.or-vazio { color: var(--ui-txt-2); margin: 0; padding: 10px 0; border-top: 1px solid var(--ui-linha); }
+@media (max-width: 640px) { .or-bts { grid-template-columns: 1fr 1fr; } .or-lin { flex-wrap: wrap; } .or-lin > div { flex-basis: calc(100% - 64px); } .or-lin select { margin-left: 36px; } }
