@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../ui.css?v=6">
 <link rel="stylesheet" href="../tarefas/tf.css?v=3">
 <link rel="stylesheet" href="../guias/guias.css?v=1">
-<link rel="stylesheet" href="notas.css?v=1">
+<link rel="stylesheet" href="notas.css?v=2">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -29,9 +29,15 @@
   <main class="tf-main">
     <header class="tf-topo">
       <div class="tf-titulo"><h1>Notas baixadas</h1></div>
+      <button class="ui-btn ui-btn--pri" type="button" id="sieg" hidden>Ligar o SIEG</button>
       <button class="ui-btn" type="button" id="ligar" hidden>Ligar o Claude</button>
     </header>
     <div class="tf-corpo">
+      <section class="nb-sieg" id="conf" hidden aria-labelledby="cf-t">
+        <header><h2 id="cf-t">SIEG e Drive</h2><label>Mês <select id="cf-mes"></select></label><button class="ui-btn" type="button" id="cf-claude">Copiar instruções para o Claude</button></header>
+        <p class="nb-guia" id="cf-sit" role="status"></p>
+        <div id="cf-lista"></div>
+      </section>
       <p class="nb-guia" id="guia"></p>
       <div id="lista"></div>
     </div>
@@ -49,8 +55,28 @@
   </footer>
 </dialog>
 
+<dialog class="gu-dlg nb-dlg" id="d-sieg" aria-labelledby="ds-t">
+  <h2 id="ds-t">Ligar o SIEG</h2>
+  <p class="gu-obs">O sistema busca as notas no SIEG, guarda no Drive da Coleve e conta. O envio do SIEG para o Domínio não muda.</p>
+  <ol class="nb-passos">
+    <li>Entre em <a href="https://app.sieg.com/minha-conta/geral" target="_blank" rel="noopener noreferrer">app.sieg.com</a> e abra Configurações, Integrações, <b>Gerar chave API</b>.</li>
+    <li>Escolha a data de expiração e marque <b>Apenas leitura</b> em Gestão Fiscal.</li>
+    <li>Copie a chave, que só aparece uma vez, e cole aqui.</li>
+  </ol>
+  <form id="ds-f">
+    <label>Chave do SIEG<input type="password" id="ds-k" autocomplete="off" spellcheck="false" required></label>
+    <label>Guardar as notas a partir de<input type="month" id="ds-m" min="2025-01" required></label>
+  </form>
+  <p class="nb-msg" id="ds-msg" role="status"></p>
+  <footer>
+    <button class="ui-btn ui-btn--fan" type="button" data-fecha>Fechar</button>
+    <button class="ui-btn" type="button" id="ds-off" hidden>Desligar</button>
+    <button class="ui-btn ui-btn--pri" type="submit" form="ds-f" id="ds-ok">Conferir e ligar</button>
+  </footer>
+</dialog>
+
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="notas.js?v=1"></script>
+<script type="module" src="notas.js?v=2"></script>
 <script type="module" src="../chat-canto.js?v=23"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>

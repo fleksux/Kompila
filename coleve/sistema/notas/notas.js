@@ -1,4 +1,5 @@
 // Sistema Coleve · Notas baixadas (Manu 19/12/2026): o Claude dele baixa as notas da Qive para o Drive e avisa aqui a contagem.
+// 20/12/2026: o próprio sistema busca no SIEG, guarda no Drive e compara as quantidades (função sieg, 0113).
 // Os arquivos ficam só no Drive. Quem grava é a função notas_aviso, com a chave gerada nesta tela (0110).
 import { banco, quemSou } from '../conexao.js?v=2';
 
@@ -96,5 +97,85 @@ $('dl-copia').onclick = async () => {
   catch { getSelection().selectAllChildren($('dl-inst')); avisa('Selecionei o texto, agora copie.'); }
 };
 
-await Promise.all([situacao(), carrega()]);
+// ===== SIEG =====
+const mesAtual = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
+const mesBR = m => m.slice(5, 7) + '/' + m.slice(0, 4);
+const GRUPO = (lado, t) => t === 2 ? (lado === 'emit' ? 'CT-e emitidos' : 'CT-e tomados') : t === 3 ? (lado === 'emit' ? 'serviços prestados' : 'serviços tomados') : t > 3 ? 'cupons fiscais' : lado === 'emit' ? 'vendas' : 'compras';
+let S = null;
+async function siegSituacao() {
+  const { data } = await banco.from('sieg_config').select('ativo,desde,ultima_rodada,erro,chave_em').maybeSingle();
+  S = data;
+  $('sieg').hidden = !chefe || !S; $('conf').hidden = !S?.ativo;
+  $('sieg').textContent = S?.ativo ? 'Ajustar o SIEG' : 'Ligar o SIEG';
+  if (!S?.ativo) return;
+  const antes = $('cf-mes').value, meses = [];
+  for (let m = mesAtual; m >= S.desde.slice(0, 7);) { meses.push(m); const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 2, 1)); m = d.toISOString().slice(0, 7); }
+  $('cf-mes').innerHTML = meses.map(m => `<option value="${m}">${mesBR(m)}</option>`).join('');
+  if (meses.includes(antes)) $('cf-mes').value = antes;
+  await siegLista();
+}
+async function siegLista() {
+  const { data, error } = await banco.rpc('sieg_conferencia', { p_mes: $('cf-mes').value + '-01' });
+  if (error) { $('cf-lista').innerHTML = '<p class="gu-vazio">Não deu para carregar. Atualize a página.</p>'; return; }
+  const emp = new Map();
+  for (const r of data) {
+    const e = emp.get(r.empresa_id) || emp.set(r.empresa_id, { nome: r.empresa, g: new Map(), baixando: false, erro: null, contado: true }).get(r.empresa_id);
+    if (r.baixando) e.baixando = true; if (r.erro) e.erro = r.erro; if (!r.contado_em) e.contado = false;
+    const n = GRUPO(r.lado, r.tipo), g = e.g.get(n) || e.g.set(n, { sieg: 0, drive: 0, canc: 0, falta: 0 }).get(n);
+    g.sieg += r.no_sieg; g.drive += r.no_drive; g.canc += r.canceladas; g.falta += Math.max(0, r.no_sieg - r.no_drive);
+  }
+  const todas = [...emp.values()], com = todas.filter(e => e.erro || [...e.g.values()].some(g => g.sieg || g.drive));
+  const espera = todas.filter(e => !e.contado && !com.includes(e)), sem = todas.filter(e => e.contado && !com.includes(e));
+  $('cf-sit').textContent = S.erro ? S.erro : S.ultima_rodada ? `Última busca: ${quando(S.ultima_rodada)}. A conferência roda todo dia às 7h.` : 'Ligado. A primeira busca começa em até um minuto.';
+  $('cf-lista').innerHTML = com.map(e => {
+    const gs = [...e.g].filter(([, g]) => g.sieg || g.drive), falta = gs.reduce((s, [, g]) => s + g.falta, 0);
+    const st = e.baixando ? ['env', 'Baixando'] : e.erro ? ['atraso', 'Vai tentar de novo'] : falta ? ['atraso', falta === 1 ? 'Falta 1 nota' : `Faltam ${falta} notas`] : !e.contado ? ['novo', 'Contando'] : ['ok', 'Confere'];
+    return `<div class="nb-emp"><div>${esc(e.nome)}${e.erro ? `<small>${esc(e.erro)}</small>` : ''}</div><div class="nb-tipos">${gs.map(([n, g]) => `<span>${n}: <b>${g.drive}</b> de ${g.sieg}${g.canc ? ` (${g.canc} ${g.canc === 1 ? 'cancelada' : 'canceladas'})` : ''}</span>`).join('')}<em class="nb-st nb-st--${st[0]}">${st[1]}</em></div></div>`;
+  }).join('') + (espera.length ? `<p class="nb-sem">Na fila para contar: ${espera.map(e => esc(e.nome)).join(', ')}.</p>` : '')
+    + (sem.length ? `<p class="nb-sem">Sem nota no SIEG neste mês: ${sem.map(e => esc(e.nome)).join(', ')}.</p>` : '');
+}
+$('cf-mes').onchange = siegLista;
+$('sieg').onclick = () => {
+  $('ds-t').textContent = S.ativo ? 'Ajustar o SIEG' : 'Ligar o SIEG'; $('ds-k').value = ''; $('ds-msg').textContent = '';
+  $('ds-m').max = mesAtual; $('ds-m').value = S.desde.slice(0, 7) > mesAtual ? mesAtual : S.desde.slice(0, 7);
+  $('ds-off').hidden = !S.ativo; $('ds-ok').textContent = S.ativo ? 'Conferir e trocar a chave' : 'Conferir e ligar';
+  $('d-sieg').showModal(); $('ds-k').focus();
+};
+$('d-sieg').addEventListener('close', () => { $('ds-k').value = ''; });
+$('ds-f').onsubmit = async ev => {
+  ev.preventDefault();
+  $('ds-ok').disabled = true; $('ds-msg').textContent = 'Conferindo a chave no SIEG…';
+  const { data, error } = await banco.functions.invoke('sieg', { body: { acao: 'ligar', chave: $('ds-k').value.trim(), desde: $('ds-m').value } });
+  $('ds-ok').disabled = false;
+  if (error || !data?.ok) {
+    const j = await error?.context?.json?.().catch(() => null);
+    $('ds-msg').textContent = j?.erro || data?.erro || 'Não deu para conferir. Tente de novo.'; return;
+  }
+  $('d-sieg').close(); avisa('SIEG ligado. A primeira busca começa em até um minuto.'); siegSituacao();
+};
+$('ds-off').onclick = async () => {
+  if (!confirm('Desligar o SIEG? As notas que já estão no Drive continuam lá. A chave é apagada do sistema.')) return;
+  const { error } = await banco.rpc('sieg_desligar');
+  if (error) { $('ds-msg').textContent = 'Não deu para desligar.'; return; }
+  $('d-sieg').close(); avisa('SIEG desligado.'); siegSituacao();
+};
+$('cf-claude').onclick = async () => {
+  const t = `As notas fiscais dos clientes da Coleve ficam no Google Drive, guardadas pelo sistema a partir do SIEG. Use essas pastas só para ler: não baixe de outro lugar, não mova, não renomeie e não apague.
+
+Caminho: Coleve / Clientes / nome da empresa / AAAA-MM / Notas fiscais
+O mês da pasta é o da emissão da nota.
+
+Pastas de cada mês:
+1. Notas de venda: NF-e emitida pelo cliente. Confira natureza e CFOP, porque devolução e remessa também ficam aqui.
+2. Notas de compra: NF-e recebida.
+3. Serviços prestados e Serviços tomados: NFS-e.
+4. Cupons fiscais: NFC-e e CF-e.
+5. CT-e emitidos e CT-e tomados: frete.
+6. Cancelamentos e eventos: arquivo que começa com CANCELAMENTO traz a chave da nota cancelada. Essa nota fica fora da soma, mesmo estando na pasta dela. Arquivo com CANCELADA no nome também fica fora.
+
+Faça a apuração paralela do mês por empresa: quantidade e valor total de cada pasta, sem as canceladas, e os impostos conforme o regime da empresa. Ela serve para conferir a apuração oficial do Domínio, não para substituir. Diga sempre quantos arquivos leu, para eu comparar com a tela Notas do sistema, e aponte qualquer arquivo que não conseguiu ler.`;
+  try { await navigator.clipboard.writeText(t); avisa('Instruções copiadas. Cole no Claude.'); } catch { avisa('O navegador não deixou copiar.'); }
+};
+
+await Promise.all([situacao(), carrega(), siegSituacao()]);
 document.body.classList.remove('carregando');
