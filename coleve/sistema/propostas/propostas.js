@@ -258,7 +258,7 @@ function listaAss(p, comBotoes) {
   const ass = p.contrato_assinaturas || [];
   if (!ass.length) return '';
   return `<ul class="pp-ass">${ass.map((a, i) => `<li><span><b>${esc(a.nome || a.email || 'Signatário')}</b>${a.papel ? ` <small>${PAPEL[a.papel]}</small>` : ''}</span>${situacaoAss(a)}
-    ${comBotoes && !a.assinado_em && a.link ? `<span class="pp-ass__b"><button type="button" class="sair" data-acao="ass-copiar" data-i="${i}">Copiar link</button>${a.papel !== 'coleve' ? `<button type="button" class="btn-a" data-acao="ass-whats" data-i="${i}">Mandar link pelo WhatsApp da Coleve</button>` : ''}</span>` : ''}</li>`).join('')}</ul>`;
+    ${comBotoes && !a.assinado_em && a.link ? `<span class="pp-ass__b"><button type="button" class="sair" data-acao="ass-copiar" data-i="${i}">Copiar link</button>${a.papel !== 'coleve' ? `<button type="button" class="btn-a" data-acao="ass-whats" data-i="${i}">Mandar link pelo WhatsApp da Coleve</button>` : ''}</span>` : ''}${comBotoes && !a.assinado_em && !a.link && a.public_id && p.status === 'aceita' ? `<span class="pp-ass__b"><button type="button" class="sair" data-acao="ass-link" data-i="${i}">Gerar link para assinar</button></span>` : ''}</li>`).join('')}</ul>`;
 }
 // dados que o contrato (modelo do Manu) precisa e o que falta para ele sair (proposta_contrato_dados, 0104)
 const numBR = t => { let s = String(t).replace(/[^\d.,]/g, ''); s = s.includes(',') || !/\.\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s; const n = parseFloat(s); return Number.isFinite(n) ? n : null; };   // 17,50 · 17.50 · 1.200 · 1.200,00
@@ -403,6 +403,15 @@ $('botoes').addEventListener('click', async e => {
     if (r?.erro) { bt.disabled = false; return $('g-salvo').textContent = 'Não deu: ' + r.erro; }
     await recarrega(); $('g-salvo').textContent = 'Contrato criado. Agora mande o link para o cliente.';
   }
+  if (a === 'ass-link') {   // contrato que saiu por e-mail: cria o link para mandar pelo WhatsApp
+    const s = (p.contrato_assinaturas || [])[+bt.dataset.i];
+    if (!s) return;
+    bt.disabled = true; $('g-salvo').textContent = 'Gerando o link…';
+    const r = await autentique({ acao: 'link', proposta_id: p.id, public_id: s.public_id });
+    bt.disabled = false;
+    if (r?.erro) return $('g-salvo').textContent = 'Não deu: ' + r.erro;
+    await recarrega(); return $('g-salvo').textContent = 'Link pronto. Ele é só desta pessoa.';
+  }
   if (a === 'ass-copiar' || a === 'ass-whats') {
     const s = (p.contrato_assinaturas || [])[+bt.dataset.i];
     if (!s?.link) return;
@@ -523,7 +532,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta
 let autPag = 1;
 // modelo do contrato (só admin): quem assina pela Coleve e os valores dos serviços extras (contrato_representante e contrato_config, 0104)
 const REP = [['nome', 'Nome'], ['qualificacao', 'Nacionalidade, estado civil e profissão'], ['crc', 'CRC'], ['rg', 'RG'], ['rg_orgao', 'Órgão do RG'], ['cpf', 'CPF'], ['endereco', 'Endereço']];
-const EXTRAS = [['balanco', 'Balanço extra (R$)'], ['balanco_dias', 'Entrega do balanço (dias)'], ['segunda_via', 'Segunda via de guia (R$)'], ['certidao', 'Certidão avulsa (R$)'], ['abertura', 'Abertura, da 2ª em diante (R$)'], ['alteracao', 'Alteração de empresa (R$)'], ['alteracao_vezes', 'Alteração em quantas vezes'], ['irpf_socio', 'IR por sócio (R$)'], ['irpf_outro', 'IR de quem não é sócio (R$)'], ['regularizacao_fracao', 'Regularização (parte da mensalidade)'], ['regularizacao_meses', 'Regularização em até (meses)']];
+const EXTRAS = [['balanco', 'Balanço extra (R$)'], ['balanco_dias', 'Entrega do balanço (dias)'], ['segunda_via', 'Segunda via de guia (R$)'], ['certidao', 'Certidão avulsa (R$)'], ['abertura', 'Abertura, da 2ª em diante (R$)'], ['alteracao', 'Alteração de empresa (R$)'], ['alteracao_vezes', 'Alteração em quantas vezes'], ['irpf_socio', 'IR por sócio (R$)'], ['irpf_outro', 'IR de quem não é sócio (R$)'], ['regularizacao_fracao', 'Regularização (parte da mensalidade)'], ['regularizacao_meses', 'Regularização em até (meses)'], ['funcionario', 'Funcionário ou pró-labore fora da proposta (R$ por mês)']];
 async function modeloForm() {
   const [{ data: r }, { data: c }] = await Promise.all([banco.from('contrato_representante').select('*').maybeSingle(), banco.from('contrato_config').select('extras,extras_aprovado').maybeSingle()]);
   if (!r || !c) return;
