@@ -110,7 +110,9 @@ async function siegSituacao() {
   if (!S?.ativo) return;
   const { data: dr } = await banco.rpc('sieg_drive_situacao');
   D = dr?.email ? dr : null;
-  $('cf-drive').hidden = !!D; $('cf-ligar').hidden = !chefe; $('cf-claude').hidden = !D; $('cf-lista').hidden = !D; $('cf-mes').parentElement.hidden = !D;
+  $('cf-drive').hidden = !!D?.clientes; $('cf-ligar').hidden = !chefe;
+  $('cf-ligar').textContent = D ? 'Ligar de novo' : 'Ligar o Drive da Coleve';
+  if (D && !D.clientes) $('cf-drive-t').innerHTML = D.total ? '<b>Não achei a pasta Coleve Clientes</b> no Drive de ' + esc(D.email) + '. Confira o nome da pasta ou se ela está compartilhada com esse e-mail, e ligue de novo.' : '<b>Falta um passo para guardar as notas na pasta Coleve Clientes.</b> Ligue de novo e, na tela do Google, marque a caixinha que deixa ver e organizar os arquivos do Drive.'; $('cf-claude').hidden = !D; $('cf-lista').hidden = !D; $('cf-mes').parentElement.hidden = !D;
   if (!D) { $('cf-sit').textContent = ''; return; }
   const antes = $('cf-mes').value, meses = [];
   for (let m = mesAtual; m >= S.desde.slice(0, 7);) { meses.push(m); const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 2, 1)); m = d.toISOString().slice(0, 7); }

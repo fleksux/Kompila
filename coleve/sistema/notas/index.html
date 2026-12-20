@@ -36,7 +36,7 @@
       <section class="nb-sieg" id="conf" hidden aria-labelledby="cf-t">
         <header><h2 id="cf-t">SIEG e Drive</h2><label>Mês <select id="cf-mes"></select></label><button class="ui-btn" type="button" id="cf-claude">Copiar instruções para o Claude</button></header>
         <div class="nb-drive" id="cf-drive" hidden>
-          <p><b>Falta ligar o Drive da Coleve.</b> As notas só são guardadas em conta com e-mail @coleve.com.br. O sistema cria uma pasta própria e não vê os seus outros arquivos.</p>
+          <p id="cf-drive-t"><b>Falta ligar o Drive da Coleve.</b> As notas são guardadas na pasta <b>Coleve Clientes</b>, dentro da pasta de cada cliente. Use um e-mail @coleve.com.br e marque a caixinha do Google Drive.</p>
           <button class="ui-btn ui-btn--pri" type="button" id="cf-ligar">Ligar o Drive da Coleve</button>
         </div>
         <p class="nb-guia" id="cf-sit" role="status"></p>
@@ -80,7 +80,7 @@
 </dialog>
 
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="notas.js?v=3"></script>
+<script type="module" src="notas.js?v=4"></script>
 <script type="module" src="../chat-canto.js?v=23"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
