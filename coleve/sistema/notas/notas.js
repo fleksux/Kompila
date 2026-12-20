@@ -101,13 +101,17 @@ $('dl-copia').onclick = async () => {
 const mesAtual = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
 const mesBR = m => m.slice(5, 7) + '/' + m.slice(0, 4);
 const GRUPO = (lado, t) => t === 2 ? (lado === 'emit' ? 'CT-e emitidos' : 'CT-e tomados') : t === 3 ? (lado === 'emit' ? 'serviços prestados' : 'serviços tomados') : t > 3 ? 'cupons fiscais' : lado === 'emit' ? 'vendas' : 'compras';
-let S = null;
+let S = null, D = null;
 async function siegSituacao() {
   const { data } = await banco.from('sieg_config').select('ativo,desde,ultima_rodada,erro,chave_em').maybeSingle();
   S = data;
   $('sieg').hidden = !chefe || !S; $('conf').hidden = !S?.ativo;
   $('sieg').textContent = S?.ativo ? 'Ajustar o SIEG' : 'Ligar o SIEG';
   if (!S?.ativo) return;
+  const { data: dr } = await banco.rpc('sieg_drive_situacao');
+  D = dr?.email ? dr : null;
+  $('cf-drive').hidden = !!D; $('cf-ligar').hidden = !chefe; $('cf-claude').hidden = !D; $('cf-lista').hidden = !D; $('cf-mes').parentElement.hidden = !D;
+  if (!D) { $('cf-sit').textContent = ''; return; }
   const antes = $('cf-mes').value, meses = [];
   for (let m = mesAtual; m >= S.desde.slice(0, 7);) { meses.push(m); const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 2, 1)); m = d.toISOString().slice(0, 7); }
   $('cf-mes').innerHTML = meses.map(m => `<option value="${m}">${mesBR(m)}</option>`).join('');
@@ -127,6 +131,7 @@ async function siegLista() {
   const todas = [...emp.values()], com = todas.filter(e => e.erro || [...e.g.values()].some(g => g.sieg || g.drive));
   const espera = todas.filter(e => !e.contado && !com.includes(e)), sem = todas.filter(e => e.contado && !com.includes(e));
   $('cf-sit').textContent = S.erro ? S.erro : S.ultima_rodada ? `Última busca: ${quando(S.ultima_rodada)}. A conferência roda todo dia às 7h.` : 'Ligado. A primeira busca começa em até um minuto.';
+  $('cf-sit').insertAdjacentHTML('beforeend', ` Guardando no Drive de ${esc(D.email)}. <a href="https://drive.google.com/drive/folders/${encodeURIComponent(D.pasta)}" target="_blank" rel="noopener noreferrer">Abrir a pasta</a>`);
   $('cf-lista').innerHTML = com.map(e => {
     const gs = [...e.g].filter(([, g]) => g.sieg || g.drive), falta = gs.reduce((s, [, g]) => s + g.falta, 0);
     const st = e.baixando ? ['env', 'Baixando'] : e.erro ? ['atraso', 'Vai tentar de novo'] : falta ? ['atraso', falta === 1 ? 'Falta 1 nota' : `Faltam ${falta} notas`] : !e.contado ? ['novo', 'Contando'] : ['ok', 'Confere'];
@@ -135,6 +140,12 @@ async function siegLista() {
     + (sem.length ? `<p class="nb-sem">Sem nota no SIEG neste mês: ${sem.map(e => esc(e.nome)).join(', ')}.</p>` : '');
 }
 $('cf-mes').onchange = siegLista;
+$('cf-ligar').onclick = async () => {
+  $('cf-ligar').disabled = true;
+  const { data, error } = await banco.functions.invoke('drive', { body: { acao: 'url_notas', volta: location.href.split('#')[0].split('?')[0] } });
+  if (error || !data?.url) { $('cf-ligar').disabled = false; avisa('Não deu para abrir o Google. Tente de novo.'); return; }
+  location.href = data.url;
+};
 $('sieg').onclick = () => {
   $('ds-t').textContent = S.ativo ? 'Ajustar o SIEG' : 'Ligar o SIEG'; $('ds-k').value = ''; $('ds-msg').textContent = '';
   $('ds-m').max = mesAtual; $('ds-m').value = S.desde.slice(0, 7) > mesAtual ? mesAtual : S.desde.slice(0, 7);
@@ -151,7 +162,7 @@ $('ds-f').onsubmit = async ev => {
     const j = await error?.context?.json?.().catch(() => null);
     $('ds-msg').textContent = j?.erro || data?.erro || 'Não deu para conferir. Tente de novo.'; return;
   }
-  $('d-sieg').close(); avisa('SIEG ligado. A primeira busca começa em até um minuto.'); siegSituacao();
+  $('d-sieg').close(); avisa('SIEG ligado.'); siegSituacao();
 };
 $('ds-off').onclick = async () => {
   if (!confirm('Desligar o SIEG? As notas que já estão no Drive continuam lá. A chave é apagada do sistema.')) return;
@@ -162,20 +173,30 @@ $('ds-off').onclick = async () => {
 $('cf-claude').onclick = async () => {
   const t = `As notas fiscais dos clientes da Coleve ficam no Google Drive, guardadas pelo sistema a partir do SIEG. Use essas pastas só para ler: não baixe de outro lugar, não mova, não renomeie e não apague.
 
-Caminho: Coleve / Clientes / nome da empresa / AAAA-MM / Notas fiscais
+Pasta no Drive da Coleve: https://drive.google.com/drive/folders/${D.pasta}
+Caminho: nome do cliente e CNPJ / FISCAL / AAAA-MM
 O mês da pasta é o da emissão da nota.
 
 Pastas de cada mês:
-1. Notas de venda: NF-e emitida pelo cliente. Confira natureza e CFOP, porque devolução e remessa também ficam aqui.
-2. Notas de compra: NF-e recebida.
-3. Serviços prestados e Serviços tomados: NFS-e.
-4. Cupons fiscais: NFC-e e CF-e.
-5. CT-e emitidos e CT-e tomados: frete.
-6. Cancelamentos e eventos: arquivo que começa com CANCELAMENTO traz a chave da nota cancelada. Essa nota fica fora da soma, mesmo estando na pasta dela. Arquivo com CANCELADA no nome também fica fora.
+1. SAÍDAS: NF-e emitida pelo cliente. Confira natureza e CFOP, porque devolução e remessa também ficam aqui.
+2. ENTRADAS: NF-e recebida.
+3. SERVIÇO PRESTADO e SERVIÇO TOMADO: NFS-e.
+4. CUPONS: NFC-e e CF-e.
+5. CT-E EMITIDO e CT-E TOMADO: frete.
+6. CANCELAMENTOS E EVENTOS: arquivo que começa com CANCELAMENTO traz a chave da nota cancelada. Essa nota fica fora da soma, mesmo estando na pasta dela. Arquivo com CANCELADA no nome também fica fora.
+
+O nome do arquivo tem data, tipo, número e chave de acesso. O XML é o original, sem alteração.
 
 Faça a apuração paralela do mês por empresa: quantidade e valor total de cada pasta, sem as canceladas, e os impostos conforme o regime da empresa. Ela serve para conferir a apuração oficial do Domínio, não para substituir. Diga sempre quantos arquivos leu, para eu comparar com a tela Notas do sistema, e aponte qualquer arquivo que não conseguiu ler.`;
   try { await navigator.clipboard.writeText(t); avisa('Instruções copiadas. Cole no Claude.'); } catch { avisa('O navegador não deixou copiar.'); }
 };
 
+const voltou = new URLSearchParams(location.search);
+if (voltou.get('drive')) {
+  avisa(voltou.get('drive') === 'ok' ? 'Drive da Coleve ligado. A busca começa em até um minuto.' : 'O Drive não foi ligado: ' + (voltou.get('motivo') || 'tente de novo') + '.');
+  history.replaceState(null, '', location.pathname);
+}
 await Promise.all([situacao(), carrega(), siegSituacao()]);
+// com o SIEG ligado quem baixa é o sistema, não o Claude (Emmanuel, 20/12/2026 15h55)
+if (S?.ativo) { $('ligar').hidden = true; $('guia').textContent = 'O sistema baixa as notas do SIEG e guarda no Drive. O que entrou a cada dia aparece aqui.'; }
 document.body.classList.remove('carregando');
