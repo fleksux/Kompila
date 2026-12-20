@@ -260,6 +260,14 @@ $('lista').addEventListener('submit', async e => {
 });
 
 await carregaAndamento();
+// 20/12: a caixa "Como a Coleve pode ajudar?" do painel chega com o tipo marcado (#pedir=2via_das) e o que o cliente escreveu
+{
+  const tipo = decodeURIComponent(location.hash.match(/^#pedir=([\w-]+)/)?.[1] || ''), texto = sessionStorage.getItem('coleve_pedido_texto');
+  sessionStorage.removeItem('coleve_pedido_texto');
+  const r = tipo && document.querySelector(`input[name=tipo][value="${CSS.escape(tipo)}"]`);
+  if (r) { r.checked = true; ajusta(); setTimeout(() => r.closest('.pd-tipo')?.scrollIntoView({ block: 'center' }), 50); }
+  if (texto && !$('desc').value) $('desc').value = texto;
+}
 abre(location.hash === '#andamento' ? 'andamento' : 'pedir');
 document.body.classList.remove('carregando');
 

@@ -120,3 +120,25 @@ body.ui .pn-vista .ui-btn.is-on{background:var(--ui-sup);color:var(--ui-txt);fon
 .pn-ck__i b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .pn-ck__i .pn-st{background:#fff}
 .pn-ck__i i{font-style:normal;font-size:22px;line-height:1}
+
+/* 20/12 (Manu): "Como a Coleve pode ajudar?": caixa de conversa no topo da Área do cliente */
+.aj{background:var(--ui-sup);border-radius:var(--ui-r2);outline:1px solid var(--ui-linha);outline-offset:-1px;padding:22px;margin-bottom:16px}
+.aj h2{font:600 20px/1.2 var(--ui-titulo)!important;margin:0 0 12px}
+.aj-conversa{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto}
+.aj-conversa:not(:empty){margin-bottom:14px}
+.aj-eu{align-self:flex-end;max-width:80%;margin:0;padding:9px 13px;border-radius:14px 14px 4px 14px;background:#1A71FF;color:#fff;font-size:14px}
+.aj-coleve{align-self:flex-start;max-width:92%;padding:11px 13px;border-radius:14px 14px 14px 4px;background:var(--ui-hover)}
+.aj-coleve p{margin:0 0 8px;font-size:14px}
+.aj-ops{display:flex;flex-wrap:wrap;gap:6px}
+.aj-op{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#fff;outline:1px solid var(--ui-linha);color:var(--ui-txt);font-size:13px;font-weight:600;text-decoration:none}
+.aj-op:hover{outline-color:#1A71FF;color:#1A71FF}
+.aj-caixa{display:flex;gap:8px}
+.aj-caixa .ui-in{flex:1;min-width:0;height:44px;font-size:15px}
+.aj-caixa .ui-btn{height:44px}
+.aj-atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aj-chip{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--ui-hover);color:var(--ui-txt-2);font:600 12.5px var(--ui-fonte);cursor:pointer}
+.aj-chip:hover{background:#E4ECFF;color:#1A71FF}
+.pn-mais > summary{cursor:pointer;margin:14px 0 12px;font-weight:600;font-size:14px;color:var(--ui-txt-2);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.pn-mais > summary::before{content:"›";display:inline-block;transition:transform .15s}
+.pn-mais[open] > summary::before{transform:rotate(90deg)}
+@media (max-width:600px){.aj{padding:16px}.aj-caixa .ui-btn{padding:0 14px}}

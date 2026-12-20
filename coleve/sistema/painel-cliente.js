@@ -4,6 +4,7 @@ import { banco } from './conexao.js?v=2';
 import { colunas, legenda, barraPartes } from './graficos.js?v=4';
 import { marcarMenu, nomeEmpresa, empresaAtiva, guardaEmpresa } from './moldura.js?v=20';
 import { baixar, reais, TIPOS } from './documentos.js?v=4';
+import { montarAjuda } from './ajuda-cliente.js?v=1';
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -112,6 +113,7 @@ export async function painelCliente(main, empresaId = null) {
       </div>
     </div>
     <section class="pn-kpis" aria-label="Resumo">${kGuias}${kEnvio}${kAnd}${kReg}</section>
+    <details class="pn-mais"><summary>Ver o painel completo</summary>
     <section class="pn-grade">
       <article class="pn-c pn-c--8">
         <header><h2>Impostos por mês</h2><p>guias enviadas pela Coleve, pela competência</p><a href="${BASE}documentos/cliente.html#recebidos">Ver guias</a></header>
@@ -141,7 +143,12 @@ export async function painelCliente(main, empresaId = null) {
       <article class="pn-c">
         <header><h2>Abertura e alterações</h2><a href="${BASE}paralegal/cliente.html">Acompanhar</a></header>${prHtml}
       </article>
-    </section>`;
+    </section></details>`;
+  // 20/12 (Manu): a caixa de conversa vem primeiro; o painel completo fica a um clique
+  montarAjuda(main.querySelector('.pn-cab'), BASE);
+  const mais = main.querySelector('.pn-mais');
+  if (sessionStorage.getItem('coleve_painel_aberto')) mais.open = true;
+  mais.addEventListener('toggle', () => mais.open ? sessionStorage.setItem('coleve_painel_aberto', '1') : sessionStorage.removeItem('coleve_painel_aberto'));
 
   // 18/12 (Manu): checklist digital de imposto de renda e abertura de empresa, no topo quando tiver algo para mandar
   banco.rpc('checklist_do_cliente').then(({ data: ck }) => {
