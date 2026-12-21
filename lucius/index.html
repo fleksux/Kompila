@@ -396,10 +396,11 @@ const pagTxt = () => `${pag} na ${tipo === 'entrega' ? 'entrega' : 'retirada'}`
 // taxa por bairro (cardapio.loja.taxas_bairro). 19/10: tabela SIMULADA até o Jorge passar a real; Centro e Jardins R$ 5,50 vieram do atendimento.
 // Bairro fora da lista: a loja confirma a taxa no WhatsApp (null).
 // 07/11 (Alex): taxa única pra qualquer entrega (cardapio.loja.taxa_fixa = 5,50); com ela, o bairro é digitado e não muda o valor.
-const TAXA_FIXA = typeof D.loja.taxa_fixa === 'number' ? D.loja.taxa_fixa : null
-const TAXAS = D.loja.taxas_bairro || {}, TAXA_MIN = TAXA_FIXA != null ? TAXA_FIXA : Math.min(...Object.values(TAXAS))
+// 21/12 (Alex: "mudou de um muda o outro, precisa vir do banco"): a taxa também vem do cardápio ao vivo (antes ficava presa à embutida)
+let TAXA_FIXA, TAXAS, TAXA_MIN, DE
+function lerTaxa() { TAXA_FIXA = typeof D.loja.taxa_fixa === 'number' ? D.loja.taxa_fixa : null; TAXAS = D.loja.taxas_bairro || {}; TAXA_MIN = TAXA_FIXA != null ? TAXA_FIXA : Math.min(...Object.values(TAXAS)); DE = TAXA_FIXA != null ? '' : 'a partir de ' }
+lerTaxa()
 const taxa = () => { if (tipo !== 'entrega') return 0; if (TAXA_FIXA != null) return TAXA_FIXA; const b = $('#bairro') && $('#bairro').value; return b in TAXAS ? TAXAS[b] : null }
-const DE = TAXA_FIXA != null ? '' : 'a partir de '
 // ===== MODO GARÇOM (?garcom no endereço): entra com a senha, escolhe a mesa, o pedido vai pro CRM e sai a comanda MESA X. Sem WhatsApp.
 const GARCOM = new URLSearchParams(location.search).has('garcom')
 let gc = null; try { gc = JSON.parse(localStorage.getItem('lucius_garcom') || 'null') } catch (e) {}
@@ -545,7 +546,7 @@ pintar(); pintarSacola(); posLado()
 // CARDÁPIO AO VIVO (0393, 08/11): preço, item novo, foto e esgotado vêm do banco; sem internet, fica o cardápio embutido
 fetch(PEDIDO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chave: 'kmp_lucius_lanches', acao: 'cardapio' }) })
   .then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.cardapio || !Array.isArray(j.cardapio.categorias)) return
-    D = { ...D, ...j.cardapio, loja: { ...D.loja, ...j.cardapio.loja } }; montar()
+    D = { ...D, ...j.cardapio, loja: { ...D.loja, ...j.cardapio.loja } }; lerTaxa(); montar()
     const n = sacola.length; sacola = sacola.filter(x => porId[x.id]); if (sacola.length !== n) guardar()
     pintar(); pintarSacola() }).catch(() => {})
 if (GARCOM) { telaGarcom(); const rp = $('#repetir'); if (rp) rp.remove() }
