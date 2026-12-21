@@ -31,7 +31,9 @@ Segue o novo cliente da Coleve para o cadastro na Omie e a cobrança.
 • Valor do honorário: ${honorario(d)}
 • Primeiro vencimento: ${dataBR(d.primeiro_vencimento) || P}
 • Início de vigência: ${d.vigencia || P}
+• Parceiro: ${P}
 • Peculiaridades: ${P}
+• Observação: ${P}
 
 *O que fazer*
 • Cadastrar o cliente na Omie.

@@ -3,7 +3,7 @@ import { banco, quemSou } from '../conexao.js?v=2';
 import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=4';
 import { consultaCnpj } from '../cnpj.js?v=1';
 import { desenhaCadastro } from '../cadastro-pendente.js?v=1';
-import { iniciaEntrada, abrirEntrada } from './entrada.js?v=1';
+import { iniciaEntrada, abrirEntrada } from './entrada.js?v=2';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
