@@ -221,7 +221,7 @@ function linhaPasso(t, sub = false) {
     <span class="ob-passo__t"><span>${esc(t.titulo)}</span><small>${esc((pessoas.get(t.responsavel_id) || 'Sem responsável').split(' ')[0])}${t.status === 'cancelado' ? ' · cancelado' : ''}</small></span>
     ${p.externo ? '<span class="sx sx--ext">com o cliente</span>' : '<span></span>'}
     <span class="ob-prazo${atraso ? ' ob-prazo--atraso' : ''}">${t.prazo ? dataBR(t.prazo).slice(0, 5) : ''}</span>
-    ${sub || t.passo === 'certificado' ? `<span class="ui-btn ui-btn--fan ob-anexa">Anexar<input type="file" multiple data-anexa="${t.id}" aria-label="Anexar em ${esc(t.titulo)}"></span>` : '<span></span>'}
+    ${sub || ['certificado', 'orientacao'].includes(t.passo) ? `<span class="ui-btn ui-btn--fan ob-anexa">Anexar<input type="file" multiple data-anexa="${t.id}" aria-label="Anexar em ${esc(t.titulo)}"></span>` : '<span></span>'}
     ${ds.length ? `<span class="ob-passo__docs">${ds.map(d => `<button type="button" data-baixa="${d.id}">${esc(d.nome)}</button>`).join('')}</span>` : ''}
   </li>`;
 }
