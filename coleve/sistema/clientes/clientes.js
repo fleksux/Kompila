@@ -3,6 +3,7 @@ import { banco, quemSou } from '../conexao.js?v=2';
 import { TIPOS, reais, mesNome, checklistWhats, checklistEmail } from '../documentos.js?v=4';
 import { consultaCnpj } from '../cnpj.js?v=1';
 import { desenhaCadastro } from '../cadastro-pendente.js?v=1';
+import { iniciaEntrada, abrirEntrada } from './entrada.js?v=1';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
@@ -166,6 +167,8 @@ document.querySelectorAll('[data-fecha]').forEach(x => x.addEventListener('click
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gaveta').hidden) fecha(); });
 function fecha() { $('gaveta').hidden = true; aberta = null; history.replaceState(null, '', location.pathname); carrega(); }
 
+iniciaEntrada();
+$('e-entrada').onclick = () => aberta && abrirEntrada(aberta.id);
 async function abre(id) {
   const e = empresas.find(x => x.id === id); if (!e) return;
   aberta = e;

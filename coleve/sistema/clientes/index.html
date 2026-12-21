@@ -64,6 +64,7 @@
     <p class="d-empresa" id="e-regime"></p>
     <h2 id="e-titulo"></h2>
     <a class="fmais" id="e-tarefas" href="#">Ver tarefas desta empresa</a>
+    <button type="button" class="btn-a" id="e-entrada">Avisar a equipe da entrada</button>
 
     <h3>Onboarding <small class="h3-dica" id="e-onb-n">o que a equipe faz quando o cliente entra</small></h3>
     <div class="onb" id="e-onb"></div>
@@ -186,7 +187,28 @@
   <div class="dlg-email__corpo" id="email-corpo"></div>
 </dialog>
 
-<script type="module" src="clientes.js?v=13"></script>
+<dialog class="dlg-t" id="dlg-entrada" aria-labelledby="en-t">
+  <h2 id="en-t">Avisar a equipe da entrada</h2>
+  <p class="h3-dica">Mensagem interna pelo WhatsApp da Coleve. Revise o texto, troque o que estiver como (preencher) e escolha quem recebe.</p>
+  <label class="cp-t">Modelo<select id="en-modelo"></select></label>
+  <label class="cp-t">Mensagem<textarea id="en-texto" rows="14"></textarea></label>
+  <p class="h3-dica" id="en-falta" role="status"></p>
+  <h3>Quem recebe <button type="button" class="sair" id="en-mais">+ Pessoa</button></h3>
+  <div id="en-nova" class="cp-2" hidden>
+    <label class="cp-t">Nome<input id="en-n-nome" placeholder="Renato"></label>
+    <label class="cp-t">WhatsApp<input id="en-n-whats" inputmode="tel" placeholder="(11) 90000-0000"></label>
+    <label class="cp-t">Área<select id="en-n-area"></select></label>
+    <button type="button" class="btn-a" id="en-n-salva">Salvar pessoa</button>
+  </div>
+  <div id="en-destinos" class="en-lista"></div>
+  <h3 id="en-docs-t" hidden>Anexos <small class="h3-dica">documentos desta empresa no sistema</small></h3>
+  <div id="en-docs" class="en-lista"></div>
+  <p class="h3-dica" id="en-erro" role="alert"></p>
+  <div class="botoes-t"><button type="button" class="btn-a" id="en-envia">Enviar</button><button type="button" class="sair" id="en-fecha">Cancelar</button></div>
+</dialog>
+<style>.en-lista{display:grid;gap:6px;margin:6px 0 12px}.en-lista small{color:var(--ui-texto-2,#667)}#dlg-entrada textarea{width:100%;box-sizing:border-box;font:inherit;line-height:1.45}#dlg-entrada{box-sizing:border-box;min-width:0!important;max-width:min(640px,calc(100vw - 24px))!important;width:640px}#dlg-entrada select,#dlg-entrada input{max-width:100%;box-sizing:border-box}#e-entrada{margin:8px 0 4px}</style>
+
+<script type="module" src="clientes.js?v=14"></script>
 <script type="module" src="../chat-canto.js?v=23"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
