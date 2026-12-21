@@ -2,6 +2,7 @@
 // Uma mensagem por modelo, já preenchida com o cadastro e a proposta aceita; o Manu completa, escolhe quem recebe,
 // marca os anexos (o RG do sócio para o pró-labore) e dispara pelo WhatsApp da Coleve. Mensagem interna: nunca vai ao cliente.
 import { banco } from '../conexao.js?v=2';
+import { comunicadoPng } from './comunicado.js?v=1';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -68,6 +69,19 @@ Novo cliente na Coleve: *${d.nome_fantasia || nome(d)}* (${d.regime || P}), CNPJ
 O onboarding já está no sistema, com as tarefas de cada área.` }
 };
 
+// a imagem vai para o Storage (bucket onboarding, só a equipe) e vira documento da empresa, que o envio anexa
+async function guardaComunicado(modelo, texto) {
+  const blob = await comunicadoPng(modelo, texto);
+  const caminho = `comunicados/${empresaId}/${Date.now()}-${modelo}.png`;
+  const up = await banco.storage.from('onboarding').upload(caminho, blob, { contentType: 'image/png' });
+  if (up.error) throw new Error(up.error.message);
+  const { data: { session } } = await banco.auth.getSession();
+  const { data, error } = await banco.from('documento').insert({ empresa_id: empresaId, nome: `Comunicado ${MODELOS[modelo].titulo.split(':')[0]}.png`, tipo: 'outro',
+    arquivo: 'storage:onboarding/' + caminho, mime: 'image/png', tamanho: blob.size, enviado_por: session.user.id, visivel_cliente: false }).select('id').single();
+  if (error) throw new Error(error.message);
+  return data.id;
+}
+
 let empresaId = null, dados = null, destinos = [], docs = [];
 
 function desenhaDestinos() {
@@ -114,6 +128,11 @@ export function iniciaEntrada() {
   $('en-modelo').onchange = trocaModelo;
   $('en-texto').oninput = falta;
   $('en-fecha').onclick = () => $('dlg-entrada').close();
+  $('en-ver').onclick = async () => {
+    const w = window.open('', '_blank');
+    try { const b = await comunicadoPng($('en-modelo').value, $('en-texto').value); if (w) w.location = URL.createObjectURL(b); }
+    catch (e) { w?.close(); $('en-erro').textContent = 'Não deu para gerar a imagem: ' + e.message; }
+  };
   $('en-mais').onclick = () => { $('en-nova').hidden = !$('en-nova').hidden; $('en-n-nome').focus(); };
   $('en-n-salva').onclick = async () => {
     const nome = $('en-n-nome').value.trim(), whatsapp = $('en-n-whats').value.trim(), area = $('en-n-area').value;
@@ -130,11 +149,19 @@ export function iniciaEntrada() {
     const texto = $('en-texto').value.trim();
     if (!quem.length) { $('en-erro').textContent = 'Escolha quem recebe.'; return; }
     if (texto.includes(P) && !confirm('Ainda tem campo para preencher. Enviar assim mesmo?')) return;
-    $('en-envia').disabled = true; $('en-erro').textContent = '';
-    const { data, error } = await banco.rpc('entrada_cliente_enviar', { p_empresa: empresaId, p_texto: texto, p_destinos: quem, p_anexos: anexos });
+    $('en-envia').disabled = true; $('en-erro').textContent = 'Gerando o comunicado...';
+    // 21/12 (Manu aprovou 20h05): o comunicado visual vai anexado; sem ele, só com o "ok" do Manu
+    const modelo = $('en-modelo').value;
+    try { anexos.unshift(await guardaComunicado(modelo, texto)); }
+    catch (e) {
+      if (!confirm('Não deu para gerar a imagem do comunicado (' + e.message + '). Enviar só o texto?')) { $('en-envia').disabled = false; $('en-erro').textContent = ''; return; }
+    }
+    const { data, error } = await banco.rpc('entrada_cliente_enviar', { p_empresa: empresaId, p_texto: texto, p_destinos: quem, p_anexos: anexos.slice(0, 5),
+      p_assunto: `Coleve: ${MODELOS[modelo].titulo} · ${dados?.nome_fantasia || dados?.razao_social || ''}` });
     $('en-envia').disabled = false;
     if (error) { $('en-erro').textContent = 'Não deu para enviar: ' + error.message; return; }
     $('dlg-entrada').close();
-    $('aviso').textContent = `Aviso enviado para ${data} ${data === 1 ? 'pessoa' : 'pessoas'} pelo WhatsApp da Coleve.`;
+    $('aviso').textContent = `Comunicado enviado pelo WhatsApp para ${data.whatsapp} ${data.whatsapp === 1 ? 'pessoa' : 'pessoas'}`
+      + (data.email ? ` e por e-mail para ${data.email}.` : data.email_desligado ? '. O e-mail do sistema está desligado: não saiu por e-mail.' : '.');
   };
 }
