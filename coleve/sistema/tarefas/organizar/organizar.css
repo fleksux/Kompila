@@ -25,4 +25,7 @@
 .or-lin select { min-height: 36px; border: 1px solid var(--ui-linha); border-radius: var(--ui-r); background: #fff; font: inherit; font-size: 13px; padding: 0 8px; flex: none; }
 .or-atraso { color: #a11d1d; font-weight: 600; }
 .or-vazio { color: var(--ui-txt-2); margin: 0; padding: 10px 0; border-top: 1px solid var(--ui-linha); }
-@media (max-width: 640px) { .or-bts { grid-template-columns: 1fr 1fr; } .or-lin { flex-wrap: wrap; } .or-lin > div { flex-basis: calc(100% - 64px); } .or-lin select { margin-left: 36px; } }
+.or-venc { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ui-txt-2); }
+.or-venc input, .or-venc-lin { min-height: 36px; border: 1px solid var(--ui-linha); border-radius: var(--ui-r); background: #fff; font: inherit; font-size: 13px; padding: 0 8px; color: var(--ui-txt); flex: none; }
+.or-venc input { min-height: 40px; }
+@media (max-width: 640px) { .or-bts { grid-template-columns: 1fr 1fr; } .or-lin { flex-wrap: wrap; } .or-lin > div { flex-basis: calc(100% - 64px); } .or-lin select, .or-venc-lin { margin-left: 36px; } }

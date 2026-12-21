@@ -72,22 +72,32 @@ function desenhaCarta() {
       <button type="button" class="ui-btn ui-btn--fan" data-a="cancelar">Não precisa mais</button>
       ${g ? '<button type="button" class="ui-btn ui-btn--fan" data-separa>Ver uma por uma</button>' : ''}
       <button type="button" class="ui-btn ui-btn--fan" data-pula>Pular</button>
+      <label class="or-venc">Vencimento <input type="date" data-prazo value="${g ? '' : t.prazo || ''}"></label>
     </div>`;
   $('carta').dataset.ids = juntas.map(x => x.id).join(',');
 }
 const linha = (t, q) => `<div class="or-lin" data-id="${t.id}"><input type="checkbox" class="or-ck" aria-label="Já fiz: ${esc(t.titulo)}"><div>${esc(t.titulo)}<small>${meta(t)}</small></div>
+  <input type="date" class="or-venc-lin" data-prazo value="${t.prazo || ''}" aria-label="Vencimento: ${esc(t.titulo)}">
   <select aria-label="Quando fazer">${[['hoje', 'Hoje'], ['semana', 'Esta semana'], ['depois', 'Depois']].map(([v, n]) => `<option value="${v}"${v === q ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
 function desenha() {
   const por = { nova: [], hoje: [], semana: [], depois: [] }; ts.forEach(t => por[onde(t)].push(t));
   const sec = (nome, l, q, vazio) => `<section class="or-sec"><h2>${nome} <span>${l.length}</span></h2>${l.map(t => linha(t, q)).join('') || `<p class="or-vazio">${vazio}</p>`}</section>`;
   const fecha = (nome, corpo, n) => n ? `<details class="or-sec"><summary>${nome} <span>${n}</span></summary>${corpo}</details>` : '';
-  $('listas').innerHTML = (!organizando && por.nova.length ? `<div class="or-chama"><p><b>${por.nova.length === 1 ? '1 tarefa para organizar.' : por.nova.length + ' tarefas para organizar.'}</b> Uma por vez, você só escolhe quando vai fazer. O prazo da tarefa não muda.</p><button type="button" class="ui-btn ui-btn--pri" id="comeca">Organizar agora</button></div>` : '')
+  $('listas').innerHTML = (!organizando && por.nova.length ? `<div class="or-chama"><p><b>${por.nova.length === 1 ? '1 tarefa para organizar.' : por.nova.length + ' tarefas para organizar.'}</b> Uma por vez, você escolhe quando vai fazer e, se precisar, muda o vencimento.</p><button type="button" class="ui-btn ui-btn--pri" id="comeca">Organizar agora</button></div>` : '')
     + (organizando ? '' : sec('Hoje', por.hoje, 'hoje', 'Nada para hoje.') + sec('Esta semana', por.semana, 'semana', 'Nada para esta semana.')
       + fecha('Depois', por.depois.map(t => linha(t, 'depois')).join(''), por.depois.length)
       + fecha('Feitas nos últimos 7 dias', feitas.map(t => `<div class="or-lin" data-id="${t.id}"><div>${esc(t.titulo)}<small>${esc(t.empresa_nome || 'Coleve')} · ${new Date(t.concluido_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })}</small></div></div>`).join(''), feitas.length));
   desenhaCarta();
 }
 
+// Manu 21/12 9h54: "coloca um campo pra me colocar a data, se eu quiser refazer a data". Muda o prazo da tarefa de verdade.
+async function mudaPrazo(ids, prazo) {
+  if (!prazo) return;
+  const { data, error } = await banco.from('tarefa').update({ prazo }).in('id', ids).eq('responsavel_id', P.id).select('id');
+  if (error || !data?.length) { avisa('Não deu para mudar o vencimento. Tente de novo.'); return carrega(); }
+  avisa((data.length > 1 ? data.length + ' tarefas: vencimento ' : 'Vencimento ') + 'mudado para ' + br(prazo) + '.');
+  await carrega();
+}
 let ocupado = false;
 async function faz(ids, acao, para = null) {
   if (ocupado) return; ocupado = true;
@@ -112,11 +122,14 @@ $('carta').addEventListener('click', e => {
   if ('pula' in b.dataset) { ids.forEach(i => pulei.add(i)); return desenhaCarta(); }
   if ('para' in b.dataset) { organizando = false; pulei.clear(); desenha(); }
 });
-$('carta').addEventListener('change', e => { if (e.target.matches('[data-passa]') && e.target.value) faz($('carta').dataset.ids.split(','), 'passar', e.target.value); });
+$('carta').addEventListener('change', e => {
+  if (e.target.matches('[data-passa]') && e.target.value) faz($('carta').dataset.ids.split(','), 'passar', e.target.value);
+  if (e.target.matches('[data-prazo]')) mudaPrazo($('carta').dataset.ids.split(','), e.target.value);
+});
 $('listas').addEventListener('click', e => { if (e.target.id === 'comeca') { organizando = true; desenha(); scrollTo({ top: 0 }); $('carta').querySelector('h2')?.focus({ preventScroll: true }); } });
 $('listas').addEventListener('change', e => {
   const id = e.target.closest('[data-id]')?.dataset.id; if (!id) return;
-  if (e.target.matches('.or-ck')) faz([id], 'feito'); else if (e.target.matches('select')) faz([id], e.target.value);
+  if (e.target.matches('.or-ck')) faz([id], 'feito'); else if (e.target.matches('[data-prazo]')) mudaPrazo([id], e.target.value); else if (e.target.matches('select')) faz([id], e.target.value);
 });
 await carrega();
 document.body.classList.remove('carregando');
