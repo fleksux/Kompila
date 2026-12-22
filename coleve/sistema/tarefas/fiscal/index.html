@@ -96,9 +96,22 @@
   </section>
   <p class="nota" style="margin-top:14px">Guia do Domínio: solte o PDF em <a href="../../guias/">Guias para aprovar</a>. Ela se liga à tarefa do mês e, aprovada e enviada, dá baixa aqui sozinha. Sem ela, pode fazer à mão antes do prazo: abra a tarefa, anexe a guia ou o recibo e ela vai sozinha para <b>Conferência</b>. Quem aprova clica em <b>Aprovar e enviar</b>: o documento aparece na Área do cliente e o cliente é avisado. Prazo em fim de semana ou feriado já vem no dia útil certo de cada obrigação (prorroga ou antecipa, conforme a regra).</p>
 </main>
+<!-- 0126 (Manu 22/12): 2ª via da guia recalculada, com protocolo -->
+<dialog id="dlg-sv" style="border:0;border-radius:16px;padding:22px;max-width:420px;width:calc(100vw - 24px)">
+  <form id="sv-form" method="dialog" style="display:grid;gap:12px">
+    <h3 style="margin:0">Enviar 2ª via</h3>
+    <p id="sv-quem" style="margin:0;color:var(--ui-txt-2);font-size:14px"></p>
+    <label style="display:grid;gap:4px;font-size:14px">Guia recalculada (PDF)<input id="sv-arq" type="file" accept="application/pdf,image/*" required></label>
+    <label style="display:grid;gap:4px;font-size:14px">Novo vencimento<input id="sv-venc" type="date" required></label>
+    <label style="display:grid;gap:4px;font-size:14px">Valor (R$)<input id="sv-valor" type="number" step="0.01" min="0" placeholder="opcional"></label>
+    <p id="sv-erro" style="margin:0;color:#B42318;font-size:14px"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ui-btn" id="sv-fecha">Cancelar</button><button type="submit" class="ui-btn ui-btn--pri" id="sv-envia">Enviar 2ª via</button></div>
+  </form>
+</dialog>
 
 <script type="module">
 import { banco, quemSou } from '../../conexao.js?v=2';
+import { anexar } from '../../documentos.js?v=4';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../../entrar/'); throw 0; }
@@ -247,7 +260,7 @@ function desenhaGrupos(TOP) {
             if (!x) return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>·</td><td><span class="rf-cel" data-s="a_fazer">a gerar</span></td><td></td></tr>`;
             return `<tr><td>${t.comp.slice(5, 7)}/${t.comp.slice(0, 4)}</td><td>${cli}</td><td>${esc(x.responsavel_nome || '·')}</td>
               <td><span class="rf-cel" data-s="${x.status}"${atrasada(x) ? ' data-atr' : ''}>${ST[x.status]} · ${dm(x.prazo)}</span></td>
-              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${x.status === 'enviado' ? `<button type="button" class="ui-btn" data-reenv="${x.id}" title="Manda de novo pelo WhatsApp e e-mail, com comprovante novo">Reenviar</button>` : ''}${PAG.has(x.id) ? (PAG.get(x.id).pago_em ? `<button type="button" class="ui-btn" data-despaga="${PAG.get(x.id).id}" title="Desfazer: volta a avisar na véspera e no dia">Cliente pagou ✓</button>` : `<button type="button" class="ui-btn" data-paga="${PAG.get(x.id).id}" title="Para os avisos de vencimento desta guia">Cliente pagou</button>`) : ''}${guias.has(x.id) ? confere(x) : x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
+              <td><span class="rf-ok"><a class="ui-btn" href="../#${x.id}">${['a_fazer', 'fazendo'].includes(x.status) ? 'Anexar guia' : 'Abrir'}</a>${x.status === 'enviado' ? `<button type="button" class="ui-btn" data-reenv="${x.id}" title="Manda de novo pelo WhatsApp e e-mail, com comprovante novo">Reenviar</button>` : ''}${x.status === 'enviado' && PAG.has(x.id) ? `<button type="button" class="ui-btn" data-sv="${x.id}" title="Guia recalculada com outra data: anexa e manda como 2ª via, com protocolo">Enviar 2ª via</button>` : ''}${PAG.has(x.id) ? (PAG.get(x.id).pago_em ? `<button type="button" class="ui-btn" data-despaga="${PAG.get(x.id).id}" title="Desfazer: volta a avisar na véspera e no dia">Cliente pagou ✓</button>` : `<button type="button" class="ui-btn" data-paga="${PAG.get(x.id).id}" title="Para os avisos de vencimento desta guia">Cliente pagou</button>`) : ''}${guias.has(x.id) ? confere(x) : x.status === 'conferencia' && APROVA ? `<button type="button" class="ui-btn ui-btn--pri" data-env="${x.id}">Aprovar e enviar</button>` : ''}</span></td></tr>`;
           }).join('')}</tbody></table>
           <p class="rf-fonte" style="padding:8px 14px 0">Base do prazo: ${esc(t.o.fonte_prazo || 'a conferir')}</p></details>`;
       }).join('')}</section>`;
@@ -258,7 +271,36 @@ $('linha').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) retu
 $('mes').onchange = () => { sel = null; carrega(); };
 $('regime').onclick = e => { const b = e.target.closest('button'); if (!b) return; regime = b.dataset.r;
   $('regime').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); desenha(); };
+// 2ª via: anexa a guia recalculada na tarefa e manda só ela, com o texto de 2ª via e protocolo novo
+let svTarefa = null;
+$('sv-fecha').onclick = () => $('dlg-sv').close();
+$('sv-form').onsubmit = async ev => {
+  ev.preventDefault();
+  const t = svTarefa, arq = $('sv-arq').files[0]; if (!t || !arq) return;
+  const b = $('sv-envia'); b.disabled = true; $('sv-erro').textContent = '';
+  try {
+    const nome = /2[ªa] via/i.test(arq.name) ? arq.name : '2ª via - ' + arq.name;
+    await anexar(t, new File([arq], nome, { type: arq.type }), { tipo: 'guia', vencimento: $('sv-venc').value, valor: $('sv-valor').value },
+      p => { b.textContent = `Anexando ${Math.round(p * 100)}%`; });
+    b.textContent = 'Enviando…';
+    const { data, error } = await banco.rpc('enviar_segunda_via', { p_tarefa: t.id });
+    if (error) throw error;
+    $('dlg-sv').close();
+    alert(data ? `2ª via enviada (${data} envio${data > 1 ? 's' : ''}), com protocolo. Também está na Área do cliente.`
+               : '2ª via publicada na Área do cliente, com protocolo. O cliente não tem WhatsApp nem e-mail autorizado no cadastro, então não saiu por mensagem.');
+    carrega();
+  } catch (err) { $('sv-erro').textContent = 'Não deu para enviar: ' + (err.message || err); }
+  b.disabled = false; b.textContent = 'Enviar 2ª via';
+};
 document.addEventListener('click', async e => {
+  const sv = e.target.closest('[data-sv]');
+  if (sv) {
+    svTarefa = T.find(x => x.id === sv.dataset.sv); if (!svTarefa) return;
+    const em = E.find(x => x.id === svTarefa.empresa_id);
+    $('sv-form').reset(); $('sv-erro').textContent = '';
+    $('sv-quem').textContent = `${svTarefa.titulo}${em ? ' · ' + nomeE(em) : ''}`;
+    return $('dlg-sv').showModal();
+  }
   const r = e.target.closest('[data-reenv]');
   if (r) {
     r.disabled = true; r.textContent = 'Reenviando…';
