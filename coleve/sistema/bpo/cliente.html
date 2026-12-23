@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financeiro · Coleve</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/apple_180.png">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sistema.css?v=30">
+<link rel="stylesheet" href="../ui.css?v=6">
+<link rel="stylesheet" href="../moldura.css?v=5">
+<link rel="stylesheet" href="../painel.css?v=5">
+<link rel="stylesheet" href="bpo.css?v=1">
+</head>
+<body class="ui carregando">
+<header class="barra">
+  <a href="../" class="barra__marca"><img src="../../img/logo_ev.png" alt="Coleve eletromobilidade" width="900" height="270"></a>
+  <div class="barra__eu">
+    <span class="avatar" id="avatar">·</span>
+    <div><b id="nome">…</b><small id="papel"></small></div>
+    <button class="sair" id="sair" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="miolo pn">
+  <div class="pn-cab"><div><h1>Financeiro</h1><p id="sub"></p></div>
+    <div class="bp-topo pn-acoes"><select class="ui-in" id="cliente" aria-label="Empresa ou pessoa" hidden></select><select class="ui-in" id="mes" aria-label="Mês"></select></div></div>
+  <section id="vista"></section>
+</main>
+<script type="module" src="cliente.js?v=1"></script>
+</body>
+</html>

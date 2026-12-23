@@ -75,6 +75,7 @@ export function menuEquipe(p) {
       { id: 'envios', nome: 'Envios', href: 'envios/', ico: 'envio' }] },
     { titulo: 'Rotina do mês', id: 'mold-rotina', ico: 'reun', itens: [
       { id: 'fiscal', nome: 'Rotinas fiscais', href: 'tarefas/fiscal/', ico: 'agenda' },
+      { id: 'bpo', nome: 'BPO financeiro', href: 'bpo/', ico: 'calc' },
       { id: 'dp', nome: 'Departamento pessoal', href: 'dp/', ico: 'parc' },
       { id: 'dominio', nome: 'Importar do Domínio', href: 'clientes/dominio.html', ico: 'importa' },
       { id: 'notas', nome: 'Notas baixadas', href: 'notas/', ico: 'docs' },
@@ -187,6 +188,12 @@ export function montarMoldura({ empresa, equipe = null } = {}) {
       if (data !== true) return;
       const aqui = location.pathname.endsWith('/calculadoras/cliente.html') ? ' aria-current="page"' : '';
       aside.querySelector('.mold__nav').insertAdjacentHTML('beforeend', `<a href="${BASE}calculadoras/cliente.html"${aqui} data-id="calculadoras">${svg('calc')}<span>Calculadoras</span></a>`);
+    });
+    // BPO financeiro (0128): só para o cliente que a equipe ligou
+    banco.rpc('bpo_meus').then(({ data }) => {
+      if (!data?.length) return;
+      const aqui = location.pathname.endsWith('/bpo/cliente.html') ? ' aria-current="page"' : '';
+      aside.querySelector('.mold__nav').insertAdjacentHTML('beforeend', `<a href="${BASE}bpo/cliente.html"${aqui} data-id="bpo">${svg('prop')}<span>Financeiro</span></a>`);
     });
     const { data: todas } = await banco.from('empresa').select('id,nome_fantasia,razao_social').order('criado_em');
     const data = [(todas || []).find(e => e.id === empresaAtiva()) || todas?.[0]].filter(Boolean);

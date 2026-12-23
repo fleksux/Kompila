@@ -1,0 +1,63 @@
+/* Sistema Coleve · BPO financeiro (Emmanuel, 23/12/2026) */
+.bp-topo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bp-abas{display:flex;gap:18px;border-bottom:1px solid var(--ui-linha);margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.bp-abas a{flex:none;height:38px;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--ui-txt-2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.bp-abas a[aria-current]{color:var(--ui-azul);border-color:var(--ui-azul)}
+.bp-abas em{font-style:normal;font-size:11px;font-weight:600;background:#FDF3E3;color:#8A5A12;border-radius:6px;padding:0 6px}
+.bp-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bp-barra .fim{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bp-tab{width:100%;border-collapse:collapse;font-size:13px}
+.bp-tab th{text-align:left;font-size:11.5px;font-weight:500;color:var(--ui-txt-3);padding:0 10px 8px 0;white-space:nowrap}
+.bp-tab td{border-top:1px solid var(--ui-linha-2);padding:9px 10px 9px 0;vertical-align:middle}
+.bp-tab td small{display:block;color:var(--ui-txt-3);font-size:12px}
+.bp-tab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-tab .a{text-align:right;white-space:nowrap;padding-right:0}
+.bp-tab .pn-st{margin:0}
+.bp-rola{overflow-x:auto}
+.bp-ent{color:#1E7A4C}.bp-sai{color:#B4262C}
+.bp-liga{border:0;background:none;padding:4px 6px;color:var(--ui-azul-2)!important;font-weight:500;font-size:12.5px!important;cursor:pointer;border-radius:6px}
+.bp-liga:hover{background:var(--ui-hover)}
+.bp-liga--ruim{color:#B4262C!important}
+.bp-linha{border-top:1px solid var(--ui-linha-2);padding:12px 0;display:grid;grid-template-columns:52px minmax(0,1fr) 110px minmax(0,1.9fr);gap:6px 14px;align-items:center}
+.bp-linha:first-child{border-top:0}
+.bp-linha .d{color:var(--ui-txt-3);font-size:12.5px}
+.bp-linha .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bp-linha .t{overflow-wrap:anywhere}
+.bp-linha .s{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.bp-linha .s span{font-size:12.5px;color:var(--ui-txt-2)}
+.bp-barras{display:flex;flex-direction:column;gap:9px}
+.bp-barras div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px}
+.bp-barras i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--ui-azul);min-width:2px}
+.bp-dlg{border:0;border-radius:12px;padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-shadow:var(--ui-sombra-2);color:var(--ui-txt);margin:auto}
+.bp-dlg::backdrop{background:rgb(20 23 28 / .4)}
+.bp-dlg form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bp-dlg h2,.bp-dlg .tudo{grid-column:1/-1;margin:0}
+.bp-dlg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--ui-txt-2);min-width:0}
+.bp-dlg label .ui-in{width:100%}
+.bp-dlg .pe{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:4px}
+.bp-dlg .erro{grid-column:1/-1;color:#B4262C;font-size:12.5px;margin:0}
+.bp-dlg .erro:empty{display:none}
+.bp-dica{font-size:12.5px;color:var(--ui-txt-3);margin:0}
+.bp-hist{list-style:none;margin:0;padding:0;font-size:12.5px}
+.bp-hist li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--ui-linha-2);padding:6px 0}
+.bp-hist li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bp-chave{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bp-chave div{flex:1;min-width:200px}
+.bp-chave b{display:block}
+.bp-chave small{color:var(--ui-txt-3)}
+@media (max-width:760px){
+  .bp-linha{grid-template-columns:minmax(0,1fr) auto}
+  .bp-linha .d{grid-column:1}.bp-linha .v{grid-column:2;grid-row:1}.bp-linha .t,.bp-linha .s{grid-column:1/-1}.bp-linha .s{justify-content:flex-start}
+  .bp-tab--lanc thead{display:none}
+  .bp-tab--lanc tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--ui-linha-2);padding:10px 0}
+  .bp-tab--lanc td{border:0;padding:2px 0}
+  .bp-tab--lanc td.cat{display:none}
+  .bp-tab--lanc td.a{grid-column:1/-1;text-align:left;margin-left:-6px}
+  .bp-tab:not(.bp-tab--lanc){font-size:12px}
+  .bp-tab:not(.bp-tab--lanc) :is(td,th){padding-right:5px}
+  .bp-tab:not(.bp-tab--lanc) :is(td,th):last-child{padding-right:0}
+  .bp-tab th{white-space:normal;vertical-align:bottom}
+  .bp-dlg form{grid-template-columns:1fr}
+  .bp-barra .fim{margin-left:0;width:100%}
+}
+.bp-dlg [hidden],.bp-topo [hidden],.bp-abas[hidden]{display:none!important}

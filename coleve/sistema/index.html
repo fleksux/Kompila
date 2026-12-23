@@ -174,8 +174,8 @@ if (equipe && ['marketing', 'tecnologia'].includes(p.area) && !['admin', 'gestor
   await painelEquipe(document.querySelector('main.miolo'), p);
 } else {
   // Área do cliente: moldura (menu lateral) + painel com números e gráficos (02/12/2026)
-  const { montarMoldura } = await import('./moldura.js?v=20');
-  const { painelCliente } = await import('./painel-cliente.js?v=12');
+  const { montarMoldura } = await import('./moldura.js?v=21');
+  const { painelCliente } = await import('./painel-cliente.js?v=13');
   montarMoldura();
   document.querySelector('main > .nota')?.remove();
   await painelCliente(document.querySelector('main.miolo'));
@@ -187,7 +187,7 @@ document.getElementById('sair').addEventListener('click', async () => {
 });
 document.body.classList.remove('carregando');
 </script>
-<script type="module" src="chat-canto.js?v=23"></script>
+<script type="module" src="chat-canto.js?v=24"></script>
 <script type="module" src="avisos.js?v=1"></script>
 </body>
 </html>

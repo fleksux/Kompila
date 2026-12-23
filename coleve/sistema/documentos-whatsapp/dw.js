@@ -4,7 +4,7 @@
 // com certeza e um lugar só, já arquiva; senão cai aqui para a equipe confirmar ou mudar o destino.
 // Quem manda é o banco (doc_whatsapp_arquivar, doc_whatsapp_descartar). O cliente não vê esta fila.
 import { banco, quemSou } from '../conexao.js?v=2';
-import { marcarMenu } from '../moldura.js?v=20';
+import { marcarMenu } from '../moldura.js?v=21';
 
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }
