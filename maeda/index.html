@@ -730,7 +730,11 @@ const FAIXA = FAIXAS_NATAL.find(f => HOJE >= f.de && HOJE <= f.ate) || null
 // o valor do Natal de hoje já pronto, e o site não fala mais em acréscimo, leva nem porcentagem. A conta do pedido não muda.
 // 16/12 (Alda, Ano Novo): link com ?anonovo mostra os valores do cardápio (Ano Novo: valor de tabela até 21/12, Simone 19/12), sem o valor do Natal
 const ANO_NOVO = new URLSearchParams(location.search).has('anonovo')
-const pN = v => FAIXA && !ANO_NOVO && v ? (x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10)(v * (100 + FAIXA.pct) / 100) : v
+// 23/12 (Simone: "a tabela tem que estar alinhada com os valores atuais"): Ano Novo pedido a partir de 22/12 = valor do cardápio + 20%,
+// já pronto na tela e no carrinho, sem falar em porcentagem (Simone 19/12: 22 a 25/12 +20%; depois de 25/12 segue igual até ela mudar)
+const PCT_ANO_NOVO = ANO_NOVO && HOJE >= '2026-12-22' ? 20 : 0
+const PCT_TELA = ANO_NOVO ? PCT_ANO_NOVO : FAIXA ? FAIXA.pct : 0
+const pN = v => PCT_TELA && v ? (x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10)(v * (100 + PCT_TELA) / 100) : v
 const ddmm = d => d.slice(8, 10) + '/' + d.slice(5, 7)
 $('#aviso-natal').textContent = ANO_NOVO ? (HOJE <= '2026-12-21' ? 'Valores para o Ano Novo (31/12) válidos para pedidos até 21/12.' : '') : FAIXA ? FAIXA.aviso : HOJE <= '2026-12-10' ? AVISO_ATE_10_12 : ''
 document.documentElement.dataset.faixa = String(FAIXA ? FAIXA.pct : 0)
@@ -844,7 +848,7 @@ const rotHTML = pre => R.map(s => {
 $('#lista-rot').innerHTML = rotHTML('r-')
 $('#lista-rot-natal').innerHTML = rotHTML('nr-')
 // 16/12 (Simone: "vamos supor que ela queira os avulsos da rotisserie pro dia 24"): dentro da aba de Natal, a rotisserie também mostra o valor do Natal de hoje
-if (FAIXA) document.querySelectorAll('#lista-rot-natal .preco').forEach(x => { const v = +x.textContent.replace(/[^\d,]/g, '').replace(',', '.'); if (v > 0) x.textContent = brl(pN(v)) })
+if (PCT_TELA) document.querySelectorAll('#lista-rot-natal .preco').forEach(x => { const v = +x.textContent.replace(/[^\d,]/g, '').replace(',', '.'); if (v > 0) x.textContent = brl(pN(v)) })
 
 // ---------- linha de tags (17/11/2026, Alex: "é uma linha de tags com todas as categorias do Natal") ----------
 // Gerada do cardápio (banco ou dados.js), nunca escrita à mão. Natal: Kits de ceia, Avulsos e as categorias da Rotisserie
@@ -975,7 +979,7 @@ const nItens = () => Object.values(pedido).reduce((a, b) => a + b, 0)
 const unitP = k => Math.round((CAT[k].p + (ehPac(k) ? contaPac(k).d : 0)) * 100) / 100
 // 19/11/2026: o dia da retirada ou entrega fica em dados.entrega ('2026-12-24', '2026-12-25', 'outro' ou vazio); com 24 ou 25/12 e a faixa
 // do dia, cada item sobe (× 1,2 / 1,3 / 1,4 arredondado no real, igual ao servidor). subtotal = valores normais; total = com o acréscimo
-const pctPedido = () => FAIXA && DIAS_COM_ACRESCIMO.includes(dados.entrega) ? FAIXA.pct : 0
+const pctPedido = () => PCT_ANO_NOVO && !DIAS_COM_ACRESCIMO.includes(dados.entrega) ? PCT_ANO_NOVO : FAIXA && DIAS_COM_ACRESCIMO.includes(dados.entrega) ? FAIXA.pct : 0
 // 11/12 (Alex): arredonda no real inteiro; abaixo de R$ 20 nos 10 centavos (igual ao servidor, _shared/acrescimo_natal.ts)
 const arredLeva = x => x >= 20 ? Math.round(x + 1e-9) : Math.round(x * 10 + 1e-9) / 10
 const comAcresc = (v, pct = pctPedido()) => pct ? arredLeva(v * (100 + pct) / 100) : v
