@@ -1,6 +1,6 @@
 // Sistema Coleve · BPO financeiro na Área do cliente: só visualiza, e só quando a Coleve liga para aquele cliente (0128)
 import { banco, quemSou } from '../conexao.js?v=2';
-import { montarMoldura, empresaAtiva } from '../moldura.js?v=21';
+import { montarMoldura, empresaAtiva } from '../moldura.js?v=22';
 import { esc, htmlVisao, htmlProvisao, mesNome } from './painel-bpo.js?v=1';
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo) { location.replace('../../entrar/'); await new Promise(() => {}); }

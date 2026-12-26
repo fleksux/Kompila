@@ -1,0 +1,16 @@
+.ct{max-width:1400px;padding:28px 32px 88px}
+.ct [data-s]{--c:var(--ui-txt)}.ct [data-s=vencido]{--c:#B4262C}.ct [data-s=vence]{--c:#8F5600}.ct [data-s=confirmar]{--c:#5F41BD}.ct [data-s=sem]{--c:var(--ui-txt-2)}.ct [data-s=valido]{--c:#1F7549}
+.ct-filtros{display:flex;margin:20px 0;border:1px solid var(--ui-linha);border-radius:var(--ui-r2);overflow:hidden}
+.ct-filtros button{flex:1;padding:14px 16px;border:0;border-right:1px solid var(--ui-linha);background:var(--ui-sup);text-align:left;cursor:pointer;color:var(--ui-txt-2)}
+.ct-filtros button:last-child{border-right:0}.ct-filtros button:hover{background:var(--ui-hover)}.ct-filtros button[aria-pressed=true]{background:var(--ui-sel)}
+.ct-filtros button:focus-visible{outline-offset:-2px}
+.ct-filtros b{display:block;font:600 24px/1.2 var(--ui-titulo)!important;color:var(--c);font-variant-numeric:tabular-nums}.ct-filtros span{font-size:13px}
+.ct-busca{width:min(320px,100%);margin-bottom:12px}
+.ct table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ct th{text-align:left;font-weight:500;font-size:12px;color:var(--ui-txt-3);padding:8px 12px;border-bottom:1px solid var(--ui-linha)}
+.ct td{padding:12px;border-bottom:1px solid var(--ui-linha-2);vertical-align:top}.ct tbody tr:hover{background:var(--ui-sup-2)}
+.ct td b{font-weight:600;margin-right:8px}.ct td small{display:block;font-size:12px;color:var(--ui-txt-3);margin-top:2px}
+.ct-st{font-weight:600;color:var(--c);white-space:nowrap}.c-data{white-space:nowrap;font-variant-numeric:tabular-nums}.ct-nada{color:var(--ui-txt-3)}.c-obs{color:var(--ui-txt-2);max-width:460px}
+.ct-vazio{padding:32px 12px;color:var(--ui-txt-2)}
+@media (max-width:860px){.ct{padding:20px 16px 40px}.ct-filtros{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ui-linha)}.ct-filtros button{border:0;padding:10px 12px}.ct-filtros span{font-size:12px}
+ .ct-busca{width:100%;height:44px;font-size:16px}.ct thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ct tbody,.ct tr{display:block}.ct tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--ui-linha)}.ct td{padding:0;border:0}.c-data{grid-column:2;grid-row:1;text-align:right}.c-nome{grid-column:1;grid-row:1}.ct td:nth-child(2),.c-obs{grid-column:1/-1}}
