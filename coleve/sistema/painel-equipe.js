@@ -25,7 +25,7 @@ export async function painelEquipe(main, eu) {
     const kpis = `
       <a class="pn-kpi" href="${BASE}tarefas/"><small>Tarefas abertas ${T.atrasadas ? `<span class="pn-st pn-st--ruim">${T.atrasadas} atrasada${T.atrasadas > 1 ? 's' : ''}</span>` : '<span class="pn-st pn-st--ok">em dia</span>'}</small>
         <strong>${T.abertas}</strong><span>${T.sem_dono ? `${T.sem_dono} sem responsável · ` : ''}${T.feitas_7d} concluída${T.feitas_7d === 1 ? '' : 's'} em 7 dias</span></a>
-      <a class="pn-kpi" href="${BASE}tarefas/meu-dia/"><small>Vencem nesta semana</small><strong>${T.semana}</strong><span>${T.hoje ? `${T.hoje} vence${T.hoje > 1 ? 'm' : ''} hoje` : 'Nada vence hoje'}</span></a>
+      <a class="pn-kpi" href="${BASE}tarefas/organizar/"><small>Vencem nesta semana</small><strong>${T.semana}</strong><span>${T.hoje ? `${T.hoje} vence${T.hoje > 1 ? 'm' : ''} hoje` : 'Nada vence hoje'}</span></a>
       <a class="pn-kpi" href="${BASE}tarefas/"><small>Obrigações de ${comp} ${O.atrasadas ? `<span class="pn-st pn-st--ruim">${O.atrasadas} atrasada${O.atrasadas > 1 ? 's' : ''}</span>` : ''}</small>
         <strong>${O.entregues}<sub>de ${O.total} entregues</sub></strong>
         ${O.total ? barraPartes([{ valor: O.entregues, cor: COR.verde, nome: 'Entregues' }, { valor: O.total - O.entregues, cor: COR.cinza, nome: 'Faltam' }]) : ''}
@@ -52,10 +52,9 @@ export async function painelEquipe(main, eu) {
 
     const obrAreas = (O.areas || []).map(a => ({ rotulo: AREA[a.area] || a.area, valores: [a.entregues, a.total - a.entregues] }));
 
-    const PL = P.paralegal, PR = P.propostas, H = P.horas || [], CE = P.certidoes || [];
-    const mini = (titulo, href, num, sub, vazio) => `<article class="pn-c pn-c--3"><header><h2>${titulo}</h2><a href="${href}">Abrir</a></header>
+    const PL = P.paralegal, PR = P.propostas, CE = P.certidoes || [];
+    const mini = (titulo, href, num, sub, vazio) => `<article class="pn-c pn-c--4"><header><h2>${titulo}</h2><a href="${href}">Abrir</a></header>
         ${vazio ? `<p class="pn-vazio">${vazio}</p>` : `<div class="pn-resumo"><div><b style="font-size:22px">${num}</b></div></div><p class="pn-vazio" style="padding-top:0">${sub}</p>`}</article>`;
-    const horasTot = H.reduce((a, h) => a + Number(h.real_h), 0), prevTot = H.reduce((a, h) => a + Number(h.previsto_h), 0);
 
     main.innerHTML = `
       <div class="pn-cab">
@@ -63,7 +62,7 @@ export async function painelEquipe(main, eu) {
           <p><span>${gestor && !soMeu ? 'O time todo' : 'Só o que está com você'}</span><span>obrigações de ${comp}</span></p></div>
         <div class="pn-acoes">
           ${gestor ? `<span class="pn-vista" role="group" aria-label="Ver"><button type="button" class="ui-btn${!soMeu ? ' is-on' : ''}" data-v="time">Time</button><button type="button" class="ui-btn${soMeu ? ' is-on' : ''}" data-v="meu">Só meu</button></span>` : ''}
-          <a class="ui-btn" href="${BASE}tarefas/meu-dia/">Meu dia</a>
+          <a class="ui-btn" href="${BASE}tarefas/organizar/">Organizar as minhas</a>
           <a class="ui-btn ui-btn--pri" href="${BASE}tarefas/">Abrir tarefas</a>
         </div>
       </div>
@@ -83,12 +82,11 @@ export async function painelEquipe(main, eu) {
           ${obrAreas.length ? legenda([{ nome: 'Entregues', cor: COR.verde }, { nome: 'Faltam', cor: COR.cinza }]) + barrasDeitadas(obrAreas, [{ nome: 'Entregues', cor: COR.verde }, { nome: 'Faltam', cor: COR.cinza }]).replace(/<small>\d+ atr\.<\/small>/g, '') : '<p class="pn-vazio">As obrigações do mês são geradas no dia 1º.</p>'}</article>
         ${mini('Paralegal', BASE + 'paralegal/', PL.abertos, `${PL.atrasados} atrasado${PL.atrasados === 1 ? '' : 's'} · ${PL.etapas.map(e => `${esc(e.etapa)} ${e.n}`).join(' · ')}`, PL.abertos ? '' : 'Nenhum processo aberto.')}
         ${mini('Propostas', BASE + 'propostas/', PR.abertas, `${reais(PR.valor_aberto)} em aberto · ${PR.aceitas_mes} aceita${PR.aceitas_mes === 1 ? '' : 's'} e ${PR.assinadas_mes} assinada${PR.assinadas_mes === 1 ? '' : 's'} no mês`, PR.funil.length ? '' : 'Nenhuma proposta ainda.')}
-        ${mini('Horas (Time Box)', BASE + 'tarefas/meu-dia/', horasTot.toLocaleString('pt-BR') + ' h', `previsto ${prevTot.toLocaleString('pt-BR')} h nos últimos 7 dias`, H.length ? '' : 'Ninguém registrou horas nos últimos 7 dias.')}
         ${mini('Certidões vencendo', BASE + 'regularidade/', CE.length, CE.map(c => `${esc(c.empresa)} ${esc(c.orgao)} ${dm(c.vence)}`).slice(0, 3).join(' · '), CE.length ? '' : 'Nenhuma certidão vencendo.')}
         <article class="pn-c" id="pn-noticias" data-p="contabil"><header><h2>Notícias · Contabilidade</h2><p>fiscal, DP, societário</p><a href="${BASE}noticias/">Ver todas</a></header><p class="pn-vazio">Carregando…</p></article>
         <article class="pn-c" id="pn-noticias-ev" data-p="eletromobilidade"><header><h2>Notícias · Eletromobilidade</h2><p>regulação, recarga, mercado</p><a href="${BASE}noticias/?p=ev">Ver todas</a></header><p class="pn-vazio">Carregando…</p></article>
         <nav class="pn-c pn-c--12 pn-atalhos" aria-label="Módulos"><span>Módulos</span>
-          ${[['Notícias', 'noticias/'], ['Eletromobilidade', 'noticias/?p=ev'], ['Pedidos', 'pedidos/'], ['Envios', 'envios/'], ['Onboarding', 'onboarding/'], ['Reuniões', 'tarefas/reunioes/'], ['Meu dia', 'tarefas/meu-dia/'], ['Transferências', 'clientes/transferencias/'], ['Regularidade', 'regularidade/'], ['Paralegal', 'paralegal/'], ['Propostas', 'propostas/']]
+          ${[['Notícias', 'noticias/'], ['Eletromobilidade', 'noticias/?p=ev'], ['Pedidos', 'pedidos/'], ['Envios', 'envios/'], ['Onboarding', 'onboarding/'], ['Reuniões', 'tarefas/reunioes/'], ['Transferências', 'clientes/transferencias/'], ['Regularidade', 'regularidade/'], ['Paralegal', 'paralegal/'], ['Propostas', 'propostas/']]
             .map(([n, h]) => `<a class="ui-btn ui-btn--fan" href="${BASE}${h}">${n}</a>`).join('')}</nav>
       </section>`;
 

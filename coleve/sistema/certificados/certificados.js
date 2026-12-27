@@ -1,6 +1,6 @@
 // Certificados digitais (0129, Manu 26/12/2026): só leitura. Dados = cópia da planilha da Coleve; situação e dias calculados em regras.js.
 import { banco, quemSou } from '../conexao.js?v=2';
-import { montarMoldura } from '../moldura.js?v=22';
+import { montarMoldura } from '../moldura.js?v=23';
 import { situacao, dias } from './regras.js?v=1';
 const eu = await quemSou().catch(() => null);
 if (!eu?.pessoa?.ativo || eu.pessoa.tipo !== 'equipe') { location.replace('../../entrar/'); throw 0; }

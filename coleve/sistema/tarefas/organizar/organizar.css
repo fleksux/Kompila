@@ -29,3 +29,7 @@
 .or-venc input, .or-venc-lin { min-height: 36px; border: 1px solid var(--ui-linha); border-radius: var(--ui-r); background: #fff; font: inherit; font-size: 13px; padding: 0 8px; color: var(--ui-txt); flex: none; }
 .or-venc input { min-height: 40px; }
 @media (max-width: 640px) { .or-bts { grid-template-columns: 1fr 1fr; } .or-lin { flex-wrap: wrap; } .or-lin > div { flex-basis: calc(100% - 64px); } .or-lin select, .or-venc-lin { margin-left: 36px; } }
+
+.or-abre { color: var(--ui-txt); font-weight: 500; text-decoration: none; }
+.or-abre:hover, .or-abre:focus-visible { color: var(--ui-azul); text-decoration: underline; }
+.or-lin small .tf-tag { vertical-align: middle; }

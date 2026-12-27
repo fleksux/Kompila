@@ -23,13 +23,15 @@ const br = d => d.slice(8, 10) + '/' + d.slice(5, 7) + (d.slice(0, 4) === hoje.s
 const ABERTA = ['a_fazer', 'fazendo', 'conferencia'];
 const { data: equipe } = await banco.from('pessoa').select('id,nome').eq('tipo', 'equipe').eq('ativo', true).order('nome');
 
-let ts = [], plano = new Map(), feitas = [], organizando = false, pulei = new Set(), separadas = new Set();
+let ts = [], travas = new Map(), plano = new Map(), feitas = [], organizando = false, pulei = new Set(), separadas = new Set();
 async function carrega() {
-  const [a, p, f] = await Promise.all([
-    banco.from('v_tarefa').select('id,titulo,descricao,prazo,prioridade,status,empresa_nome,empresa_id,empresa_teste,atrasada,criado_em').eq('responsavel_id', P.id).in('status', ABERTA).limit(1000),
+  const [a, p, f, v] = await Promise.all([
+    banco.from('v_tarefa').select('id,titulo,descricao,prazo,prioridade,status,empresa_nome,empresa_id,empresa_teste,atrasada,criado_em,sub_total,sub_feitas').eq('responsavel_id', P.id).in('status', ABERTA).limit(1000),
     banco.from('tarefa_plano').select('tarefa_id,dia').limit(2000),
-    banco.from('v_tarefa').select('id,titulo,empresa_nome,empresa_teste,concluido_em').eq('responsavel_id', P.id).in('status', ['pronto', 'enviado']).gte('concluido_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('concluido_em', { ascending: false }).limit(100)
+    banco.from('v_tarefa').select('id,titulo,empresa_nome,empresa_teste,concluido_em').eq('responsavel_id', P.id).in('status', ['pronto', 'enviado']).gte('concluido_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('concluido_em', { ascending: false }).limit(100),
+    banco.from('tarefa_trava').select('tarefa_id,motivo,pessoa_id,texto')
   ]);
+  travas = new Map((v.data || []).map(x => [x.tarefa_id, x]));
   if (a.error || p.error) { $('listas').innerHTML = '<p class="or-vazio">Não deu para carregar. Atualize a página.</p>'; return; }
   ts = a.data.filter(t => !t.empresa_teste).sort((x, y) => (x.prazo || '9999').localeCompare(y.prazo || '9999') || (x.prioridade || 9) - (y.prioridade || 9) || x.criado_em.localeCompare(y.criado_em));
   plano = new Map(p.data.map(x => [x.tarefa_id, x.dia])); feitas = (f.data || []).filter(t => !t.empresa_teste);
@@ -50,7 +52,11 @@ function proxima() {
   const k = chave(t), iguais = k && !separadas.has(k) ? fila.filter(x => chave(x) === k) : [];
   return { novas, juntas: iguais.length >= 3 ? iguais : [t] };
 }
-const meta = t => [t.empresa_id ? esc(t.empresa_nome) : 'Coleve', t.prazo ? (t.atrasada ? `<span class="or-atraso">venceu em ${br(t.prazo)}</span>` : t.prazo === hoje ? 'vence hoje' : 'vence em ' + br(t.prazo)) : 'sem prazo', t.prioridade === 1 ? '<b>urgente</b>' : ''].filter(Boolean).join(' · ');
+// abre a tarefa completa (subtarefas, observações, o que falta) e volta para cá ao fechar
+const abre = (t, txt) => `<a class="or-abre" href="../?volta=organizar#${t.id}">${txt || esc(t.titulo)}</a>`;
+const trava = t => { const x = travas.get(t.id); if (!x) return ''; const quem = (equipe || []).find(p => p.id === x.pessoa_id)?.nome.split(' ')[0];
+  return `<span class="tf-tag tf-tag--trava" data-m="${x.motivo}" title="${esc(x.texto || '')}">${x.motivo === 'pessoa' ? 'Falta ' + esc(quem || 'alguém') : x.motivo === 'bug' ? 'Bug' : 'Esperando'}</span>`; };
+const meta = t => [t.empresa_id ? esc(t.empresa_nome) : 'Coleve', t.prazo ? (t.atrasada ? `<span class="or-atraso">venceu em ${br(t.prazo)}</span>` : t.prazo === hoje ? 'vence hoje' : 'vence em ' + br(t.prazo)) : 'sem prazo', t.prioridade === 1 ? '<b>urgente</b>' : '', t.sub_total ? `${t.sub_feitas} de ${t.sub_total} subtarefas` : '', trava(t)].filter(Boolean).join(' · ');
 
 function desenhaCarta() {
   const { novas, juntas } = proxima();
@@ -71,12 +77,13 @@ function desenhaCarta() {
       <select data-passa aria-label="Passar para alguém"><option value="">Passar para…</option>${(equipe || []).filter(p => p.id !== P.id).map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>
       <button type="button" class="ui-btn ui-btn--fan" data-a="cancelar">Não precisa mais</button>
       ${g ? '<button type="button" class="ui-btn ui-btn--fan" data-separa>Ver uma por uma</button>' : ''}
+      ${g ? '' : `<a class="ui-btn ui-btn--fan" href="../?volta=organizar#${t.id}">Abrir tarefa</a>`}
       <button type="button" class="ui-btn ui-btn--fan" data-pula>Pular</button>
       <label class="or-venc">Vencimento <input type="date" data-prazo value="${g ? '' : t.prazo || ''}"></label>
     </div>`;
   $('carta').dataset.ids = juntas.map(x => x.id).join(',');
 }
-const linha = (t, q) => `<div class="or-lin" data-id="${t.id}"><input type="checkbox" class="or-ck" aria-label="Já fiz: ${esc(t.titulo)}"><div>${esc(t.titulo)}<small>${meta(t)}</small></div>
+const linha = (t, q) => `<div class="or-lin" data-id="${t.id}"><input type="checkbox" class="or-ck" aria-label="Já fiz: ${esc(t.titulo)}"><div>${abre(t)}<small>${meta(t)}</small></div>
   <input type="date" class="or-venc-lin" data-prazo value="${t.prazo || ''}" aria-label="Vencimento: ${esc(t.titulo)}">
   <select aria-label="Quando fazer">${[['hoje', 'Hoje'], ['semana', 'Esta semana'], ['depois', 'Depois']].map(([v, n]) => `<option value="${v}"${v === q ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
 function desenha() {
@@ -86,7 +93,7 @@ function desenha() {
   $('listas').innerHTML = (!organizando && por.nova.length ? `<div class="or-chama"><p><b>${por.nova.length === 1 ? '1 tarefa para organizar.' : por.nova.length + ' tarefas para organizar.'}</b> Uma por vez, você escolhe quando vai fazer e, se precisar, muda o vencimento.</p><button type="button" class="ui-btn ui-btn--pri" id="comeca">Organizar agora</button></div>` : '')
     + (organizando ? '' : sec('Hoje', por.hoje, 'hoje', 'Nada para hoje.') + sec('Esta semana', por.semana, 'semana', 'Nada para esta semana.')
       + fecha('Depois', por.depois.map(t => linha(t, 'depois')).join(''), por.depois.length)
-      + fecha('Feitas nos últimos 7 dias', feitas.map(t => `<div class="or-lin" data-id="${t.id}"><div>${esc(t.titulo)}<small>${esc(t.empresa_nome || 'Coleve')} · ${new Date(t.concluido_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })}</small></div></div>`).join(''), feitas.length));
+      + fecha('Feitas nos últimos 7 dias', feitas.map(t => `<div class="or-lin" data-id="${t.id}"><div>${abre(t)}<small>${esc(t.empresa_nome || 'Coleve')} · ${new Date(t.concluido_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })}</small></div></div>`).join(''), feitas.length));
   desenhaCarta();
 }
 

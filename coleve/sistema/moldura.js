@@ -56,7 +56,6 @@ export function menuEquipe(p) {
   return [
     { itens: [
       { id: 'painel', nome: 'Painel', href: '', ico: 'painel', curto: 'Painel' },
-      { id: 'meudia', nome: 'Meu dia', href: 'tarefas/meu-dia/', ico: 'dia' },
       { id: 'tarefas', nome: 'Tarefas', href: 'tarefas/', ico: 'tarefa', curto: 'Tarefas' },
       { id: 'agenda', nome: 'Agenda', href: 'crm/agenda.html', ico: 'agenda', curto: 'Agenda' },
       { id: 'conversas', nome: 'Conversas', href: 'conversas/', ico: 'conv' },

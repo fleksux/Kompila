@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=6">
 <link rel="stylesheet" href="../painel.css?v=5">
-<link rel="stylesheet" href="tf.css?v=5">
+<link rel="stylesheet" href="tf.css?v=6">
 </head>
 <body class="ui ui-tf carregando">
 <header class="barra">
@@ -36,7 +36,7 @@
 <div class="tf">
   <!-- lateral: espaços e listas, como no ClickUp -->
   <aside class="tf-lado" aria-label="Listas">
-    <nav class="tf-sub" aria-label="Tarefas"><a href="./" aria-current="page">Tarefas</a><a href="organizar/">Organizar as minhas</a><a href="reunioes/">Reuniões</a><a href="meu-dia/">Meu dia</a><a href="fiscal/">Rotinas fiscais</a></nav>
+    <nav class="tf-sub" aria-label="Tarefas"><a href="./" aria-current="page">Tarefas</a><a href="organizar/">Organizar as minhas</a><a href="reunioes/">Reuniões</a><a href="fiscal/">Rotinas fiscais</a></nav>
     <p class="tf-lado__t">Visões</p>
     <ul class="tf-listas" id="visoes"></ul>
     <p class="tf-lado__t">Listas</p>
@@ -104,6 +104,7 @@
       <button class="ui-btn ui-btn--fan tf-gav__x" data-fecha aria-label="Fechar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
     <div class="tf-gav__miolo">
+     <div class="tf-gav__esq">
       <h2 id="d-titulo" class="tf-gav__titulo" contenteditable="plaintext-only" spellcheck="false"></h2>
       <dl class="tf-props">
         <div><dt>Status</dt><dd><select class="ui-in tf-st-sel" id="d-status"></select></dd></div>
@@ -116,6 +117,22 @@
         <div><dt>Etiquetas</dt><dd><input class="ui-in" id="d-tags" placeholder="separe por vírgula"></dd></div>
         <div id="d-visivel-l"><dt>Cliente vê</dt><dd><label class="tf-chk"><input type="checkbox" id="d-visivel"> sim</label></dd></div>
       </dl>
+
+      <section class="tf-sec tf-trava" id="d-trava">
+        <h3>O que falta para andar?</h3>
+        <div class="tf-trava__op" id="d-trava-op" role="group" aria-label="O que falta para andar">
+          <button type="button" data-m="">Nada, está andando</button>
+          <button type="button" data-m="pessoa">Falta alguém fazer</button>
+          <button type="button" data-m="bug">Bug no sistema</button>
+          <button type="button" data-m="espera">Esperando algo</button>
+        </div>
+        <form class="tf-trava__f" id="d-trava-f" hidden>
+          <select class="ui-in" id="d-trava-p" aria-label="Quem precisa fazer"><option value="">Quem precisa fazer?</option></select>
+          <input class="ui-in" id="d-trava-t" maxlength="500" autocomplete="off" aria-label="Detalhe">
+          <button class="ui-btn ui-btn--pri" type="submit">Salvar</button>
+        </form>
+        <p class="tf-trava__d" id="d-trava-d" hidden></p>
+      </section>
 
       <section class="tf-sec">
         <h3>Descrição</h3>
@@ -147,17 +164,19 @@
         <div class="tf-env" id="d-envolvidos"></div>
       </section>
 
-      <section class="tf-sec">
-        <h3>Atividade</h3>
+     </div>
+     <aside class="tf-gav__dir" aria-label="Observações">
+        <h3>Observações <small>só a equipe vê o que você escreve</small></h3>
         <ul class="tf-ativ" id="d-ativ"></ul>
-        <form class="tf-coment" id="d-novo"><textarea class="ui-txt" id="d-texto" rows="2" placeholder="Escreva um comentário"></textarea><button class="ui-btn ui-btn--pri" type="submit">Comentar</button></form>
-      </section>
+        <form class="tf-coment" id="d-novo"><textarea class="ui-txt" id="d-texto" rows="3" placeholder="Escreva uma observação" aria-label="Escreva uma observação"></textarea><button class="ui-btn ui-btn--pri" type="submit">Adicionar</button></form>
+        <details class="tf-hist"><summary>Histórico <span id="d-hist-n"></span></summary><ul class="tf-ativ" id="d-hist"></ul></details>
+     </aside>
     </div>
   </aside>
 </div>
 <p class="ui-aviso" id="aviso" role="status" aria-live="polite"></p>
-<script type="module" src="tarefas.js?v=26"></script>
-<script type="module" src="../chat-canto.js?v=25"></script>
+<script type="module" src="tarefas.js?v=27"></script>
+<script type="module" src="../chat-canto.js?v=26"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
 </html>
