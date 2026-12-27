@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <base href="/maeda/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cardápio Maeda Gastronomia · Natal e Rotisserie</title>
-<meta name="description" content="Ceia de Natal 2026 e Rotisserie da Maeda Gastronomia, assinados pela Chef Elaine Maeda. Monte seu pedido e envie pelo WhatsApp.">
+<title>Cardápio Maeda Gastronomia · Ano Novo e Rotisserie</title>
+<meta name="description" content="Ceia de Ano Novo 2026 e Rotisserie da Maeda Gastronomia, assinados pela Chef Elaine Maeda. Monte seu pedido e envie pelo WhatsApp.">
 <meta name="theme-color" content="#FBF8F3">
 <meta property="og:title" content="Cardápio Maeda Gastronomia">
-<meta property="og:description" content="Ceia de Natal 2026 e Rotisserie. Monte seu pedido e envie pelo WhatsApp.">
+<meta property="og:description" content="Ceia de Ano Novo 2026 e Rotisserie. Monte seu pedido e envie pelo WhatsApp.">
 <meta property="og:image" content="img/n-2.webp">
 <link rel="icon" href="img/logo-ouro.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -501,7 +501,7 @@ html{scroll-padding-top:calc(var(--hdr) + var(--busca) + var(--tags) + 16px)}
   <div class="box linha1">
     <a class="logo" href="#natal" aria-label="Maeda Gastronomia"><img src="img/logo-tinta.svg" alt="Maeda Gastronomia" width="72" height="28"></a>
     <nav class="menu" aria-label="Cardápios">
-      <a class="aba" href="#natal" data-aba="natal">Ceia de Natal</a>
+      <a class="aba" href="#natal" data-aba="natal">Ceia de Ano Novo</a>
       <a class="aba" href="#rotisserie" data-aba="rotisserie">Rotisserie</a>
     </nav>
     <button class="btn-ped" data-abre-pedido aria-label="Meu pedido"><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg><span class="btn-ped-t">Meu pedido</span><b data-conta>0</b></button>
@@ -526,13 +526,13 @@ html{scroll-padding-top:calc(var(--hdr) + var(--busca) + var(--tags) + 16px)}
     <p class="aviso-natal" id="aviso-natal" role="note"></p>
     <section class="abre">
       <div class="txt">
-        <span class="cap">Ceia de Natal 2026</span>
-        <h1>A ceia de Natal, <em>servida à&nbsp;mesa.</em></h1>
+        <span class="cap">Ceia de Ano Novo 2026</span>
+        <h1>A ceia de Ano Novo, <em>servida à&nbsp;mesa.</em></h1>
         <p>Pacotes completos, assinados pela Chef Elaine Maeda. Encomendas até 2 semanas antes.</p>
         <form class="achar" id="achar"><input id="qtas" type="number" inputmode="numeric" min="1" placeholder="Quantas pessoas?" aria-label="Quantas pessoas"><button type="submit">Ver minha ceia</button></form>
         <p class="achar-msg" id="achar-msg"></p>
       </div>
-      <div class="f"><img src="img/n-2.webp" alt="Peru de Natal fatiado com laço vermelho"></div>
+      <div class="f"><img src="img/n-2.webp" alt="Peru assado fatiado"></div>
     </section>
     <!-- 16/11/2026 (Alex: "coloca um menu kit e avulso"): cliente não achava os avulsos, que ficam depois dos 7 pacotes -->
     <!-- 17/11/2026 (Alex: "a Simone precisa que tudo de rotisserie esteja dentro do natal mas natal não esteja na aba rotisserie"): terceiro botão leva à Rotisserie inteira, dentro do Natal -->
@@ -540,7 +540,7 @@ html{scroll-padding-top:calc(var(--hdr) + var(--busca) + var(--tags) + 16px)}
       <div class="sec" id="pacotes"><h2>Kits de ceia</h2><p>Cada pacote vem com entrada, prato principal, acompanhamentos e sobremesa.</p></div>
       <div class="info" id="info-natal"></div>
       <div class="pacs" id="pacs"><p class="carregando">Carregando o cardápio…</p></div>
-      <div class="sec" id="avulsos"><h2>Pratos avulsos</h2><p>Especial de Natal e Ano Novo, pra completar a sua ceia.</p></div>
+      <div class="sec" id="avulsos"><h2>Pratos avulsos</h2><p>Especial de Ano Novo, pra completar a sua ceia.</p></div>
       <div id="lista-avulsos"></div>
       <!-- a mesma Rotisserie da outra aba, com as mesmas chaves de item: o pedido é um só -->
       <div class="sec" id="rot-natal"><h2>Rotisserie</h2><p>Todo o cardápio da Rotisserie, no mesmo pedido.</p></div>
@@ -729,7 +729,8 @@ const FAIXA = FAIXAS_NATAL.find(f => HOJE >= f.de && HOJE <= f.ate) || null
 // 16/12/2026 (Simone: "para que não tenha essa questão da porcentagem", "para o perfil dos meus clientes melhor"): a aba de Natal mostra
 // o valor do Natal de hoje já pronto, e o site não fala mais em acréscimo, leva nem porcentagem. A conta do pedido não muda.
 // 16/12 (Alda, Ano Novo): link com ?anonovo mostra os valores do cardápio (Ano Novo: valor de tabela até 21/12, Simone 19/12), sem o valor do Natal
-const ANO_NOVO = new URLSearchParams(location.search).has('anonovo')
+// 27/12/2026 (Simone: "tirar Natal do menu, agora é Ano Novo, o menu é o mesmo"): depois de 25/12 a página toda é Ano Novo, com ou sem ?anonovo
+const ANO_NOVO = new URLSearchParams(location.search).has('anonovo') || HOJE > '2026-12-25'
 // 23/12 (Simone: "a tabela tem que estar alinhada com os valores atuais"): Ano Novo pedido a partir de 22/12 = valor do cardápio + 20%,
 // já pronto na tela e no carrinho, sem falar em porcentagem (Simone 19/12: 22 a 25/12 +20%; depois de 25/12 segue igual até ela mudar)
 const PCT_ANO_NOVO = ANO_NOVO && HOJE >= '2026-12-22' ? 20 : 0
@@ -797,11 +798,11 @@ $('#pacs').innerHTML = pacs.map(p => {
   // cada 'ou' abre uma escolha e os 'alt' seguintes entram nela (o pacote 5 tem duas)
   const sets = []; p.grupos.forEach(([t, it]) => it.forEach(x => { if (x[3] === 'ou') sets.push({ t, ops: [semQtd(x[0])] }); else if (x[3] === 'alt' && sets.length) sets[sets.length - 1].ops.push(semQtd(x[0])) }))
   const temOu = sets.length > 0
-  const k = temOu ? `natal:${p.id}` : reg(`natal:${p.id}`, { n: `Natal · ${p.n}`, det: p.pessoas, p: p.p, f: p.foto, esg: p.esg })
+  const k = temOu ? `natal:${p.id}` : reg(`natal:${p.id}`, { n: `Ano Novo · ${p.n}`, det: p.pessoas, p: p.p, f: p.foto, esg: p.esg })
   if (temOu) {
     ESC[k] = sets
     const combos = sets.reduce((acc, st) => acc.flatMap(c => st.ops.map(o => [...c, o])), [[]])
-    combos.forEach(c => reg(`${k}|${c.join(' + ')}`, { id: k, n: `Natal · ${p.n}`, det: `${p.pessoas} · ${c.map(curto).join(' + ')}`, p: p.p, obs: `Escolha: ${c.join(' + ')}`, esg: p.esg }))
+    combos.forEach(c => reg(`${k}|${c.join(' + ')}`, { id: k, n: `Ano Novo · ${p.n}`, det: `${p.pessoas} · ${c.map(curto).join(' + ')}`, p: p.p, obs: `Escolha: ${c.join(' + ')}`, esg: p.esg }))
   }
   // 17/11 (0484): a Simone pode pôr "ou" em qualquer parte do pacote; o rótulo segue a parte (antes, toda escolha a mais virava "Prato principal 2")
   const daParte = st => sets.filter(x => x.t === st.t), ordem = st => daParte(st).indexOf(st) + 1
@@ -908,8 +909,8 @@ const precosDe = el => [...el.querySelectorAll('.preco')].map(x => +x.textConten
 const pessoasDe = t => { const a = nrmB(t); let m = a.match(/(\d+)\s*(?:a|ate)\s*(\d+)\s*pessoas?/); if (m) return [+m[1], +m[2]]; m = a.match(/(\d+)\s*pessoas?/); return m ? [+m[1], +m[1]] : null }
 const BUSCA = []
 const indexa = (el, tipo, onde) => { const txt = el.textContent; BUSCA.push({ el, tipo, onde, txt: nrmB(txt), pal: nrmB(txt).split(' '), precos: precosDe(el), pessoas: pessoasDe(txt) }) }
-$$('#pacs .pac').forEach(el => indexa(el, 'Kits de ceia', 'Natal'))
-$$('#lista-avulsos .prato').forEach(el => indexa(el, 'Avulsos de Natal', 'Natal'))
+$$('#pacs .pac').forEach(el => indexa(el, 'Kits de ceia', 'Ano Novo'))
+$$('#lista-avulsos .prato').forEach(el => indexa(el, 'Avulsos de Ano Novo', 'Ano Novo'))
 $$('#lista-rot section.bloco').forEach(sec => { const t = (sec.querySelector('h2') || {}).textContent || ''; $$('.prato', sec).forEach(el => indexa(el, t, 'Rotisserie')) })
 const TIPOS_B = [...new Set(BUSCA.map(x => x.tipo))]
 const FAIXAS_P = [{ n: 'Até R$ 100', ok: v => v <= 100 }, { n: 'R$ 100 a 300', ok: v => v > 100 && v <= 300 }, { n: 'Acima de R$ 300', ok: v => v > 300 }]
@@ -1213,7 +1214,7 @@ function desenha() {
   // 12/11 (Alex: "tira o formulário; fazer o pedido já vai pro WhatsApp e a Liz confirma o restante"): sem campos aqui.
   // 19/11/2026 (Simone): só o dia da retirada ou entrega, porque 24 e 25/12 mudam o valor depois de 10/12
   const ent = dados.entrega || '', chip = (v, t) => `<button class="opc${ent === v ? ' on' : ''}" data-entrega="${v}" aria-pressed="${ent === v}">${t}</button>`
-  const form = ks.length ? `<div class="dia-ent"><h4>Dia da retirada ou entrega</h4><div class="opcs">${chip('2026-12-24', '24/12')}${chip('2026-12-25', '25/12')}${chip('outro', 'Outro dia')}${chip('', 'Ainda não sei')}</div>${FAIXA && !DIAS_COM_ACRESCIMO.includes(ent) ? `<p>Para 24 ou 25/12, valem os valores do Natal.</p>` : ''}</div>` : ''
+  const form = ks.length ? `<div class="dia-ent"><h4>Dia da retirada ou entrega</h4><div class="opcs">${HOJE > '2026-12-25' ? chip('2026-12-31', '31/12') : chip('2026-12-24', '24/12') + chip('2026-12-25', '25/12')}${chip('outro', 'Outro dia')}${chip('', 'Ainda não sei')}</div>${FAIXA && !DIAS_COM_ACRESCIMO.includes(ent) ? `<p>Para 24 ou 25/12, valem os valores do Natal.</p>` : ''}</div>` : ''
   const pct = pctPedido()
   const somas = ''   // 16/12 (Simone): sem subtotal e acréscimo; cada linha já vem com o valor do dia escolhido
   $('#pedido').innerHTML = `<header><h3>Meu pedido</h3><button data-fecha>Continuar escolhendo</button></header><div class="rola">${lista}${form}</div>
