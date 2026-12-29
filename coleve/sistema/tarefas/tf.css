@@ -279,8 +279,9 @@ tr.is-feita .tf-nome__t{color:var(--ui-txt-3);text-decoration:line-through}
 .tf-subs__r{width:104px}.tf-subs__p{width:122px}
 .tf-subs__p.is-atraso{color:var(--ui-verm)}
 @media (min-width:1000px){
-  .tf-gav .gaveta__painel{width:min(1080px,94vw)}
-  .tf-gav .gaveta__painel .tf-gav__miolo{display:grid;grid-template-columns:minmax(0,1fr) 360px;padding:0!important;overflow:hidden;min-height:0}
+  /* só na gaveta das Tarefas: Paralegal, CRM e Envios usam este mesmo arquivo com uma coluna que rola (28/12) */
+  .tf-gav--duas .gaveta__painel{width:min(1080px,94vw)}
+  .tf-gav--duas .gaveta__painel .tf-gav__miolo{display:grid;grid-template-columns:minmax(0,1fr) 360px;padding:0!important;overflow:hidden;min-height:0}
   .tf-gav__esq{overflow-y:auto;padding:18px 24px 40px;min-height:0}
   .tf-gav__dir{overflow-y:auto;padding:22px 20px 32px;border-left:1px solid var(--ui-linha);background:var(--ui-sup-2);min-height:0}
   .tf-gav__dir .tf-ativ li.c-coment{background:var(--ui-sup)}
