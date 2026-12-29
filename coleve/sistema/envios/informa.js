@@ -88,9 +88,9 @@ $('enviar').onclick = async () => {
   try { blob = await foto(); } catch (e) { return avisa(e.message); }
   if (url) URL.revokeObjectURL(url);
   url = URL.createObjectURL(blob); lote = crypto.randomUUID(); caminho = null;
-  const es = escolhidos(), n = numeros(), primeiro = String(es[0].nome || '').trim().split(' ')[0] || 'tudo bem';
+  const es = escolhidos(), n = numeros(), primeiro = String(es[0].nome || '').trim().split(' ')[0] || '';
   $('d-t').textContent = `Enviar para ${n} WhatsApp${n > 1 ? 's' : ''}?`; $('d-img').src = url;
-  $('d-txt').textContent = $('txt').value.trim().replaceAll('{nome}', primeiro);
+  $('d-txt').textContent = primeiro ? $('txt').value.trim().replaceAll('{nome}', primeiro) : $('txt').value.trim().replace(/,?\s*\{nome\}/g, '');
   $('d-para').textContent = es.map(e => e.empresa).join(', ') + (es.length > n ? '. Quem tem mais de uma empresa no mesmo número recebe uma vez só.' : '');
   $('d-erro').hidden = true; $('d-sim').disabled = false; $('dlg').showModal();
 };
