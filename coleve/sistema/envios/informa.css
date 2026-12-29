@@ -1,0 +1,33 @@
+/* Sistema Coleve · Coleve Informa (28/12/2026) */
+/* fontes do editor oficial */
+@font-face{font-family:GabaritoArte;src:url(informa_400.ttf) format("truetype");font-weight:400}
+@font-face{font-family:GabaritoArte;src:url(informa_500.ttf) format("truetype");font-weight:500}
+body.carregando .ci{opacity:0}
+.ci{max-width:1180px;margin:0 auto;padding:20px 24px 72px}
+.ci h1{font-size:22px;margin:2px 0}.ci h2{font-size:15px;font-weight:600;margin:0}
+.ci-volta{font-size:13px;color:var(--ui-azul);text-decoration:none}.ci-sub{margin:0 0 16px;color:var(--ui-txt-2)}
+.ci-grade{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.ci-cx{background:var(--ui-sup);border:1px solid var(--ui-linha);border-radius:var(--ui-r2);padding:16px;display:grid;gap:12px;min-width:0}
+.ci-cx label{display:grid;gap:4px;font-size:12px;font-weight:500;color:var(--ui-txt-2)}.ci-cx label small{font-weight:400}
+.ci-cx .ui-in,.ci-cx .ui-txt{width:100%;font-size:14px}
+/* o ui.css liga variações da Inter que, nesta fonte, põem os números em bolinhas: a arte precisa delas desligadas */
+.ci canvas{font-feature-settings:normal;font-variant:normal;display:block;width:100%;height:auto;border-radius:8px}
+.ci-duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ci-mod{display:flex;flex-wrap:wrap;gap:6px}
+.ci-mod button{min-height:32px;padding:0 12px;border:1px solid var(--ui-linha);border-radius:var(--ui-r);background:var(--ui-sup);font-size:13px;color:var(--ui-txt-2);cursor:pointer}
+.ci-mod button[aria-pressed=true]{border-color:var(--ui-azul);background:#EAF1FF;color:#124FB3}
+.ci-cx>.ui-btn{justify-content:center}#baixar{justify-self:start}#enviar{min-height:42px}
+.ci-cab{display:flex;align-items:center;justify-content:space-between}
+.ci-emps{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;border-block:1px solid var(--ui-linha)}
+.ci-emps li+li{border-top:1px solid var(--ui-linha-2)}
+.ci-emps label{display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 4px;cursor:pointer}
+.ci-emps input{width:16px;height:16px;flex:none;accent-color:var(--ui-azul)}
+.ci-emps span{min-width:0}.ci-emps b{display:block;font-size:14px;font-weight:500;color:var(--ui-txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-emps small{font-size:12px;color:var(--ui-txt-2)}.ci-emps .is-sem small{color:#97190F}
+.ci-hist{margin-top:16px}.ci-hist ul{list-style:none;margin:0;padding:0}.ci-hist li{padding:9px 0;border-top:1px solid var(--ui-linha-2)}
+.ci-hist b{display:block;font-weight:500}.ci-hist small{font-size:12px;color:var(--ui-txt-2)}
+.ci-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:12px;padding:20px;box-shadow:var(--ui-sombra-2)}
+.ci-dlg::backdrop{background:rgb(16 24 40 / .45)}.ci-dlg h2{font-size:18px;margin:0 0 12px}.ci-dlg img{display:block;width:100%;border-radius:8px}
+.ci-txt{white-space:pre-line;margin:12px 0;padding:12px;border-radius:8px;background:#F0F2F5}.ci-para{margin:0 0 12px;color:var(--ui-txt-2)}.ci-erro{color:var(--ui-verm)}
+.ci-pe{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:900px){.ci{padding:16px 16px 96px}.ci-grade,.ci-duas{grid-template-columns:minmax(0,1fr)}.ci-emps{max-height:none}.ci-cx .ui-in{min-height:40px}}
