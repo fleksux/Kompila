@@ -12,6 +12,7 @@ body.carregando .ci{opacity:0}
 .ci-cx .ui-in,.ci-cx .ui-txt{width:100%;font-size:14px}
 /* o ui.css liga variações da Inter que, nesta fonte, põem os números em bolinhas: a arte precisa delas desligadas */
 .ci canvas{font-feature-settings:normal;font-variant:normal;display:block;width:100%;height:auto;border-radius:8px}
+.ci-pdf{margin:0;font-size:13px;color:var(--ui-txt-2)}.ci-pdf a{color:var(--ui-azul)}.ci-dlg .ci-pdf{margin-top:10px}
 .ci-duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ci-mod{display:flex;flex-wrap:wrap;gap:6px}
 .ci-mod button{min-height:32px;padding:0 12px;border:1px solid var(--ui-linha);border-radius:var(--ui-r);background:var(--ui-sup);font-size:13px;color:var(--ui-txt-2);cursor:pointer}
@@ -31,3 +32,5 @@ body.carregando .ci{opacity:0}
 .ci-txt{white-space:pre-line;margin:12px 0;padding:12px;border-radius:8px;background:#F0F2F5}.ci-para{margin:0 0 12px;color:var(--ui-txt-2)}.ci-erro{color:var(--ui-verm)}
 .ci-pe{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:900px){.ci{padding:16px 16px 96px}.ci-grade,.ci-duas{grid-template-columns:minmax(0,1fr)}.ci-emps{max-height:none}.ci-cx .ui-in{min-height:40px}}
+
+.ci [hidden],.ci-dlg [hidden]{display:none}

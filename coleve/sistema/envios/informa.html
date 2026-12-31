@@ -11,7 +11,7 @@
 <link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sistema.css?v=30">
 <link rel="stylesheet" href="../ui.css?v=6">
-<link rel="stylesheet" href="informa.css?v=1">
+<link rel="stylesheet" href="informa.css?v=2">
 </head>
 <body class="ui carregando">
 <header class="barra">
@@ -32,10 +32,11 @@
     <section class="ci-cx" aria-label="Mensagem e arte">
       <div class="ci-mod" id="mods" role="group" aria-label="Modelos"></div>
       <canvas id="art" width="1672" height="941" role="img" aria-label="Prévia da arte"></canvas>
-      <label>Mensagem na arte<textarea class="ui-txt" id="msg" rows="3" maxlength="240"></textarea></label>
-      <div class="ci-duas"><label>Chamada, se quiser<input class="ui-in" id="cta" maxlength="70"></label><label>Link, se quiser<input class="ui-in" id="link" maxlength="180" inputmode="url" placeholder="https://"></label></div>
+      <p class="ci-pdf" id="pdf" hidden>Cartão pronto em PDF, com 4 páginas. Esta é a capa. <a id="pdf-ver" target="_blank" rel="noopener">Ver o cartão inteiro</a></p>
+      <label data-arte>Mensagem na arte<textarea class="ui-txt" id="msg" rows="3" maxlength="240"></textarea></label>
+      <div class="ci-duas" data-arte><label>Chamada, se quiser<input class="ui-in" id="cta" maxlength="70"></label><label>Link, se quiser<input class="ui-in" id="link" maxlength="180" inputmode="url" placeholder="https://"></label></div>
       <label>Texto que vai junto no WhatsApp<textarea class="ui-txt" id="txt" rows="7" maxlength="850"></textarea><small>{nome} vira o primeiro nome de cada cliente.</small></label>
-      <button type="button" class="ui-btn" id="baixar">Baixar a arte</button>
+      <button type="button" class="ui-btn" id="baixar" data-arte>Baixar a arte</button>
     </section>
     <section class="ci-cx" aria-label="Clientes">
       <div class="ci-cab"><h2>Para quem</h2><button type="button" class="ui-btn" id="todos">Marcar todos</button></div>
@@ -46,10 +47,10 @@
   </div>
   <section class="ci-cx ci-hist"><h2>Comunicados enviados</h2><ul id="hist"></ul></section>
 </main>
-<dialog class="ci-dlg" id="dlg"><h2 id="d-t"></h2><img id="d-img" alt="Arte que será enviada"><p class="ci-txt" id="d-txt"></p><p class="ci-para" id="d-para"></p><p class="ci-erro" id="d-erro" role="alert" hidden></p>
+<dialog class="ci-dlg" id="dlg"><h2 id="d-t"></h2><img id="d-img" alt="Arte que será enviada"><p class="ci-pdf" id="d-pdf" hidden>Vai primeiro o texto e, em seguida, o PDF completo, com 4 páginas.</p><p class="ci-txt" id="d-txt"></p><p class="ci-para" id="d-para"></p><p class="ci-erro" id="d-erro" role="alert" hidden></p>
   <div class="ci-pe"><button type="button" class="ui-btn" id="d-nao">Voltar</button><button type="button" class="ui-btn ui-btn--pri" id="d-sim">Confirmar e enviar</button></div></dialog>
 <p class="ui-aviso" id="aviso" role="status"></p>
-<script type="module" src="informa.js?v=2"></script>
+<script type="module" src="informa.js?v=3"></script>
 <script type="module" src="../chat-canto.js?v=26"></script>
 <script type="module" src="../avisos.js?v=1"></script>
 </body>
